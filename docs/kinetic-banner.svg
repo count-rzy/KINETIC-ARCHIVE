@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+<title id="title">KINETIC // ARCHIVE</title>
+<desc id="desc">Experimental typography, interactive objects, and a glowing journey through digital space.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0B0D15"/><stop offset="1" stop-color="#05060A"/></linearGradient>
+  <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#83FAFF"/><stop offset=".52" stop-color="#00E5F2"/><stop offset="1" stop-color="#267DAE"/></linearGradient>
+  <linearGradient id="path" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00F0FF" stop-opacity="0"/><stop offset=".5" stop-color="#00F0FF"/><stop offset="1" stop-color="#FF3366"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#00E4FF" stop-opacity=".26"/><stop offset="1" stop-color="#00E4FF" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#95BCCB" stroke-opacity=".08" stroke-width="1"/></pattern>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="1200" height="430" rx="20" fill="url(#bg)"/>
+<rect width="1200" height="430" rx="20" fill="url(#grid)"/>
+<circle cx="992" cy="207" r="247" fill="url(#halo)"/>
+<path d="M56 67H1144" stroke="#C9E6EA" stroke-opacity=".18"/>
+<path d="M56 357H1144" stroke="#C9E6EA" stroke-opacity=".18"/>
+<g font-family="Consolas, Menlo, monospace" fill="#92A8B5" letter-spacing="3" font-size="12">
+<text x="57" y="48">CREATIVE CODE / INTERACTIVE EXPERIENCE</text>
+<text x="1144" y="48" text-anchor="end">EST. 2026 &nbsp; • &nbsp; 001</text>
+<text x="57" y="386">SCROLL-DRIVEN WORLDS &nbsp; / &nbsp; PROCEDURAL DESIGN</text>
+<text x="1144" y="386" text-anchor="end">BUILT TO MOVE</text>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#F4F4F6" letter-spacing="-8">
+<text x="49" y="173" font-size="103">KINETIC</text>
+<text x="51" y="276" font-size="103">ARCHIVE<tspan fill="#00F0FF">.</tspan></text>
+</g>
+<g font-family="Consolas, Menlo, monospace" letter-spacing="2.1" font-size="14">
+  <text x="58" y="318" fill="#FF3366">001 / FORM</text>
+  <text x="207" y="318" fill="#536470">—</text>
+  <text x="233" y="318" fill="#95ABB8">MOTION</text>
+  <text x="350" y="318" fill="#536470">—</text>
+  <text x="376" y="318" fill="#95ABB8">INTERACTION</text>
+</g>
+<path d="M735 72C896 7 974 90 916 165S827 259 944 289S1139 223 1117 131" fill="none" stroke="#0AAFC7" stroke-opacity=".20" stroke-width="36"/>
+<path d="M735 72C896 7 974 90 916 165S827 259 944 289S1139 223 1117 131" fill="none" stroke="#00F0FF" stroke-opacity=".18" stroke-width="1.5" stroke-dasharray="5 8"/>
+<path d="M805 100C922 35 1043 87 989 187S865 281 978 316S1135 253 1117 131" fill="none" stroke="#1E3E55" stroke-width="2.5"/>
+<path d="M805 100C922 35 1043 87 989 187S865 281 978 316" fill="none" stroke="url(#path)" stroke-width="3"/>
+<g fill="#071016" stroke="#00E5F2" stroke-width="2">
+ <circle cx="805" cy="100" r="7"/><circle cx="989" cy="187" r="7"/><circle cx="978" cy="316" r="7"/>
+</g>
+<g fill="#FF3366"><circle cx="1117" cy="131" r="5"/></g>
+<g transform="translate(978 316)"><circle r="27" fill="#00F0FF" opacity=".24" filter="url(#glow)"/><circle r="12" fill="#031C28" stroke="#00E5F2" stroke-width="1.5"/><path d="M0 -7L5 4 0 1 -5 4Z" fill="#D9FEFF"/></g>
+<path d="M702 333H814" stroke="#00F0FF" stroke-opacity=".35"/><text x="704" y="348" font-size="10" font-family="Consolas, monospace" fill="#7298A7" letter-spacing="2">05 CHECKPOINTS</text>
+<rect x=".5" y=".5" width="1199" height="429" rx="19.5" stroke="#C9E6EA" stroke-opacity=".15" fill="none"/>
+</svg>
