@@ -1,0 +1,74 @@
+import {launch,open,pageFor,url} from "./browser.mjs";
+import {writeFile,mkdir} from "node:fs/promises";
+import assert from "node:assert/strict";
+import {PrismaClient} from "@prisma/client";
+const db=new PrismaClient();
+const dir="qa-output/"+(process.argv[2]||"development");
+await mkdir(dir,{recursive:true});
+const browser=await launch(),errors=[],checks=[];
+const page=await pageFor(browser,"desktop",errors);
+const pass=test=>{checks.push(test);console.log("PASS",test)};
+const nav=key=>page.locator("nav").getByText(key,{exact:true}).click();
+const settle=async id=>{
+  await page.waitForFunction(s=>Math.abs(document.getElementById(s).getBoundingClientRect().top)<5,id);
+  await page.waitForTimeout(500);
+};
+let entry, token;
+try{
+  await page.addInitScript(()=>{
+    window.progressValues=new Set();
+    new MutationObserver(()=>{
+      const val=document.querySelector(".curtain strong span")?.textContent;
+      if(val)window.progressValues.add(val);
+    }).observe(document,{childList:true,subtree:true,characterData:true});
+  });
+  await open(page);
+  const progress=await page.evaluate(()=>[...window.progressValues]);
+  assert.ok(progress.includes("000") && progress.includes("100") && progress.length>=3);
+  pass("Curtain progress from 000 to 100");
+  await page.locator(".scroll-link").click();
+  await settle("manifesto");
+  const bands=await page.evaluate(()=>[...document.querySelectorAll(".band")].map(b=>new DOMMatrix(getComputedStyle(b).transform).m41));
+  await page.waitForTimeout(250);
+  const moved=await page.evaluate(()=>[...document.querySelectorAll(".band")].map(b=>new DOMMatrix(getComputedStyle(b).transform).m41));
+  assert.ok((moved[0]-bands[0])*(moved[1]-bands[1])<0);
+  pass("Scroll link and opposite marquee movement");
+  await nav("Showcase");await settle("showcase");
+  const first=page.locator(".work").first();
+  await first.focus();await page.keyboard.press("Enter");
+  await page.getByRole("dialog").waitFor();
+  await page.getByRole("button",{name:/Bookmark ·/}).click();
+  await page.getByRole("button",{name:/Saved ·/}).waitFor();
+  token=await page.evaluate(()=>localStorage.getItem("ka:visitor"));
+  const count=(await db.showcaseItem.findUnique({where:{id:1}})).likes;
+  const response=await page.request.put(url+"/api/bookmarks",{data:{itemId:1,saved:true,visitor:token}});
+  assert.equal((await response.json()).likes,count);
+  await page.keyboard.press("Escape");
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.waitForSelector(".entered");await page.waitForTimeout(1200);
+  await nav("Showcase");await settle("showcase");
+  await page.locator(".work .saved").waitFor();
+  await first.click();await page.getByRole("button",{name:/Saved ·/}).click();
+  await page.getByRole("button",{name:/Bookmark ·/}).waitFor();
+  await page.keyboard.press("Escape");
+  pass("Keyboard opening and idempotent bookmark across reload");
+  await nav("Lab");await settle("lab");
+  await page.locator(".pad").hover();
+  await page.getByText("INSPECT",{exact:true}).waitFor();
+  await page.locator(".pad").focus();
+  await page.keyboard.press("ArrowLeft");
+  assert.ok(await page.locator(".pad").evaluate(c=>getComputedStyle(c).outlineStyle!=="none"));
+  pass("Lab anchor and inspect cursor");
+  await nav("Guestbook");await settle("guestbook");
+  entry=await db.guestbookEntry.create({data:{handle:"qa_live_"+Date.now(),message:"Polling check",badgeColor:"#AB94FF"}});
+  await page.getByText("@"+entry.handle,{exact:true}).waitFor({timeout:25000});
+  pass("Live feed brings in an independent SQLite entry");
+  await nav("Index");await settle("index");
+  pass("Header navigation");
+  assert.deepEqual(errors,[]);
+} finally {
+  if(entry)await db.guestbookEntry.delete({where:{id:entry.id}});
+  if(token)await page.request.put(url+"/api/bookmarks",{data:{itemId:1,visitor:token,saved:false}});
+  await writeFile(dir+"/interactions.json",JSON.stringify({checks,errors},null,2));
+  await db.$disconnect();await browser.close();
+}

@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model ShowcaseItem {
+  id           Int        @id
+  title        String
+  category     String
+  year         Int
+  description  String
+  shaderPreset String     @unique
+  likes        Int        @default(0)
+  bookmarks    Bookmark[]
+}
+
+model Bookmark {
+  itemId  Int
+  visitor String
+  item    ShowcaseItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, visitor])
+}
+
+model GuestbookEntry {
+  id         String   @id @default(cuid())
+  handle     String
+  message    String
+  badgeColor String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt, id])
+}
