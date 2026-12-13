@@ -19,7 +19,7 @@ A spatial, scroll-driven web experience built with procedural artwork, reactive 
 
 <br />
 
-[Explore the experience](#the-experience) · [Discover the stack](#under-the-hood) · [Run locally](#quick-start) · [Quality checks](#verification)
+[Explore the experience](#01--the-experience) · [Discover the stack](#02--under-the-hood) · [Run locally](#03--quick-start) · [Quality checks](#04--verification)
 
 </div>
 
