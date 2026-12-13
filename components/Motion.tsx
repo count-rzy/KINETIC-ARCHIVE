@@ -22,6 +22,16 @@ export function useScroll(reduced: boolean, touch: boolean, blocked: boolean) {
     const tick = (seconds: number) => lenis?.raf(seconds * 1000);
     lenis?.on("scroll", ScrollTrigger.update);
     if (lenis) gsap.ticker.add(tick);
+    // Journey links use pushState to keep native anchor jumps out of Lenis.
+    let restoreFrame = 0;
+    const restore = () => {
+      cancelAnimationFrame(restoreFrame);
+      const target = document.getElementById(location.hash.slice(1));
+      if (target && history.state?.journey) {
+        restoreFrame = requestAnimationFrame(() => lenis?.scrollTo(target, { immediate: true, force: true }));
+      }
+    };
+    if (lenis) window.addEventListener("popstate", restore);
     const ctx = gsap.context(() => {
       gsap.fromTo(words, { color: "#27272A" }, { color: "#FFFFFF", ease: "none", stagger: .1, duration: .52,
         scrollTrigger: native
@@ -48,6 +58,7 @@ export function useScroll(reduced: boolean, touch: boolean, blocked: boolean) {
     const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => {
       cancelAnimationFrame(raf); observer.disconnect(); gsap.ticker.remove(move); gsap.ticker.remove(tick);
+      window.removeEventListener("popstate",restore); cancelAnimationFrame(restoreFrame);
       ctx.revert(); lenis?.destroy(); smooth.current = null;
       bands.forEach(el=>el.style.removeProperty("transform"));
     };

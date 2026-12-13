@@ -10,6 +10,7 @@ import type { Feed, Work } from "@/lib/shared";
 import { Gallery } from "./Gallery";
 import { Lab } from "./Lab";
 import { Guestbook } from "./Guestbook";
+import { JourneyMap } from "./JourneyMap";
 
 function Brand() {
   return <a className="brand" href="#index" aria-label="Kinetic Archive home">
@@ -46,6 +47,7 @@ function Header({ sound }: {sound: Sound}) {
           onClick={() => setOpen(false)}>{name}</a>)}
       </nav>
       <div className="header-actions flex items-center">
+        <JourneyMap closeMenu={() => setOpen(false)} />
         <button className="sound mono" aria-label="Ambient sound" aria-pressed={sound.playing} onClick={sound.toggle}>
           <span className="bars" aria-hidden><i/><i/><i/><i/><i/></span>
           {sound.failed ? "Unavailable" : sound.playing ? "Sound on" : "Sound off"}
