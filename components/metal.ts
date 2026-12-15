@@ -59,9 +59,9 @@ vec3 lightbox(vec3 r, vec2 st) {
   float a = r.y + .24*r.x + .12*r.z;
   float b = r.x - .39*r.y + .24*r.z;
   float k = r.y - .34*r.z - .17*r.x;
-  vec3 silver = vec3(.84,.91,1.);
-  vec3 ice = vec3(.002,.84,1.);
-  vec3 col = vec3(.009,.012,.016);
+  vec3 silver = vec3(.8,.89,1.);
+  vec3 ice = vec3(.005,.28,1.42);
+  vec3 col = vec3(.004,.012,.045);
   col += silver * (smoothstep(.02,.89,a)*.8 + strip(a-.41,.02,.36)*.51);
   col *= .15+.85*smoothstep(.04,.11,abs(a-.79));
   col += vec3(1.) * (strip(a-.61,.014,.04)*1.14 + strip(a-.29,.006,.01)*.32);
@@ -71,6 +71,7 @@ vec3 lightbox(vec3 r, vec2 st) {
   col += silver * strip(b-.94,.022,.066)*1.32;
   col += ice * (strip(a+.86,.012,.18)*.86 + strip(a+.79,.013,.022)*1.7) * smoothstep(-.62,.48,r.x-r.z);
   col += ice * strip(b+.84,.014,.052) * (1.-smoothstep(-.68,.1,r.y));
+  col += vec3(.005,.08,1.1)*strip(k+.32,.02,.19);
   return col;
 }
 `;
@@ -98,9 +99,9 @@ const finish = `
   vec3 refracted = refract(-eye, N, .66);
   vec3 inset = vec3(.003,.009,.014) + lightbox(refracted,st)*.24;
   float pulse = smoothstep(-.8,.85,sin(st.x*18.8495 + st.y*6.283));
-  inset += vec3(.0,1.,1.28)*(strip(edge,.003,.007+fw)*1.6+.25)*pulse;
+  inset += vec3(.0,.55,2.)*(strip(edge,.003,.007+fw)*1.6+.25)*pulse;
   surface = mix(surface, inset, seam);
-  surface += vec3(.0,.55,.7) * pulse * strip(edge,.01,.084)*.22;
+  surface += vec3(.0,.24,1.) * pulse * strip(edge,.01,.084)*.28;
   outgoingLight = surface;
   #include <opaque_fragment>
 `;
@@ -124,6 +125,6 @@ export const fluid = {
     p.y += .055*sin(p.x*6. + time*.23);
     float glow = 1.-smoothstep(.06,.53,length(p*vec2(1.06,.92)));
     float flow = sin(p.y*9.+sin(8.*p.x - time*.4)+time*.28);
-    gl_FragColor = vec4(.006,.51+.18*flow,.63+.19*flow, glow*(.17+.068*flow));
+    gl_FragColor = vec4(.006,.20+.08*flow,.78+.19*flow, glow*(.18+.06*flow));
   }`,
 };

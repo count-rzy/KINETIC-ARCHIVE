@@ -4,8 +4,9 @@ import { subscribe } from "./timing";
 export const studio: { renderer: THREE.WebGLRenderer | null; inHero: boolean } = { renderer: null, inHero: true };
 
 // The card borrows the offscreen hero renderer. No additional WebGL contexts.
-export function ripple(source: HTMLCanvasElement, target: HTMLCanvasElement, point: {x:number;y:number}) {
-  const image = new THREE.CanvasTexture(source);
+export function ripple(source: HTMLImageElement, target: HTMLCanvasElement, point: {x:number;y:number}) {
+  const image = new THREE.Texture(source);
+  image.needsUpdate = true;
   image.generateMipmaps = false;
   image.minFilter = THREE.LinearFilter;
   const scene = new THREE.Scene();

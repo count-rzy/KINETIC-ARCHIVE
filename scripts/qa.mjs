@@ -1,11 +1,11 @@
 import {launch,open,pageFor,snap,url} from "./browser.mjs";
 import {mkdir,writeFile} from "node:fs/promises";
 import assert from "node:assert/strict";
-import { PrismaClient } from "@prisma/client";
 
-const dir="qa-output/"+(process.argv[2]||"dev");
+
+const dir="qa-output/"+(process.argv[2]||"production");
 await mkdir(dir,{recursive:true});
-const db=new PrismaClient(), browser=await launch(), errors=[],results={url,errors,scenarios:[]};
+const browser=await launch(), errors=[],results={url,errors,scenarios:[]};
 function pass(test){results.scenarios.push(test);console.log("PASS",test)}
 function instrument(){
   window.stats={draws:0,contexts:0,loss:0,frame:0};
@@ -54,8 +54,6 @@ async function inspect(device){
     await wait(780);
   };
   const button=name=>page.getByRole("button",{name,exact:true});
-  let postId;
-  const handle="qa."+Date.now();
   try{
     await page.addInitScript(instrument);
     await open(page);
@@ -63,21 +61,23 @@ async function inspect(device){
     await shot("hero");
     results[device]=await measure(page);
     console.log(device,results[device]);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),mobile?390:1920);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.equal(results[device].contexts,1);
     assert.ok(results[device].sceneFps>0);
-    assert.equal(await page.locator(".cursor").count(),mobile?0:1);
-    assert.equal(await page.locator(".pin-spacer").count(),mobile?0:2);
+    assert.equal(await page.locator("h1").getAttribute("aria-label"),"Suren Ayvazyan");
+    assert.equal(await page.locator(".pin-spacer").count(),mobile?0:1);
     assert.equal(await button("Ambient sound").getAttribute("aria-pressed"),"false");
-    pass(device+" initial layout, cursor, pinning, one WebGL context");
+    pass(device+" initial layout, identity, pinning, one WebGL context");
     if(mobile){
-      await button("Menu").tap();await page.locator("nav.expanded").waitFor();
+      await button("Menu").tap();await page.locator('#route-map[data-open=true]').waitFor();
       await button("Menu").tap();
     }else{
       const obj=page.locator(".object");
-      await obj.hover(); await page.getByText("DRAG",{exact:true}).waitFor();
+      await obj.hover(); await page.locator(".drag-label").waitFor();
       await page.mouse.down();await page.mouse.move(1580,420,{steps:10});await page.mouse.up();
+      const angle=await obj.getAttribute("aria-valuenow");assert.notEqual(angle,"0");
       await obj.focus();await page.keyboard.press("ArrowLeft");
+      assert.notEqual(await obj.getAttribute("aria-valuenow"),angle);
       assert.notEqual(await obj.getAttribute("aria-valuenow"),"0");
       await page.mouse.move(4,4);
     }
@@ -89,117 +89,90 @@ async function inspect(device){
     await button("Previous sculpture").click();await button("Next sculpture").click();
     pass(device+" sculpture navigation");
     await page.mouse.move(3,3);
-    await go("#manifesto",mobile?-105:-140);await shot("bands");
-    await go(".statement",mobile?-55:740);
-    await shot("manifesto");
+    await go("#about"); await shot("about");
     const draws=await page.evaluate(()=>window.stats.draws);
-    await wait(220);
+    await wait(350);
     assert.equal(draws,await page.evaluate(()=>window.stats.draws));
     pass(device+" pauses offscreen 3D");
-    await go("#index");
-    await page.locator(".hero-copy a").click();
-    await page.waitForFunction(()=>Math.abs(document.getElementById("showcase").getBoundingClientRect().top)<6);
-    await wait(850);
-    await shot("showcase");
-    const cards=page.locator(".work");
+    await go("#home");
+    await page.locator(".hero-copy .primary").click();
+    await page.waitForFunction(()=>Math.abs(document.getElementById("work").getBoundingClientRect().top)<4);
+    await wait(450);
+    await shot("work");
+    const cards=page.locator(".project");
     assert.equal(await cards.count(),6);
-    if(!mobile){
-      const start=await page.evaluate(()=>window.stats.frame);
-      await cards.first().locator(".artwork").hover();
-      await page.getByText("VIEW",{exact:true}).waitFor();
-      await wait(550);
-      assert.ok(await page.evaluate(()=>window.stats.frame)>start);
-      pass("WebGL hover ripple");
-    }
-    await cards.first().click();
-    await page.getByRole("dialog").waitFor();
-    await wait(650);await shot("drawer");
-    await button("Wireframe").click();await wait(280);
-    await shot("wire");
-    await button("Close artwork").focus();
-    await page.keyboard.press("Shift+Tab");
-    assert.equal(await page.evaluate(()=>!!document.activeElement.closest("dialog")),true);
-    await page.getByRole("button",{name:/Bookmark ·/}).click();
-    await page.getByRole("button",{name:/Saved ·/}).waitFor({timeout:60000});
-    await page.keyboard.press("Escape");
-    await wait(400);
-    assert.equal(await page.evaluate(()=>document.activeElement===document.querySelector(".work")),true);
-    await cards.first().click();
-    await page.getByRole("button",{name:/Saved ·/}).click();
-    await page.getByRole("button",{name:/Bookmark ·/}).waitFor();
-    await button("Close artwork").click();await wait(400);
-    pass(device+" wireframe, save, reopen, unsave, Escape, focus trap and return");
-    await button("Next artwork").click();await wait(700);
-    await button("Previous artwork").click();await wait(700);
+    assert.equal(await page.locator(".project-links a[href^='https://github.com/'][aria-label]").count(),6);
+    const panel=page.getByRole("dialog");
+    const next=button("Next project"), prev=button("Previous project");
+    const shifted=async i=>page.waitForFunction(index=>{
+      const first=document.querySelectorAll(".cover")[index], area=document.querySelector(".gallery-window");
+      return Math.abs(first.getBoundingClientRect().x-area.getBoundingClientRect().x)<4;
+    },i);
+    await next.click();await shifted(1);
+    await prev.click();await shifted(0);
     if(mobile){
       const cdp=await page.context().newCDPSession(page);
-      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:330,y:366}]});
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:330,y:330}]});
       for(let i=1;i<=10;i++){
-        await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:330-29*i,y:366}]});await wait(20);
+        await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:330-28*i,y:330}]});await wait(24);
       }
       await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await wait(750);
       assert.ok(await page.locator(".gallery-window").evaluate(el=>el.scrollLeft)>100);
+      await page.locator(".gallery-window").evaluate(el=>el.scrollLeft=0);
     }else{
       await page.mouse.move(450,300);await page.mouse.wheel(0,530);await wait(1300);
       assert.ok((await cards.first().boundingBox()).x<0);
+      await page.locator('.top-links a[href="#work"]').click();
+      await page.waitForFunction(()=>Math.abs(document.getElementById("work").getBoundingClientRect().top)<4);
     }
-    for(let i=1;i<6;i++){
-      if(mobile)await page.locator(".gallery-window").evaluate((el,n)=>el.scrollLeft=n*(el.scrollWidth-el.clientWidth)/5,i);
-      else await page.evaluate(n=>{const el=document.querySelector("#showcase");scrollBy(0,el.getBoundingClientRect().top+n*(document.querySelector(".track").scrollWidth-innerWidth)/5);},i);
-      await wait(630);
+    await shifted(0);
+    pass(device+" manual gallery navigation");
+    for(let i=0;i<6;i++){
+      if(i>0 && (mobile || i<5)) {await next.click();await shifted(i);}
+      const cover=cards.nth(i).locator(".cover");
+      await cover.locator("img").evaluate(el=>el.decode());
+      if(mobile)await wait(190); // let the browser finish snapping before a real touch
       if(i===5)await shot("last");
-      await cards.nth(i).click();
-      await page.getByRole("dialog").waitFor();
-      await wait(480);
-      const artwork=page.locator("dialog canvas").first();
-      assert.ok(await artwork.evaluate(el=>el.getContext("2d").getImageData(0,0,el.width,el.height).data.some(c=>c>0)));
-      await button("Close artwork").click();
-      await wait(230);
+      const top=await page.evaluate(()=>scrollY);
+      if(mobile)await page.touchscreen.tap(165,290);
+      else await cover.click();
+      await panel.waitFor();
+      const name=await cards.nth(i).locator("h3").textContent();
+      assert.equal(await panel.locator("h2").textContent(),name);
+      assert.equal(await panel.locator(".project-links a").first().getAttribute("href"),await cards.nth(i).locator(".project-links a").first().getAttribute("href"));
+      assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await panel.locator("img").evaluate(el=>el.decode());
+      if(!i){
+        await wait(350);await shot("detail");
+        await button("Close details").focus();await page.keyboard.press("Shift+Tab");
+        assert.ok(await page.evaluate(()=>!!document.activeElement.closest("dialog")));
+        await page.keyboard.press("Escape");
+      }else await button("Close details").click();
+      await panel.waitFor({state:"detached"});
+      assert.ok(await cover.evaluate(el=>document.activeElement===el));
+      assert.ok(Math.abs((await page.evaluate(()=>scrollY))-top)<5,"Dialog must preserve scroll position");
     }
-    pass(device+" gallery navigation, all six drawers");
-    await page.mouse.move(4,4);await go("#lab");
-    await shot("lab");
+    pass(device+" all project images, dialogs, links, keyboard and focus restoration");
+    await go("#craft");await shot("craft");
+    await page.locator("summary").nth(3).click();
+    assert.ok(await page.locator("details").nth(3).evaluate(el=>el.open));
+    await page.locator("details").nth(3).getByRole("button").click();
+    assert.equal(await panel.locator("h2").textContent(),"Kinetic Archive");
+    await page.keyboard.press("Escape");
+    await go("#lab");await shot("lab");
     const pad=page.locator(".pad");
     await pad.focus();await page.keyboard.press("ArrowRight");await pad.hover({position:{x:110,y:98}});
-    const ranges=page.getByRole("slider").and(page.locator("input"));
-    for(const input of await ranges.all()){await input.focus();await page.keyboard.press("End");}
-    assert.equal(await ranges.count(),3);
-    assert.deepEqual(await ranges.evaluateAll(inputs=>inputs.map(i=>i.value)),["1000","0","25"]);
-    for(const name of ["Align right","Align left","Center text"]) { await button(name).click();await wait(460); }
-    await go(".bento article:nth-child(3)",mobile?-115:-450);
-    await button("Play synth").click();await wait(1050);
-    assert.equal(await button("Ambient sound").getAttribute("aria-pressed"),"true");
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll(".spectrum line")).some(e=>+e.getAttribute("y1")<35 && !Number.isInteger(+e.getAttribute("y1"))));
-    assert.notEqual(await page.locator(".telemetry output").first().textContent(),"—");
-    await shot("synth");
-    await button("Ambient sound").click();
-    pass(device+" magnetic pad, variable font, Flip, audio analyser, telemetry");
-    await go("#guestbook");await shot("guestbook");
-    const field=page.locator("#message");
-    await page.locator("#handle").fill(handle);
-    await field.fill("Motion study • automated browser verification.");
-    await button("Coral").click();
-    const posted=page.waitForResponse(r=>r.url().endsWith("/api/guestbook") && r.request().method()==="POST",{timeout:60000});
-    await button("Post mark").click();
-    await page.locator(".feed").getByText("@"+handle).waitFor();
-    const res=await posted, data=await res.json();assert.equal(res.status(),201);postId=data.id;
-    assert.equal(data.badgeColor,"#FF3366");
-    await page.getByText("Mark added.").waitFor();
-    await page.reload({waitUntil:"domcontentloaded"});
-    await page.waitForSelector(".entered");await go("#guestbook");
-    await page.locator(".feed").getByText("@"+handle).waitFor();
-    await button("Earlier notes").click();
-    await page.waitForFunction(()=>document.querySelectorAll(".feed article").length>=6);
+    await go("#contact");await shot("contact");
+    assert.equal(await page.locator("#contact a").count(),3);
     await go("footer");await shot("footer");
-    pass(device+" guestbook POST, persistence after reload and pagination");
-    await page.locator("footer a").last().click();await page.waitForFunction(()=>scrollY<5);
-    await wait(600);
+    await page.locator("footer a").last().click();await page.waitForFunction(()=>scrollY<4);
+    await wait(450);
     if(!mobile){
       await page.evaluate(()=>{
         window.lose=document.querySelector(".object canvas").getContext("webgl2").getExtension("WEBGL_lose_context");
         window.lose.loseContext();
       });
-      await page.locator(".still").waitFor();await wait(450);await shot("lost");
+      await page.waitForSelector(".object:not(.live) .still");await wait(450);await shot("lost");
       await page.evaluate(()=>window.lose.restoreContext());
       await page.waitForSelector(".live");await wait(500);
       await shot("restored");
@@ -213,13 +186,9 @@ async function inspect(device){
   }catch(err){
     console.error(device,err);errors.push(device+" "+err);
     await shot("failure").catch(()=>{});
-  }finally{
-    await db.guestbookEntry.deleteMany({where:{handle,...(postId?{id:postId}:{})}});
-    const token=await page.evaluate(()=>localStorage.getItem("ka:visitor")).catch(()=>null);
-    if(token)await page.request.put(url+"/api/bookmarks",{data:{itemId:1,visitor:token,saved:false}}).catch(()=>{});
-    await page.close();
-  }
+  }finally{await page.close();}
 }
+
 try{
   for(const device of ["desktop","mobile"])await inspect(device);
   const page=await pageFor(browser,"desktop",errors,{reducedMotion:"reduce"});
@@ -228,18 +197,22 @@ try{
     HTMLCanvasElement.prototype.getContext=function(...args){return args[0]==="webgl2"?null:context.apply(this,args);};
   });
   await open(page);
+  await page.locator(".object canvas").waitFor({state:"attached"});
   await page.locator(".still").waitFor();
   await snap(page,dir+"/fallback");
-  assert.equal(await page.locator(".cursor,.pin-spacer").count(),0);
-  await page.getByLabel("Next sculpture").click();await page.waitForTimeout(500);
-  assert.match(await page.locator(".still").getAttribute("style"),/figure-1/);
+  assert.equal(await page.locator(".pin-spacer,.object.live").count(),0);
+  await page.getByLabel("Next sculpture").click();
+  assert.match(await page.locator(".still").getAttribute("src"),/figure-1/);
+  await page.locator(".still").evaluate(el=>el.decode());
   pass("WebGL unavailable and reduced motion");
-  const api=await page.request.post(url+"/api/guestbook",{data:{handle:"<x>",message:"<b>",badgeColor:"invalid"}});
-  assert.equal(api.status(),422);
-  pass("Zod rejects invalid input");
+  for(const route of ["api/guestbook","api/bookmarks"]){
+    assert.equal((await page.request.get(url+route)).status(),404);
+    assert.ok([404,405].includes((await page.request.fetch(url+route,{method:route.endsWith("guestbook")?"POST":"PUT"})).status()));
+  }
+  pass("No public guestbook or bookmark API");
 } catch(e) {errors.push(String(e));console.error(e);}
 finally{
   await writeFile(dir+"/results.json",JSON.stringify(results,null,2));
-  await db.$disconnect();await browser.close();
+  await browser.close();
 }
 if(errors.length)process.exitCode=1;

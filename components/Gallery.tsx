@@ -1,185 +1,146 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Box, X } from "lucide-react";
+
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { local } from "@/lib/site";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { indexOfWork, type Work } from "@/lib/shared";
-import { useVisible } from "./timing";
-import { paint } from "./art";
-import { ripple } from "./studio";
+import { projects, type Project } from "@/data/projects";
+import { number } from "@/data/profile";
+import { Dialog } from "./Dialog";
+import { Outside } from "./UI";
 
-const prints = new Map<number,HTMLImageElement>();
+gsap.registerPlugin(ScrollTrigger);
 
-function Artwork({id, hover=false, wire=false}: {id:number;hover?:boolean;wire?:boolean}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const source = useRef<HTMLCanvasElement>(null);
-  const target = useRef<HTMLCanvasElement>(null);
-  const visible = useVisible(ref);
-  const [over, setOver] = useState(false);
-  const point = useRef({x:.5,y:.5});
-  const [ready,setReady]=useState(false);
-  useLayoutEffect(() => {
-    const canvas=source.current!;
-    if(wire) { paint(canvas,id,true); return; }
-    let print=prints.get(id);
-    if(!print) {
-      print=new Image();
-      print.src="/print-"+id+".webp";
-      prints.set(id,print);
-    }
-    const image=print;
-    const show=()=>{
-      if(image.naturalWidth) canvas.getContext("2d")!.drawImage(image,0,0);
-      else paint(canvas,id,false);
-      setReady(true);
-    };
-    if(image.complete) show();
-    else {
-      image.addEventListener("load",show); image.addEventListener("error",show);
-      return ()=>{ image.removeEventListener("load",show); image.removeEventListener("error",show); };
-    }
-  }, [id,wire]);
-  useEffect(() => {
-    if (ready && visible && hover && over) return ripple(source.current!,target.current!,point.current);
-  }, [visible,over,hover,ready]);
-  return <motion.div ref={ref} className="artwork" layoutId={"image-"+id} aria-hidden
-    onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)}
-    onPointerMove={e => {
-      const b=e.currentTarget.getBoundingClientRect();
-      point.current.x=(e.clientX-b.x)/b.width;point.current.y=(e.clientY-b.y)/b.height;
-    }}>
-    <canvas width="960" height="960" ref={source} />
-    {hover && <canvas ref={target} width="720" height="720"/>}
-  </motion.div>;
+function Links({ item }: { item: Project }) {
+  return <div className="project-links">
+    <Outside href={item.source} aria-label={item.name + " source code"}>Code <ArrowUpRight/></Outside>
+    {item.links.map(({ href, label }) => href.startsWith("/") ?
+      <a key={href} href={local(href)}>{label} <ArrowUpRight/></a> :
+      <Outside key={href} href={href}>{label} <ArrowUpRight/></Outside>)}
+  </div>;
 }
 
-function Drawer({ item, close, saved, update }: {
-  item:Work; close:()=>void; saved:boolean; update:(likes:number,saved:boolean)=>void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [wire,setWire] = useState(false);
-  const [busy,setBusy] = useState(false);
-  const [error,setError] = useState("");
-  useLayoutEffect(() => {
-    const el = dialog.current!;
-    el.showModal();
-    return () => el.close();
-  },[]);
-  async function toggle() {
-    if(busy) return;
-    setBusy(true); setError("");
-    try {
-      const visitor = localStorage.getItem("ka:visitor") || crypto.randomUUID();
-      localStorage.setItem("ka:visitor",visitor);
-      const response = await fetch("/api/bookmarks",{ method:"PUT",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({itemId:item.id,visitor,saved:!saved}) });
-      if(!response.ok) throw new Error();
-      const data = await response.json();
-      localStorage.setItem("ka:saved:"+item.id,String(data.saved));
-      update(data.likes,data.saved);
-    } catch { setError("Could not save. Check your connection and browser storage."); }
-    finally { setBusy(false); }
-  }
-  return <dialog ref={dialog} className="drawer" aria-labelledby="work-title" data-lenis-prevent
-    onKeyDown={e => {
-      if(e.key!=="Tab")return;
-      const controls=e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled");
-      const first=controls[0],last=controls[controls.length-1];
-      if(e.shiftKey && document.activeElement===first) { e.preventDefault();last.focus(); }
-      else if(!e.shiftKey && document.activeElement===last) { e.preventDefault();first.focus(); }
-    }}
-    onCancel={e => {e.preventDefault();close();}} onClick={e => {if(e.target===dialog.current)close();}}>
-    <motion.article initial={{x:"12%",opacity:0}} animate={{x:0,opacity:1}} transition={{duration:.36,ease:[.2,.8,.2,1]}}>
-      <div className="flex items-center justify-between mb-6">
-        <span className="mono text-signal">Archive / {indexOfWork(item.id)}</span>
-        <button className="round" onClick={close} aria-label="Close artwork"><X/></button>
-      </div>
-      <Artwork id={item.id} wire={wire}/>
-      <h3 id="work-title">{item.title}</h3>
-      <p>{item.description}</p>
-      <dl className="mono">{[["Discipline",item.category],["Year",item.year],["Shader",item.shaderPreset],["Source","Procedural canvas"]].map(([label,value]) =>
-        <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-      <div className="flex gap-2">
-        <button className="chip" aria-pressed={wire} onClick={()=>setWire(!wire)}><Box/> Wireframe</button>
-        <button className="chip" aria-pressed={saved} disabled={busy} onClick={toggle}>
-          <Bookmark fill={saved?"currentColor":"none"}/>{saved?"Saved":"Bookmark"} · {item.likes}</button>
-      </div>
-      {error && <p role="alert">{error}</p>}
-    </motion.article>
-  </dialog>;
+function Credit({ item }: { item: Project }) {
+  return <figcaption>{item.credit}
+    {item.id === "atlas" && <> · <Outside href="https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg">Original</Outside>
+      {" · "}<Outside href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</Outside></>}
+    {item.id === "dead-signal" && <> · <Outside href={local("/work/dead-signal-LICENSE.txt")}>License</Outside>
+      {" · "}<Outside href={local("/work/dead-signal-NOTICE.txt")}>Notice</Outside></>}
+  </figcaption>;
 }
 
-type Props = {works:Work[]; native:boolean; reduced:boolean; onModal:(open:boolean)=>void};
-export function Gallery({works,native,reduced,onModal}:Props) {
-  const [cards,setCards] = useState(works);
-  const [selected,select] = useState<number>();
-  const [saved,setSaved] = useState<number[]>([]);
-  const [current,setCurrent] = useState(0);
-  const trigger = useRef<ScrollTrigger | null>(null);
-  const frame = useRef<HTMLDivElement>(null), track = useRef<HTMLDivElement>(null);
-  const last = useRef<HTMLButtonElement | null>(null);
-  const item = cards.find(c=>c.id===selected);
-  useEffect(()=>{
-    try { setSaved(works.filter(c=>localStorage.getItem("ka:saved:"+c.id)==="true").map(c=>c.id)); } catch {}
-  },[works]);
-  useLayoutEffect(()=>{
-    const el=track.current!;
-    if(native || matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse), (hover: none), (max-width:800px)").matches) return;
-    const distance = () => el.scrollWidth - el.parentElement!.clientWidth;
-    const ctx = gsap.context(()=>{
-      const tween = gsap.to(el,{
-        x:()=>-distance(), ease:"none",
-        scrollTrigger:{ trigger:frame.current, pin:true,start:"top top",end:()=>"+="+distance(),
-          invalidateOnRefresh:true,scrub:.38,anticipatePin:1,onUpdate:self=>setCurrent(Math.round(self.progress*(works.length-1))) },
-      });
-      trigger.current=tween.scrollTrigger!;
-    });
-    ScrollTrigger.sort();
-    ScrollTrigger.refresh();
-    return ()=>{ctx.revert();trigger.current=null;};
-  },[native,works.length]);
-  const jump=useCallback((n:number)=>{
-    const el=track.current!;
-    const st=trigger.current;
-    if(st) {
-      window.scrollTo({top:st.start+(st.end-st.start)*n/(works.length-1),behavior:"instant"});
-    } else {
-      const card=el.children[n] as HTMLElement;
-      el.parentElement!.scrollTo({left:card.offsetLeft-(el.children[0] as HTMLElement).offsetLeft,behavior:reduced?"instant":"smooth"});
-    }
-  },[reduced,works.length]);
-  const close=()=>{select(undefined);onModal(false);requestAnimationFrame(()=>last.current?.focus({preventScroll:true}));};
-  return <section id="showcase" aria-label="Showcase">
-    <div className={"showcase-frame "+(native?"native":"")} ref={frame}>
-      <div className="shell section-heading">
-        <div><div className="section-tag mono"><i/> 02 / Showcase</div><h2>Selected works<sup>06</sup></h2></div>
-        <div className="flex items-center gap-2">
-          <button aria-label="Previous artwork" className="round" disabled={current===0} onClick={()=>jump(current-1)}><ArrowLeft/></button>
-          <button aria-label="Next artwork" className="round" disabled={current===works.length-1} onClick={()=>jump(current+1)}><ArrowRight/></button>
-        </div>
+export function ProjectDetails({ item, close }: { item: Project; close: () => void }) {
+  return <Dialog close={close} label={"Project / " + number(projects.findIndex(p => p.id === item.id) + 1)}>
+    <div className="detail">
+      <figure><img src={local(item.image)} alt={item.alt}/><Credit item={item}/></figure>
+      <div>
+        <span className="status mono">{item.status}</span>
+        <h2 id="dialog-title">{item.name}</h2>
+        <p>{item.summary}</p>
+        <h3>{item.insight}</h3>
+        <p>{item.detail}</p>
+        <p className="stack">{item.stack.join(" · ")}</p>
+        <Links item={item}/>
       </div>
-      <div className="gallery-window" onScroll={e=>{
-        const el=e.currentTarget;
-        if(native) setCurrent(Math.round(el.scrollLeft/Math.max(1,el.scrollWidth-el.clientWidth)*(cards.length-1)));
-      }}>
-        <div ref={track} className="track">
-          {cards.map((c,i)=><button key={c.id} className="work" aria-label={"View "+c.title}
-            data-cursor="VIEW" onClick={e=>{last.current=e.currentTarget; select(c.id);onModal(true);}}
-            onFocus={e=>{ if(!native && e.target.matches(":focus-visible") && e.currentTarget!==last.current) jump(i); }}>
-            <Artwork id={c.id} hover={!native && !item}/>
-            <span className="work-id mono">{indexOfWork(c.id)} / 06</span>
-            {saved.includes(c.id) && <Bookmark className="saved" fill="currentColor" size={21}/>}
-            <span className="work-label"><b>{c.title}</b><ArrowUpRight /></span>
-            <span className="mono">{c.category} / {c.year}</span>
-          </button>)}
-        </div>
-      </div>
-      <div className="shell progress mono">{indexOfWork(current+1)}<div><i style={{transform:"translateX("+current*100+"%)"}}/></div>06</div>
     </div>
-    {item && <Drawer item={item} saved={saved.includes(item.id)} close={close} update={(likes,isSaved)=>{
-      setSaved(prev=>isSaved?[...prev,item.id]:prev.filter(n=>n!==item.id));
-      setCards(prev=>prev.map(c=>c.id===item.id?{...c,likes}:c));
-    }}/>}
+  </Dialog>;
+}
+
+type Props = {
+  native: boolean;
+  reduced: boolean;
+  select: (item: Project) => void;
+  navigate: (y: number, immediate?: boolean) => void;
+};
+
+export function Gallery({ native, reduced, select, navigate }: Props) {
+  const track = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const trigger = useRef<ScrollTrigger | null>(null);
+  const [current, setCurrent] = useState(0);
+  const [limit, setLimit] = useState(projects.length - 1);
+  const step = useRef(1);
+
+  useLayoutEffect(() => {
+    const el = track.current!, viewport = el.parentElement!;
+    const distance = () => Math.max(0, el.scrollWidth - el.clientWidth);
+    const measure = () => {
+      step.current = (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
+      setLimit(Math.round(distance() / step.current));
+    };
+    measure();
+    if (native || matchMedia("(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse), (max-width: 900px), (max-height: 660px)").matches) {
+      const resize = new ResizeObserver(measure);
+      resize.observe(viewport);
+      setCurrent(Math.round(viewport.scrollLeft / step.current));
+      return () => resize.disconnect();
+    }
+    viewport.scrollLeft = 0;
+    frame.current!.classList.add("pinned");
+    const ctx = gsap.context(() => {
+      const tween = gsap.to(el, {
+        x: () => -distance(), ease: "none",
+        scrollTrigger: {
+          trigger: frame.current, pin: true, start: "top top", end: () => "+=" + distance(),
+          invalidateOnRefresh: true, scrub: true, anticipatePin: 1,
+          onRefresh: measure, onUpdate: st => setCurrent(Math.round((st.end - st.start) * st.progress / step.current)),
+        },
+      });
+      trigger.current = tween.scrollTrigger!;
+    });
+    ScrollTrigger.refresh();
+    const pin = frame.current!;
+    return () => { ctx.revert(); trigger.current = null; pin.classList.remove("pinned"); };
+  }, [native]);
+
+  const jump = useCallback((index: number, immediate = false) => {
+    const st = trigger.current;
+    const distance = step.current * Math.max(0, Math.min(limit, index));
+    if (st) navigate(Math.min(st.end, st.start + distance), immediate);
+    else track.current!.parentElement!.scrollTo({ left: distance, behavior: reduced || immediate ? "instant" : "smooth" });
+  }, [limit, navigate, reduced]);
+
+  return <section id="work" tabIndex={-1} aria-labelledby="work-title">
+    <div className="gallery-frame" ref={frame}>
+      <div className="shell">
+        <div className="section-heading">
+          <div><span className="section-tag mono">02 / Work</span><h2 id="work-title">Selected projects</h2></div>
+          <div className="paging">
+            <button className="round" disabled={current === 0} aria-label="Previous project" onClick={() => jump(current - 1)}><ArrowLeft/></button>
+            <button className="round" disabled={current >= limit} aria-label="Next project" onClick={() => jump(current + 1)}><ArrowRight/></button>
+          </div>
+        </div>
+        <div className="gallery-window" onScroll={e => {
+          if (!trigger.current) setCurrent(Math.round(e.currentTarget.scrollLeft / step.current));
+        }}>
+          <div className="track" ref={track}>
+            {projects.map((item, i) => <article className="project" key={item.id}
+              onFocus={e => {
+                if (!e.target.matches(":focus-visible")) return;
+                const visible = projects.length - limit;
+                if (i < current || i >= current + visible) jump(i < current ? i : i - visible + 1, true);
+              }}>
+              <button className="cover" aria-label={"View " + item.name + " details"} aria-haspopup="dialog"
+                onClick={() => select(item)}>
+                <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt}/>
+                <span className="mono">{number(i + 1)}</span><i><Plus size={21}/></i>
+              </button>
+              <div className="project-title"><h3>{item.name}</h3><span className="status mono">{item.status}</span></div>
+              <p>{item.summary}</p>
+              <span className="stack">{item.stack.join(" · ")}</span>
+              <div className="project-foot">
+                <button className="text-link" aria-haspopup="dialog" aria-label={"Inside " + item.name} onClick={() => select(item)}>Inside project <Plus size={16}/></button>
+                <Links item={item}/>
+              </div>
+            </article>)}
+          </div>
+        </div>
+        <div className="progress mono" aria-hidden>{number(current + 1)}
+          {projects.length - limit > 1 && " – " + number(current + projects.length - limit)}<div>
+          <i style={{ width: 100 / (limit + 1) + "%", transform: "translateX(" + current * 100 + "%)" }}/>
+        </div>{number(projects.length)}</div>
+      </div>
+    </div>
   </section>;
 }

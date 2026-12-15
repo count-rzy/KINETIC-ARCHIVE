@@ -1,93 +1,146 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, Move, Plus } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
-import { indexOfWork } from "@/lib/shared";
+import { local } from "@/lib/site";
+import { Component, memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Github, Globe2, Move } from "lucide-react";
+import { number, profile } from "@/data/profile";
+import { Outside } from "./UI";
+import { useVisible } from "./timing";
 
 const Sculpture = dynamic(() => import("./Sculpture"), { ssr: false });
 const objects = ["Flux Knot", "Infinity Loop", "Orbital Bloom"];
 
-export function Hero({ ready, reduced }: { ready: () => void; reduced: boolean }) {
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+const Dial = memo(function Dial() {
+  return <svg viewBox="0 0 600 600" className="dial" fill="none" aria-hidden>
+    <circle cx="300" cy="300" r="266" stroke="#458eff" strokeOpacity=".24"/>
+    <circle cx="300" cy="300" r="241" stroke="#689ef8" strokeOpacity=".24" strokeDasharray="2 7"/>
+    <circle cx="300" cy="300" r="286" stroke="#729ee9" strokeOpacity=".12"/>
+    <path d="M0 300h600M300 0v600" stroke="#6298e9" strokeOpacity=".23" strokeDasharray="2 5"/>
+    <g stroke="#75acff">
+      {Array.from({ length: 120 }, (_, i) =>
+        <path key={i} d={i % 5 ? "M300 26v4" : "M300 18v12"} strokeOpacity={i % 5 ? .38 : .75}
+          transform={"rotate(" + i * 3 + " 300 300)"}/>)}
+    </g>
+    <g stroke="#3087ff" strokeWidth="2">
+      <path d="M64 140 A285 285 0 0 1 154 55M561 415 A285 285 0 0 1 468 530"/>
+      <path d="M300 7v15M300 578v15M7 300h15M578 300h15"/>
+    </g>
+    <g fill="#70c7ff">
+      <circle cx="64" cy="140" r="3.2"/><circle cx="561" cy="415" r="3.2"/>
+    </g>
+    <g stroke="#7cacfc" strokeWidth="1.4" opacity=".65">
+      <path d="M48 55h14m-7 -7v14M538 55h14m-7 -7v14M48 545h14m-7 -7v14M538 545h14m-7 -7v14"/>
+    </g>
+    <path fill="#ff5065" d="M471 69l9 7-13 7Z"/>
+  </svg>;
+});
+
+function Location() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Yerevan", hour: "2-digit", minute: "2-digit" });
+    const tick = () => setTime(clock.format(new Date()));
+    tick();
+    const id = setInterval(tick, 15000);
+    return () => clearInterval(id);
+  }, []);
+  return <span className="location mono"><Globe2 size={16}/> {profile.city}, AM <time>{time}</time></span>;
+}
+
+export function Stage({ reduced, paused = false }: { reduced: boolean; paused?: boolean }) {
   const [shape, setShape] = useState(0);
-  const [active, setActive] = useState(true);
   const [capable, setCapable] = useState<boolean>();
   const controls = useRef({ x: 0, y: 0, turn: 0, pitch: 0 }).current;
-  const drag = useRef<{x: number; y: number} | null>(null);
+  const drag = useRef<{ x: number; y: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const object = useRef<HTMLDivElement>(null);
+  const visible = useVisible(stage);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { if (visible) setMounted(true); }, [visible]);
 
-  useEffect(() => {
-    setCapable(true);
-    const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting));
-    observer.observe(stage.current!);
-    const move = (e: PointerEvent) => {
-      if (reduced || e.pointerType !== "mouse") return;
-      controls.x = (e.clientX / innerWidth - .5)*2;
-      controls.y = (e.clientY / innerHeight - .5)*2;
-    };
-    window.addEventListener("pointermove", move);
-    return () => { observer.disconnect(); window.removeEventListener("pointermove", move); };
-  }, [controls, ready, reduced]);
-
+  const rotate = (step: number) => {
+    controls.turn += step;
+    const angle = Math.atan2(Math.sin(controls.turn), Math.cos(controls.turn));
+    object.current?.setAttribute("aria-valuenow", String(Math.round(angle * 180 / Math.PI)));
+  };
   const change = (step: number) => {
-    controls.turn = 0; controls.pitch = 0;
+    controls.pitch = 0;
+    rotate(-controls.turn);
     setShape(n => (n + step + objects.length) % objects.length);
   };
 
-  return <section id="index" className="hero shell" aria-label="Introduction">
-    <div className="hero-copy">
-      <div className="eyebrow mono"><span className="lamp" /> Digital exhibition <b>/</b> Vol. 01</div>
-      <h1 aria-label="Kinetic Archive">
-        <span className="mask"><span className="line">Kinetic<i aria-hidden className="slashes" /></span></span>
-        <span className="mask"><span className="line">Archive</span></span>
-      </h1>
-      <p>An interactive archive of digital design,<br className="wide-break"/> motion studies, and spatial computing.</p>
-      <a className="primary" href="#showcase">Explore archive <ArrowDownRight size={21} strokeWidth={2}/></a>
-    </div>
+  return <>
     <div className="hero-stage" ref={stage}>
-      <div className="guides" aria-hidden>
-        <Plus/><Plus/><Plus/><Plus/>
-        <div className="scale-lines"/>
-      </div>
-      <div className="object" data-cursor={capable ? "DRAG" : undefined}
-        role={capable ? "slider" : "img"} aria-label={objects[shape] + (capable ? " • Drag or use arrow keys to rotate" : "")}
-        tabIndex={capable ? 0 : undefined}
-        aria-valuenow={capable ? 0 : undefined} aria-valuemin={capable ? -180 : undefined} aria-valuemax={capable ? 180 : undefined}
+      <Dial/>
+      <div className="object" ref={object} role={capable ? "slider" : "img"}
+        aria-label={objects[shape] + (capable ? " rotation in degrees. Drag or use arrow keys." : " metallic sculpture")}
+        tabIndex={capable ? 0 : undefined} aria-valuenow={capable ? 0 : undefined}
+        aria-valuemin={capable ? -180 : undefined} aria-valuemax={capable ? 180 : undefined}
         onKeyDown={e => {
-          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-            e.preventDefault();
-            controls.turn += e.key === "ArrowLeft" ? -.25 : .25;
-            e.currentTarget.setAttribute("aria-valuenow", String(Math.round(Math.atan2(Math.sin(controls.turn),Math.cos(controls.turn))*180/Math.PI)));
-          }
+          if (!capable) return;
+          const steps: Record<string, number> = {
+            ArrowRight: .25, ArrowUp: .25, ArrowLeft: -.25, ArrowDown: -.25,
+            Home: -Math.PI - controls.turn, End: Math.PI - controls.turn,
+          };
+          if (e.key in steps) { e.preventDefault(); rotate(steps[e.key]); }
         }}
         onPointerDown={e => {
+          if (!capable || !e.isPrimary || e.button !== 0) return;
           drag.current = { x: e.clientX, y: e.clientY };
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
         onPointerMove={e => {
-          if (!drag.current) return;
-          controls.turn += (e.clientX - drag.current.x)*.011;
-          controls.pitch += (e.clientY - drag.current.y)*.009;
-          drag.current = { x: e.clientX, y: e.clientY };
+          if (!capable || !e.isPrimary) return;
+          if (drag.current) {
+            rotate((e.clientX - drag.current.x) * .011);
+            controls.pitch += (e.clientY - drag.current.y) * .009;
+            drag.current = { x: e.clientX, y: e.clientY };
+          } else if (!reduced && e.pointerType === "mouse") {
+            controls.x = e.clientX / innerWidth - .75;
+            controls.y = e.clientY / innerHeight - .5;
+          }
         }}
+        onPointerLeave={() => { controls.x = controls.y = 0; }}
         onLostPointerCapture={() => { drag.current = null; }}>
-        {capable === false && <div className="still" style={{ backgroundImage: "url(/figure-" + shape + ".webp)" }}/>}
-        <Sculpture {...{ shape, controls, reduced, active, ready }} status={setCapable} />
+        <img className="still" aria-hidden alt="" src={local("/figure-" + shape + ".webp")} fetchPriority="high" draggable={false}/>
+        {mounted && <SceneBoundary>
+          <Sculpture shape={shape} controls={controls} reduced={reduced} active={visible && !paused} status={setCapable}/>
+        </SceneBoundary>}
       </div>
-      <div className="figure-caption mono" aria-live="polite">
-        <span>Fig. {indexOfWork(shape + 1)}</span><i/>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span key={shape} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>{objects[shape]}</motion.span>
-        </AnimatePresence>
-      </div>
+      {capable && <span className="drag-label mono"><Move size={14}/> Drag to rotate</span>}
     </div>
-    <div className="hero-foot flex items-center justify-between">
-      <a className="scroll-link mono" href="#manifesto"><ArrowDown size={16}/> Scroll to explore</a>
-      <div className="flex items-center slide-nav">
-        <span className="drag-label mono">{capable && <><Move size={14} /> Drag to rotate</>}</span>
-        <button className="round" onClick={() => change(-1)} aria-label="Previous sculpture"><ArrowLeft /></button>
-        <button className="round" onClick={() => change(1)} aria-label="Next sculpture"><ArrowRight /></button>
+    <div className="figure-controls">
+      <span className="figure-caption mono" aria-live="polite"><b>Fig. {number(shape + 1)}</b><i/>{objects[shape]}</span>
+      <button className="round" onClick={() => change(-1)} aria-label="Previous sculpture"><ArrowLeft/></button>
+      <button className="round" onClick={() => change(1)} aria-label="Next sculpture"><ArrowRight/></button>
+    </div>
+  </>;
+}
+
+export function Hero({ reduced, paused }: { reduced: boolean; paused: boolean }) {
+  return <section id="home" tabIndex={-1} className="hero" aria-labelledby="identity">
+    <div className="shell hero-layout">
+      <div className="hero-copy">
+        <div className="eyebrow mono"><i aria-hidden/>{profile.alias} <span>/</span> {profile.handle}</div>
+        <h1 id="identity" aria-label={profile.name}>Suren<br/>Ayvazyan<i aria-hidden/></h1>
+        <p className="role">{profile.role}</p>
+        <p className="disciplines">Creative Engineering <i aria-hidden/> AI Engineering</p>
+        <div className="actions">
+          <a className="primary" href="#work">Explore my work <ArrowDownRight size={20}/></a>
+          <Outside className="github chip" href={profile.github}><Github size={18}/> GitHub <ArrowUpRight size={16}/></Outside>
+        </div>
+      </div>
+      <Stage reduced={reduced} paused={paused}/>
+      <div className="hero-foot">
+        <a className="scroll-link mono" href="#about"><ArrowDown size={17}/> Scroll to explore</a>
+        <Location/>
       </div>
     </div>
   </section>;

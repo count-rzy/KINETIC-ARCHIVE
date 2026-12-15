@@ -2,16 +2,20 @@
 import { useEffect, useRef, useState } from "react";
 import { AlignCenter, AlignLeft, AlignRight, Pause, Play } from "lucide-react";
 import { Flip } from "gsap/Flip";
+import gsap from "gsap";
 import { subscribe, useVisible } from "./timing";
 import type { Sound } from "./Sound";
 
-function Field({reduced}:{reduced:boolean}) {
+gsap.registerPlugin(Flip);
+
+export function Field({reduced}:{reduced:boolean}) {
   const ref=useRef<HTMLCanvasElement>(null);
   const point=useRef({x:.5,y:.5,force:1});
   const visible=useVisible(ref);
   useEffect(()=>{
     if(!visible)return;
-    const canvas=ref.current!, g=canvas.getContext("2d")!;
+    const canvas=ref.current!, g=canvas.getContext("2d");
+    if (!g) return;
     let x=0,y=0,force=0,dirty=true;
     const resize=new ResizeObserver(()=>{dirty=true;});
     resize.observe(canvas);
@@ -29,7 +33,7 @@ function Field({reduced}:{reduced:boolean}) {
       for(let i=12;i<w;i+=17)for(let j=12;j<h;j+=17){
         const dx=i-w*x,dy=j-h*y;
         const pull=force*Math.exp(-(dx*dx+dy*dy)/7400);
-        g.fillStyle="rgba("+(pull>.12?"0,240,255":"167,199,203")+","+(.5+pull*.5)+")";
+        g.fillStyle="rgba("+(pull>.12?"72,194,255":"96,156,251")+","+(.58+pull*.42)+")";
         g.beginPath();g.arc(i+dx*pull*1.55,j+dy*pull*1.55,1.24+pull*2,0,Math.PI*2);g.fill();
       }
     });
@@ -121,7 +125,7 @@ function Telemetry() {
 }
 export function Lab({sound,reduced}:{sound:Sound;reduced:boolean}) {
   return <section id="lab" className="shell lower">
-    <div className="section-tag mono"><i/> 03 / Experiments</div><h2>Motion lab</h2>
+    <div className="section-tag mono">02 / Experiments</div><h2>Motion lab</h2>
     <div className="bento">
       <article><h3>Magnetic field</h3><Field reduced={reduced}/></article>
       <article><h3>Variable type</h3><TypeLab reduced={reduced}/></article>

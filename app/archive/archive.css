@@ -1,0 +1,50 @@
+.archive-header { display:flex; justify-content:space-between }
+.archive-header::before { content:""; position:absolute; inset:0; z-index:-1 }
+.lower { padding:calc(var(--head) + 4vw) 0 8vw }
+.prints, .bento { display:grid; gap:clamp(18px,2vw,40px); margin-top:clamp(30px,3vw,60px) }
+.prints { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.artwork { position:relative; aspect-ratio:1; border-radius:14px; background:#0d172d; overflow:hidden }
+.artwork img, .artwork canvas { position:absolute; inset:0; width:100%; height:100%; contain:strict }
+.study-label { display:flex; align-items:center; gap:16px; margin:16px 0; letter-spacing:-.04em; font:550 clamp(22px,2vw,42px) var(--display) }
+.study-label b,.study-label svg,.study .mono { color:var(--cyan) }
+.study-label svg { margin-left:auto }
+.prints button:hover .study-label { color:var(--cyan) }
+.study .chip { padding-inline:1.1em; min-height:46px; font-size:14px }
+.bento { grid-template-columns:repeat(5,minmax(0,1fr)) }
+.bento article { position:relative; padding:clamp(24px,2.5vw,56px); border-radius:16px; background:#0a1120; border:1px solid var(--rule); contain:paint; display:flex; flex-direction:column; grid-column:span 2; min-height:340px; overflow:hidden }
+.bento article:first-child,.bento article:last-child { grid-column:span 3 }
+.bento h3 { font-size:clamp(24px,2vw,42px) }
+.bento .chip { align-self:flex-start }
+.bento .pad { inset:auto 4% 6%; width:92%; height:66% }
+.alignment { display:flex; position:absolute; top:calc(2.65vw - 6px); right:2vw }
+.alignment button { width:36px; height:40px; display:grid; place-items:center; color:var(--muted) }
+.alignment [aria-pressed=true] { color:var(--cyan) }
+.sample { display:flex; font:normal clamp(88px,7.5vw,144px)/1.3 "Recursive Variable",sans-serif; color:var(--cyan); margin:.15em 0 }
+.range { display:flex; align-items:center; gap:14px; font-size:11px; color:var(--muted); height:34px }
+.range input { margin-left:auto; width:52%; accent-color:var(--cyan); cursor:ew-resize; min-height:28px }
+.range output { width:4ch; text-align:right; color:white }
+.spectrum { width:100%; height:clamp(140px,10vw,190px); margin:auto; stroke:var(--coral); stroke-width:2; stroke-linecap:round }
+.telemetry { margin:auto 0; font-size:clamp(12px,.9vw,17px) }
+.telemetry div { display:flex; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--rule) }
+.telemetry output { color:var(--cyan); letter-spacing:.03em }
+@media(max-width:1150px) {
+  .prints,.bento { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .bento article,.bento article:first-child,.bento article:last-child { grid-column:span 1 }
+  .alignment { top:16px; right:12px }
+}
+@media(max-width:900px) {
+  .lower { padding-block:100px 70px }
+  .study .artwork { width:min(100%,42svh); margin:auto }
+  .bento { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:650px) {
+  .prints { grid-template-columns:minmax(0,1fr) }
+  .lower h2 { font-size:clamp(36px,10vw,50px) }
+  .study .chip { padding-inline:10px; font-size:13px }
+  .study .actions { gap:6px }
+  .alignment { position:static; margin-left:auto; margin-bottom:-42px }
+  .sample { margin-top:42px }
+  .range input { width:45% }
+  .bento article { padding:18px }
+  .telemetry { font-size:11px; letter-spacing:0 }
+}
