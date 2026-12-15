@@ -1,7 +1,7 @@
 # Suren Ayvazyan / RZY
 
 ![RZY portfolio and the Flux Knot sculpture](public/social.png)
-
+https://rzy-portfolio.pages.dev/
 A personal portfolio of full-stack, creative and AI-assisted engineering. The home page connects six projects with the design decisions behind them. The [Kinetic Archive](app/archive/page.tsx) keeps the original procedural prints, wireframes, interactive sculptures, variable type, magnetic field, audio synth and performance readouts.
 
 ## Run locally
