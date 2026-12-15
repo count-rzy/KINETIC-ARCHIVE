@@ -1,4 +1,5 @@
-// Next prefixes its own chunks. Native anchors, images and canvas sources need the same prefix.
-export const site = new URL("https://count-rzy.github.io/KINETIC-ARCHIVE/");
-export const basePath = process.env.NODE_ENV === "production" ? site.pathname.slice(0, -1) : "";
+// Cloudflare Pages serves this static site at the domain root.
+// Keep all project media URLs root-relative; Next.js bundles need no repository prefix.
+export const site = new URL("https://rzy-portfolio.pages.dev/");
+export const basePath = "";
 export const local = (path: string) => basePath + path;
