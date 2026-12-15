@@ -3,15 +3,15 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 
 const root = "out";
-const prefix = "/KINETIC-ARCHIVE/";
-const site = "https://count-rzy.github.io" + prefix;
+const prefix = "/";
+const site = "https://rzy-portfolio.pages.dev/";
 const read = name => readFileSync(join(root, name), "utf8");
 const checkFile = name => assert.ok(statSync(join(root, name)).isFile(), name);
 const requests = new Set();
 function check(url, from) {
   if (/^(?:#|https?:|data:)/i.test(url)) return;
-  const pathname = new URL(url, "https://count-rzy.github.io" + prefix + from).pathname;
-  assert.ok(pathname.startsWith(prefix), from + " escapes the project prefix: " + url);
+  const pathname = new URL(url, site + from).pathname;
+  assert.ok(pathname.startsWith(prefix), from + " escapes site root: " + url);
   const name = decodeURIComponent(pathname.slice(prefix.length)) + (pathname.endsWith("/") ? "index.html" : "");
   checkFile(name);
   requests.add(name);

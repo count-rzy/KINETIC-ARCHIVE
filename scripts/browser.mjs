@@ -7,7 +7,7 @@ const channel = process.env.QA_BROWSER || (installed("Google/Chrome/Application/
   installed("Microsoft/Edge/Application/msedge.exe") ? "msedge" : existsSync(chromium.executablePath()) ? "chromium" : "chrome");
 export const launch = () => chromium.launch({channel, headless:true,
   args:["--enable-unsafe-swiftshader","--disable-background-timer-throttling"]});
-export const url = (process.env.QA_URL || "http://127.0.0.1:4173/KINETIC-ARCHIVE/").replace(/\/?$/, "/");
+export const url = (process.env.QA_URL || "http://127.0.0.1:4173/").replace(/\/?$/, "/");
 export const sizes = {desktop:{width:1920,height:1080}, mobile:{width:390,height:844}};
 export async function pageFor(browser,device,errors,options={}){
   const page=await browser.newPage({viewport:sizes[device],hasTouch:device==="mobile",isMobile:device==="mobile",...options});

@@ -1,9 +1,9 @@
-// Local preview of a project Pages site. Never fall back to the homepage for a missing asset.
+// Local preview of the root-domain Cloudflare Pages export. Never fall back to the homepage for a missing asset.
 import { createServer } from "node:http";
 import { createReadStream, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const prefix = "/KINETIC-ARCHIVE/";
+const prefix = "/";
 const port = Number(process.env.PORT || 4173);
 const types = {
   html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8",
