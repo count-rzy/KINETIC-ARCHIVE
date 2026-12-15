@@ -1,177 +1,91 @@
-<div align="center">
+# Suren Ayvazyan / RZY
 
-<img src="./docs/kinetic-banner.svg" alt="KINETIC // ARCHIVE — an interactive journey through motion, form and code" width="100%" />
+![RZY portfolio and the Flux Knot sculpture](public/social.png)
 
-<br />
+A personal portfolio of full-stack, creative and AI-assisted engineering. The home page connects six projects with the design decisions behind them. The [Kinetic Archive](app/archive/page.tsx) keeps the original procedural prints, wireframes, interactive sculptures, variable type, magnetic field, audio synth and performance readouts.
 
-**An interactive exhibition at the intersection of design, motion and creative code.**
+## Run locally
 
-A spatial, scroll-driven web experience built with procedural artwork, reactive 3D objects, tactile motion and a living community archive.
+Use Node.js 22.14+ or 24 with npm. The Pages workflow uses Node 24. Local verification also ran on Windows with Node 26.13.1.
 
-<br />
-
-![Next.js 15](https://img.shields.io/badge/Next.js-15-0A0A0C?style=flat-square&logo=nextdotjs&logoColor=white)
-![React 19](https://img.shields.io/badge/React-19-0A0A0C?style=flat-square&logo=react&logoColor=00F0FF)
-![TypeScript](https://img.shields.io/badge/TypeScript-Strict-0A0A0C?style=flat-square&logo=typescript&logoColor=5FBDE8)
-![Three.js](https://img.shields.io/badge/Three.js-WebGL2-0A0A0C?style=flat-square&logo=threedotjs&logoColor=white)
-![GSAP](https://img.shields.io/badge/GSAP-ScrollTrigger-0A0A0C?style=flat-square&logo=greensock&logoColor=95FF80)
-![Prisma](https://img.shields.io/badge/Prisma-SQLite-0A0A0C?style=flat-square&logo=prisma&logoColor=FF3366)
-
-<br />
-
-[Explore the experience](#01--the-experience) · [Discover the stack](#02--under-the-hood) · [Run locally](#03--quick-start) · [Quality checks](#04--verification)
-
-</div>
-
----
-
-## 01 / The experience
-
-**KINETIC // ARCHIVE** is a collection of interactive experiments organized as one continuous journey. Typography introduces the space; motion connects its sections; a focused WebGL sculpture brings depth without turning the entire page into a 3D scene.
-
-| | Experience |
-| :--- | :--- |
-| **01 — Origin** | Oversized kinetic typography, a custom preloader and three interactive procedural sculptures. |
-| **02 — Manifesto** | Scroll-reactive marquees and a word-by-word editorial text reveal. |
-| **03 — Archive** | Six original procedural works in a scroll-driven gallery with hover distortion, an inspection drawer and per-browser bookmarks. |
-| **04 — Motion Lab** | Magnetic field interactions, variable-type controls, an opt-in audio synthesizer and live performance telemetry. |
-| **05 — Community** | A persistent guestbook with optimistic feedback and fresh-entry polling. |
-| **06 — Journey Map** | A five-checkpoint SVG route that follows the visitor through the page; compact navigation on touch screens. |
-
-### Selected procedural studies
-
-<table>
-  <tr>
-    <td width="33%" align="center"><img src="./public/print-1.webp" alt="Procedural study 01 — flowing cyan and blue ribbons" width="100%" /></td>
-    <td width="33%" align="center"><img src="./public/print-2.webp" alt="Procedural study 02" width="100%" /></td>
-    <td width="33%" align="center"><img src="./public/print-3.webp" alt="Procedural study 03" width="100%" /></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>STUDY / 001</sub></td>
-    <td align="center"><sub>STUDY / 002</sub></td>
-    <td align="center"><sub>STUDY / 003</sub></td>
-  </tr>
-</table>
-
-<details>
-<summary><b>View the remaining procedural works</b></summary>
-<br />
-<table>
-  <tr>
-    <td width="33%" align="center"><img src="./public/print-4.webp" alt="Procedural study 04" width="100%" /></td>
-    <td width="33%" align="center"><img src="./public/print-5.webp" alt="Procedural study 05" width="100%" /></td>
-    <td width="33%" align="center"><img src="./public/print-6.webp" alt="Procedural study 06" width="100%" /></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>STUDY / 004</sub></td>
-    <td align="center"><sub>STUDY / 005</sub></td>
-    <td align="center"><sub>STUDY / 006</sub></td>
-  </tr>
-</table>
-</details>
-
-> [!NOTE]
-> These are locally generated, committed artwork previews—not external image-service dependencies. The complete motion and 3D experience runs in the browser.
-
-## 02 / Under the hood
-
-| Layer | Technology | Responsibility |
-| :--- | :--- | :--- |
-| **Application** | Next.js 15 · React 19 · strict TypeScript | App Router, server rendering and typed components |
-| **Design system** | Tailwind CSS · custom CSS | Fluid typography, responsive composition and theme tokens |
-| **Motion** | GSAP · ScrollTrigger · Lenis · Framer Motion | Scroll choreography, transitions, gestures and UI feedback |
-| **Spatial rendering** | Three.js · React Three Fiber · Drei · GLSL | Interactive sculptures and shader-driven gallery effects |
-| **Persistence** | Prisma ORM · SQLite | Artwork metadata, guestbook entries and bookmarks |
-| **Validation** | Zod · API routes | Input validation and basic request controls |
-| **Browser verification** | Playwright | Interaction, responsiveness, keyboard and rendering scenarios |
-
-### One rendering pipeline, not six competing canvases
-
-The project shares **one WebGL2 renderer** between the hero sculpture and gallery hover effects. A common GSAP ticker coordinates animated systems rather than introducing independent perpetual loops everywhere.
-
-Rendering is adaptive: the quality governor reacts to measured frame cadence and reduces expensive materials and pixel ratio when needed. Work outside the viewport can pause; an image-based fallback remains available if WebGL fails.
-
-**Accessibility is intentional:** keyboard-operated controls, touch-friendly gallery navigation, focus handling and `prefers-reduced-motion` support are part of the implementation.
-
-## 03 / Quick start
-
-**Requirements:** Node.js **22 or 24**, npm, and a local environment capable of installing Prisma's engines.
-
-```bash
-git clone https://github.com/count-rzy/KINETIC-ARCHIVE.git
-cd KINETIC-ARCHIVE
+```sh
 npm ci
-npm run dev
+npm run dev -- --port 3001
 ```
 
-Open **http://localhost:3000**.
+Open [the development server](http://127.0.0.1:3001/) or [the archive](http://127.0.0.1:3001/archive/). If dependencies are already installed, skip the install. Development uses the domain root and writes to `.next-dev/`.
 
-The startup scripts prepare the local SQLite schema at `prisma/dev.db` and seed the six showcase items and starter guestbook entries. No cloud database or external 3D model download is required.
+## Build and preview the Pages export
 
-**Local production build**
-
-```bash
+```sh
+npm run check
+npm test
 npm run build
+npm run check:export
 npm start
 ```
 
-Run development and production servers **one at a time**; both use port 3000. Keep dependencies installed for Prisma startup scripts, and ensure the database directory is writable.
+Open [the production preview](http://127.0.0.1:4173/KINETIC-ARCHIVE/) or [its archive](http://127.0.0.1:4173/KINETIC-ARCHIVE/archive/). The local preview serves files from `out/` on loopback. It returns a real 404 for missing files and paths outside the project. Set `PORT` to change the preview port. Stop it with Ctrl+C.
 
-## 04 / Verification
+Only the **contents of `out/`** belong on the host. The export includes HTML, styles, fonts, scripts, shader code, artwork, metadata assets and a 404 page. There is no Node.js runtime, server API, remote font service or database on the host. Opening the HTML through `file://` will bypass the required project path.
 
-```bash
-# Static analysis and project checks
-npm run check
-npm test
+## GitHub Pages
 
-# With the app running in another terminal:
-npm run qa -- production
-node scripts/journey.mjs
+The target is [count-rzy.github.io/KINETIC-ARCHIVE/](https://count-rzy.github.io/KINETIC-ARCHIVE/). This is the configured address. Publication requires a separate repository action.
 
-# Optional targeted inspection / performance checks
-npm run qa:scroll -- production
-node scripts/accessibility.mjs production
-node scripts/interactions.mjs production
+- [next.config.ts](next.config.ts) enables [static export](https://nextjs.org/docs/15/app/guides/static-exports), directory indexes and unoptimized local images. Next.js prefixes its bundles using [basePath](https://nextjs.org/docs/15/app/api-reference/config/next-config-js/basePath). [lib/site.ts](lib/site.ts) supplies the project URL and the same prefix for native links, CSS artwork, image files and canvas sources. Rebuild after a URL change.
+- [pages.yml](.github/workflows/pages.yml) installs with the lockfile, type-checks, runs unit tests, builds and validates the export before uploading `out/`. Only the deployment job has Pages and identity-token write permissions. It uses the built-in GitHub Pages environment.
+- When publication is authorized, select **Settings → Pages → Build and deployment → Source → GitHub Actions** in the repository. The workflow publishes on pushes to `main` or a manual run on `main`. A manual run on a different branch only builds and checks the artifact. See [GitHub’s Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+- No personal token, GitHub sign-in inside the site, separate hosting branch or committed build output is needed.
+
+## Browser checks
+
+With the static preview running, use another terminal.
+
+```sh
+npm run qa:pages
 ```
 
-The browser suites use **Playwright with an installed Chrome browser** and expect the local application at port 3000. Execute the suites serially against a disposable local database; some scenarios create and remove temporary guestbook/bookmark data.
+This runs the export check and Playwright suites, measures a scroll sample, and generates a local visual review at `qa-output/report.html` with desktop and mobile screenshots. Reports remain in the ignored `qa-output/` directory. A local Chrome, Edge or compatible Playwright Chromium is required. The scripts do not download a browser. Set `QA_BROWSER` to override the channel or `QA_URL` to point to another local preview including the path prefix.
 
-Reports, screenshots and performance traces are generated under `qa-output/` (ignored by Git). For local artwork regeneration, run `npm run art`.
+| Command | Coverage |
+| --- | --- |
+| `npm run check:export` | Both route indexes, 404 page, metadata, folder prefix, styles, local references and public files |
+| `npm run qa -- production` | WebGL activity, context loss and recovery, fallback, galleries, touch, dialogs and retired APIs |
+| `node scripts/journey.mjs` | Six stops, pin distance, keyboard, fragment reloads, history, resizing and content changes |
+| `node scripts/interactions.mjs production` | Scroll typography, archive round trip, one shared renderer, wireframes, bookmarks, type, sound and telemetry |
+| `node scripts/accessibility.mjs production` | Responsive layouts, reduced motion, focus, skip link, keyboard dialogs and static HTML with JavaScript disabled |
+| `npm run qa:scroll -- production` | Local scroll timings by section and long animation frames when supported |
 
-<details>
-<summary><b>How the Journey Map is tested</b></summary>
+The browser tests use device emulation. Their performance samples describe the test machine only. They do not establish WCAG conformance or physical-device performance.
 
-The focused browser script covers five checkpoint links, keyboard interaction, back/forward history, scroll progression, content-height changes, viewport changes, reduced-motion behavior and reload navigation.
+## Content and rendering
 
-```bash
-node scripts/journey.mjs
-```
+[Project data](data/projects.ts), [profile and route](data/profile.ts) and [art studies](data/studies.ts) are local and typed. No GitHub requests are made to render the site. Refresh the project descriptions against the linked sources before changing statuses.
 
-This is a local browser test, **not** a claim that a hosted CI pipeline has executed.
-</details>
+| Source | Scope |
+| --- | --- |
+| [DevChat](https://github.com/count-rzy/DevChat/tree/dev) | Pre-release messenger. End-to-end encryption remains unfinished. |
+| [Last Train](https://github.com/count-rzy/diamondtime-train) | Local-first focus timer and [experimental Windows build](https://github.com/count-rzy/diamondtime-train/releases/tag/v1.0.0-exp.1) |
+| [DEAD SIGNAL](https://github.com/count-rzy/blackout) | [Browser game](https://count-rzy.github.io/blackout/) and [Windows release](https://github.com/count-rzy/blackout/releases/tag/v1.0.0) |
+| [Interactive Atlas](https://github.com/count-rzy/nice-atlas) | [Interactive SVG geography site](https://count-rzy.github.io/nice-atlas/) |
+| [Easy Learn](https://github.com/artushbagratunyan/easy-learn/tree/dev) | Team project. One playable HTML mission in the integration branch. |
+| [Kinetic Archive](https://github.com/count-rzy/KINETIC-ARCHIVE) | Original creative coding exhibition |
+| [RZY profile](https://github.com/count-rzy/count-rzy) | Public profile, workflow and contacts |
 
-## 05 / Project boundaries
+GSAP drives scroll effects and the shared ticker. Desktop gets Lenis and a pinned project gallery. Touch, short screens and reduced motion use native scrolling. The WebGL2 scene loads after the initial HTML, pauses offscreen, caps pixel ratio and changes rendering quality with measured frame cadence. A local still covers startup and context loss. In the archive, hovering a visible print borrows the offscreen renderer. Audio is opt-in. Bookmarks stay in browser storage.
 
-This repository is currently designed as a **local-first interactive showcase**. It contains a functioning backend, but a public multi-user deployment needs additional operational controls.
+Use `npm run art` to regenerate the six prints. With the preview running, `node scripts/first-look.mjs --posters --social` regenerates the three fallback renders and the social card from the live WebGL scene. Rebuild to include updated media.
 
-- SQLite requires persistent writable storage; ephemeral serverless filesystems are not a suitable default.
-- Rate limiting is process-local. Without a correctly configured trusted reverse proxy, requests share a local quota.
-- The guestbook has input validation, but **no account system or moderation workflow**.
-- Bookmarks are associated with a random browser-side ID—not an authenticated user account.
-- `TRUST_PROXY=1` must only be used behind a proxy that **overwrites** `X-Real-IP`.
+## Media credits
 
-**Do not treat the presence of browser tests as a security audit or a guarantee of stable 60 FPS on every device.**
+- DevChat and Easy Learn use WebP renders of original [DevChat](docs/devchat.svg) and [Easy Learn](docs/easy-learn.svg) illustrations. The Kinetic Archive cover is the procedural study *Phase Shift*.
+- The [Last Train screenshot](https://github.com/count-rzy/diamondtime-train/blob/main/docs/media/readme/carriage.png) comes from COUnT’s project. Its [credits](https://github.com/count-rzy/diamondtime-train#credits) acknowledge Sonya (Ryuko) for contributions and guidance and Hayko (KernelPanicKid) for the Linux version.
+- The [DEAD SIGNAL cover](https://github.com/count-rzy/blackout/blob/main/docs/dead-signal.jpg) is © 2026 Suren Ayvazyan. Its [Apache 2.0 license](public/work/dead-signal-LICENSE.txt) and [notice](public/work/dead-signal-NOTICE.txt) accompany the image.
+- [Geirangerfjord from Ørnesvingen](https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg) by Ximonic (Simo Räsänen) is used under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The file is the [atlas copy](https://github.com/count-rzy/nice-atlas/blob/main/photos/norway.jpg), framed with CSS.
 
----
+## Archived database experiment
 
-<div align="center">
+The previous API handlers live outside the App Router in [legacy/](legacy/). Neither the public app nor the CI build imports them. The schema, optional preparation scripts and any existing ignored SQLite data remain separate. No install, dev, build, preview or QA script seeds, migrates or writes the database.
 
-### MADE TO BE EXPERIENCED, NOT JUST VIEWED.
-
-**FORM / MOTION / INTERACTION**
-
-Built by [**count-rzy**](https://github.com/count-rzy) · 2026
-
-<sub>If you find the experiment interesting, a ⭐ on the repository is always appreciated.</sub>
-
-</div>
+For maintenance of the old experiment only, the optional `db:prepare` script requires `prisma@6.19.3` and `@prisma/client@6.19.3` installed locally. They are outside the site’s dependency graph. That command synchronizes the schema and seeds empty tables. It is unnecessary for the portfolio.

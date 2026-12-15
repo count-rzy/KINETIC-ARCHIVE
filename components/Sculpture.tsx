@@ -15,13 +15,12 @@ extend({
 });
 
 export type Controls = { x: number; y: number; turn: number; pitch: number; };
-type Props = { shape: number; controls: Controls; reduced: boolean; ready: () => void; active: boolean; status: (ok: boolean) => void };
+type Props = { shape: number; controls: Controls; reduced: boolean; active: boolean; status: (ok: boolean) => void };
 
-function Model({ shape, controls, ready, reduced, tier }: Props & { tier: number }) {
+function Model({ shape, controls, reduced, tier }: Props & { tier: number }) {
   const group = useRef<THREE.Group>(null);
   const geometry = useMemo(() => sculpture(shape), [shape]);
   const uniforms = useMemo(() => ({ time: { value: 0 } }), []);
-  const first = useRef(true);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   useFrame(({ clock, gl }, dt) => {
@@ -35,10 +34,6 @@ function Model({ shape, controls, ready, reduced, tier }: Props & { tier: number
     node.rotation.y += (controls.turn + controls.x*.23 + Math.sin(t*.35)*.13 + scroll*1.15 - node.rotation.y)*speed;
     node.rotation.x += (controls.pitch + controls.y*.18 + Math.sin(t*.43)*.08 - scroll*.5 - node.rotation.x)*speed;
     node.rotation.z = Math.sin(t*.25)*.065 - scroll*.33;
-    if (first.current && !gl.getContext().isContextLost()) {
-      first.current = false;
-      requestAnimationFrame(ready);
-    }
   });
   return <>
     {tier > 0 && <mesh frustumCulled={false} renderOrder={-1}>
@@ -46,7 +41,7 @@ function Model({ shape, controls, ready, reduced, tier }: Props & { tier: number
       <shaderMaterial {...fluid} uniforms={uniforms} depthWrite={false} transparent />
     </mesh>}
     <directionalLight position={[3, 6, 3]} intensity={1.7} />
-    <directionalLight position={[-4, -2, 1]} intensity={1.4} color="#00eaff" />
+    <directionalLight position={[-4, -2, 1]} intensity={1.5} color="#227dff" />
     <Float speed={reduced ? 0 : 1.45} rotationIntensity={0} floatIntensity={.44}>
       <group ref={group}>
         <mesh geometry={geometry}>
@@ -72,7 +67,7 @@ export default function Sculpture(props: Props) {
       const fallback = () => {
         lost = true; canvas.style.visibility = "hidden";
         canvas.parentElement!.classList.remove("live");
-        current.current.status(false); current.current.ready();
+        current.current.status(false);
       };
       if (!context) { fallback(); return; }
       const root = createRoot(canvas);
@@ -101,15 +96,16 @@ export default function Sculpture(props: Props) {
         });
       };
       const onRestore = () => {
-        lost = false; dirty = true; current.current.status(true);
+        lost = false; dirty = true;
         canvas.style.visibility = ""; resize();
       };
       const io = new ResizeObserver(resize);
-      io.observe(canvas.parentElement!);
+      dispose = () => { io.disconnect(); root.unmount(); };
       await root.configure({ gl, size: { width: canvas.clientWidth, height: canvas.clientHeight, top: 0, left: 0 },
         dpr: [1,2], frameloop: "never", flat: true, camera: { position: [0,0,16], fov: 31.5 } });
-      if (closed) { io.disconnect(); root.unmount(); return; }
+      if (closed) return;
       const state = root.render(<Model {...current.current} tier={tier}/>);
+      io.observe(canvas.parentElement!);
       canvas.addEventListener("webglcontextlost",onLoss);
       canvas.addEventListener("webglcontextrestored",onRestore);
       const stop = subscribe((_,dt) => {
@@ -117,9 +113,9 @@ export default function Sculpture(props: Props) {
         if (lost || !state.getState().internal.active) return;
         studio.renderer = gl;
         studio.inHero = p.active;
-        if (!p.active && lastProps) return;
+        if (!p.active) return;
         const signature = [p.controls.turn,p.controls.pitch,p.shape,tier].join(",");
-        if (p.reduced && !dirty && last === signature && lastProps === p && canvas.dataset.render === [p.shape,tier,p.reduced].join(",")) return;
+        if (p.reduced && !dirty && last === signature && canvas.dataset.render === [p.shape,tier,p.reduced].join(",")) return;
         if (dirty || p.shape !== lastProps?.shape || p.reduced !== lastProps?.reduced) {
           root.render(<Model {...p} tier={tier}/>);
           lastProps = p; dirty = false; last = "";
@@ -128,7 +124,10 @@ export default function Sculpture(props: Props) {
         }
         elapsed += Math.min(50,dt)/1000;
         state.getState().advance(elapsed, false);
-        if (gl.info.render.triangles > 2) canvas.parentElement?.classList.add("live");
+        if (gl.info.render.triangles > 2 && !canvas.parentElement?.classList.contains("live")) {
+          canvas.parentElement?.classList.add("live");
+          p.status(true);
+        }
         if (!p.reduced) measure(performance.now(), next => { tier = next; resize(); });
       });
       dispose = () => {
@@ -139,7 +138,7 @@ export default function Sculpture(props: Props) {
       };
     };
     const start = setTimeout(() => { void init().catch(() => {
-      current.current.status(false); current.current.ready();
+      if (!closed) { dispose(); dispose = () => {}; current.current.status(false); }
     }); },0);
     return () => { closed = true; clearTimeout(start); dispose(); };
   }, []);

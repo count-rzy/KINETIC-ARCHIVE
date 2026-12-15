@@ -12,6 +12,7 @@ try {
       };
     });
     await open(page);
+    await page.waitForSelector(".object.live");
     const info=await page.evaluate(()=>{
       const canvas=document.querySelector(".object canvas");
       const gl=canvas?.getContext("webgl2");
@@ -19,6 +20,21 @@ try {
     });
     console.log(device,info);
     await snap(page,"qa-output/revised-"+device);
+    if(device==="desktop" && process.argv.includes("--social")) {
+      await page.emulateMedia({reducedMotion:"reduce"});
+      await page.setViewportSize({width:1200,height:630});
+      const style=await page.addStyleTag({content:`
+        header,.figure-controls,.hero-foot,.drag-label,.actions {display:none}
+        .hero {--size:554px;--base:0px;--head:0px}
+        .hero-layout {min-height:630px}
+        .hero h1 {font-size:112px}
+        .eyebrow,.disciplines {font-size:19px}
+        .role {font-size:30px}
+      `});
+      await page.waitForTimeout(600);
+      await page.screenshot({path:"public/social.png"});
+      await style.evaluate(el=>el.remove());
+    }
     if(device==="desktop" && info[0].includes("live") && process.argv.includes("--posters")) {
       await page.setViewportSize({width:1780,height:1200});
       await page.emulateMedia({reducedMotion:"reduce"});

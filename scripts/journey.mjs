@@ -4,7 +4,7 @@ import {launch,open,pageFor,snap,url} from "./browser.mjs";
 
 await mkdir("qa-output",{recursive:true});
 const browser=await launch(),errors=[];
-const ids=["index","manifesto","showcase","lab","guestbook"];
+const ids=["home","about","work","craft","lab","contact"];
 try {
   for(const device of ["desktop","mobile"]){
     const mobile=device==="mobile";
@@ -15,7 +15,7 @@ try {
     const landed=async i=>{
       await page.waitForFunction(id=>{
         const node=document.getElementById(id);
-        return Math.abs(node.getBoundingClientRect().top)<4 &&
+        return (Math.abs(node.getBoundingClientRect().top)<4 || (id==="contact" && Math.abs(scrollY+innerHeight-document.documentElement.scrollHeight)<4)) &&
           document.querySelector("#route-map [aria-current]")?.hash==="#"+id;
       },ids[i],{timeout:6000}).catch(async error=>{console.log(await page.evaluate(()=>[location.hash,scrollY,history.state?.journey,document.querySelector("#route-map [aria-current]")?.hash]));throw error;});
       console.log(device,ids[i],await position());
@@ -30,8 +30,8 @@ try {
       await landed(i);
     };
     await open(page);
-    assert.equal(await links.count(),5);
-    assert.ok(await page.locator(".object.live").count());
+    assert.equal(await links.count(),ids.length);
+    await page.locator(".object.live").waitFor();
     assert.equal(await position(),0);
     if(mobile){
       await toggle.tap();await page.keyboard.press("Escape");
@@ -46,7 +46,7 @@ try {
       await page.mouse.wheel(0,640);
       await page.waitForTimeout(1350);
       assert.ok(await position()>before);
-      assert.ok((await page.locator(".work").first().boundingBox()).x<0);
+      assert.ok((await page.locator(".project").first().boundingBox()).x<0);
       await page.mouse.move(250,160);
       await snap(page,"qa-output/journey-desktop");
     }
@@ -57,10 +57,11 @@ try {
       await toggle.tap();
     }
     await visit(4);
+    await visit(5);
     await page.waitForTimeout(600);
     await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
     await page.waitForFunction(()=>+document.querySelector(".journey").style.getPropertyValue("--travel")>.999);
-    await page.evaluate(()=>document.querySelector(".feed").style.paddingBottom="850px");
+    await page.evaluate(()=>document.querySelector("#contact").style.paddingBottom="850px");
     await page.waitForTimeout(450);
     assert.ok(await position()<.999);
     await page.setViewportSize(mobile?{width:375,height:750}:{width:1366,height:768});
@@ -72,12 +73,12 @@ try {
     assert.equal(await page.locator(".pin-spacer").count(),0);
     assert.equal(await page.locator("#route-map [aria-current]").evaluate(el=>getComputedStyle(el,"::before").animationName),"none");
     await page.reload();
-    await page.waitForSelector(".entered");
+    await page.locator("h1").waitFor();
     await page.waitForTimeout(500);
     await landed(2);
-    assert.ok((await page.request.get(url+"/api/guestbook")).ok());
+    assert.equal((await page.request.get(url+"api/guestbook")).status(),404);
     await page.close();
   }
   assert.deepEqual(errors,[]);
-  console.log("PASS journey navigation, history, keyboard, endpoint, content growth, resize, reduced motion, reload, WebGL and API");
+  console.log("PASS journey navigation, history, keyboard, endpoint, content growth, resize, reduced motion, reload, WebGL and removed API");
 } finally {await browser.close();}

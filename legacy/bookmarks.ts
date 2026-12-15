@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { bookmarkInput, validate } from "@/lib/requests";
 import { createHash } from "node:crypto";
 
-export async function PUT(req: Request) {
+export async function saveBookmark(req: Request) {
   const data = await validate(req, bookmarkInput, 50);
   if (data instanceof Response) return data;
   const { itemId, saved } = data;

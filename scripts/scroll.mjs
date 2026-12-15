@@ -2,7 +2,7 @@ import { launch,open,pageFor } from "./browser.mjs";
 import assert from "node:assert/strict";
 import {writeFile,mkdir} from "node:fs/promises";
 const browser=await launch(),errors=[];
-const dir="qa-output/"+(process.argv[2]||"development");
+const dir="qa-output/"+(process.argv[2]||"production");
 await mkdir(dir,{recursive:true});
 try{
   const page=await pageFor(browser,"desktop",errors);
@@ -30,7 +30,7 @@ try{
     window.sampling=false;
     const array=window.samples, times=array.slice(1).map((item,i)=>item.time-array[i].time).sort((a,b)=>a-b);
     const duration=(array.at(-1).time-array[0].time)/1000;
-    const parts=Object.fromEntries(["#index","#manifesto","#showcase","#lab","#guestbook"].map((s,i,all)=>{
+    const parts=Object.fromEntries(["#home","#about","#work","#craft","#lab","#contact"].map((s,i,all)=>{
       const position=id=>document.querySelector(id).getBoundingClientRect().top+scrollY;
       const segment=array.filter(item=>item.y>=position(s) && (i===all.length-1 || item.y<position(all[i+1])));
       return [s,segment.length>1?+((segment.length-1)*1000/(segment.at(-1).time-segment[0].time)).toFixed(2):null];

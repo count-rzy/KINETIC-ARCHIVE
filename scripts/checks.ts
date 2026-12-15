@@ -1,8 +1,41 @@
 import assert from "node:assert/strict";
 import { validate, guestInput } from "../lib/requests";
 import { governor } from "../components/timing";
+import { sections } from "../data/profile";
+import { projects, type Project } from "../data/projects";
+import { studies } from "../data/studies";
+import { stopsAt, locate } from "../lib/route";
+import { existsSync } from "node:fs";
 
 async function checks() {
+  assert.equal(new Set(sections.map(([id]) => id)).size, 6);
+  assert.equal(new Set(projects.map(p => p.id)).size, 6);
+  const projectList: readonly Project[] = projects;
+  for (const item of projectList) {
+    assert.match(item.source, /^https:\/\/github\.com\//);
+    assert.ok(item.stack.length && item.summary && item.status && item.insight && item.alt);
+    assert.ok(existsSync("public" + item.image));
+    for (const { href } of item.links) assert.match(href, /^(https:\/\/|\/archive\/$)/);
+  }
+  assert.ok(projectList.find(p => p.id === "easy-learn")?.team);
+  assert.equal(studies.length, 6);
+  for (const study of studies) assert.ok(existsSync("public/print-" + study.id + ".webp"));
+  const offsets = [0, 800, 1620, 4700, 5370, 5970];
+  for (const max of [5970, 7200]) {
+    const stops = stopsAt(offsets, max);
+    offsets.forEach((y, i) => assert.equal(locate(stops, max, y).active, i));
+    assert.equal(locate(stops, max, -8).travel, 0);
+    assert.equal(locate(stops, max, max + 42).travel, 1);
+    let last = 0;
+    for (let y = 0; y <= max; y += 7) {
+      const { travel } = locate(stops, max, y);
+      assert.ok(travel >= last && travel <= 1);
+      last = travel;
+    }
+    assert.equal(locate(stops, max, 4000).active, 2);
+  }
+  console.log("PASS portfolio data, local covers, six prints, route progress and pin distance");
+  // Keep validation coverage for the isolated legacy handlers without opening SQLite.
   const valid={handle:"mila_01",message:"  привет  ",badgeColor:"#FF3366"};
   assert.equal(guestInput.parse(valid).message,"привет");
   for (const values of [{handle:"@!"},{handle:"x".repeat(25)},{message:" "},{message:"<script>"},{message:"a".repeat(181)},{badgeColor:"red"},{extra:1}]) {

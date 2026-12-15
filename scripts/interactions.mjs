@@ -1,74 +1,111 @@
-import {launch,open,pageFor,url} from "./browser.mjs";
+import {launch,open,pageFor,url,snap} from "./browser.mjs";
 import {writeFile,mkdir} from "node:fs/promises";
 import assert from "node:assert/strict";
-import {PrismaClient} from "@prisma/client";
-const db=new PrismaClient();
-const dir="qa-output/"+(process.argv[2]||"development");
+
+const dir="qa-output/"+(process.argv[2]||"production");
 await mkdir(dir,{recursive:true});
 const browser=await launch(),errors=[],checks=[];
-const page=await pageFor(browser,"desktop",errors);
 const pass=test=>{checks.push(test);console.log("PASS",test)};
-const nav=key=>page.locator("nav").getByText(key,{exact:true}).click();
-const settle=async id=>{
-  await page.waitForFunction(s=>Math.abs(document.getElementById(s).getBoundingClientRect().top)<5,id);
-  await page.waitForTimeout(500);
-};
-let entry, token;
 try{
-  await page.addInitScript(()=>{
-    window.progressValues=new Set();
-    new MutationObserver(()=>{
-      const val=document.querySelector(".curtain strong span")?.textContent;
-      if(val)window.progressValues.add(val);
-    }).observe(document,{childList:true,subtree:true,characterData:true});
-  });
-  await open(page);
-  const progress=await page.evaluate(()=>[...window.progressValues]);
-  assert.ok(progress.includes("000") && progress.includes("100") && progress.length>=3);
-  pass("Curtain progress from 000 to 100");
-  await page.locator(".scroll-link").click();
-  await settle("manifesto");
-  const bands=await page.evaluate(()=>[...document.querySelectorAll(".band")].map(b=>new DOMMatrix(getComputedStyle(b).transform).m41));
-  await page.waitForTimeout(250);
-  const moved=await page.evaluate(()=>[...document.querySelectorAll(".band")].map(b=>new DOMMatrix(getComputedStyle(b).transform).m41));
-  assert.ok((moved[0]-bands[0])*(moved[1]-bands[1])<0);
-  pass("Scroll link and opposite marquee movement");
-  await nav("Showcase");await settle("showcase");
-  const first=page.locator(".work").first();
-  await first.focus();await page.keyboard.press("Enter");
-  await page.getByRole("dialog").waitFor();
-  await page.getByRole("button",{name:/Bookmark ·/}).click();
-  await page.getByRole("button",{name:/Saved ·/}).waitFor();
-  token=await page.evaluate(()=>localStorage.getItem("ka:visitor"));
-  const count=(await db.showcaseItem.findUnique({where:{id:1}})).likes;
-  const response=await page.request.put(url+"/api/bookmarks",{data:{itemId:1,saved:true,visitor:token}});
-  assert.equal((await response.json()).likes,count);
-  await page.keyboard.press("Escape");
-  await page.reload({waitUntil:"domcontentloaded"});
-  await page.waitForSelector(".entered");await page.waitForTimeout(1200);
-  await nav("Showcase");await settle("showcase");
-  await page.locator(".work .saved").waitFor();
-  await first.click();await page.getByRole("button",{name:/Saved ·/}).click();
-  await page.getByRole("button",{name:/Bookmark ·/}).waitFor();
-  await page.keyboard.press("Escape");
-  pass("Keyboard opening and idempotent bookmark across reload");
-  await nav("Lab");await settle("lab");
-  await page.locator(".pad").hover();
-  await page.getByText("INSPECT",{exact:true}).waitFor();
-  await page.locator(".pad").focus();
-  await page.keyboard.press("ArrowLeft");
-  assert.ok(await page.locator(".pad").evaluate(c=>getComputedStyle(c).outlineStyle!=="none"));
-  pass("Lab anchor and inspect cursor");
-  await nav("Guestbook");await settle("guestbook");
-  entry=await db.guestbookEntry.create({data:{handle:"qa_live_"+Date.now(),message:"Polling check",badgeColor:"#AB94FF"}});
-  await page.getByText("@"+entry.handle,{exact:true}).waitFor({timeout:25000});
-  pass("Live feed brings in an independent SQLite entry");
-  await nav("Index");await settle("index");
-  pass("Header navigation");
+  for(const device of ["desktop","mobile"]){
+    const page=await pageFor(browser,device,errors);
+    const button=name=>page.getByRole("button",{name,exact:true});
+    const shot=async key=>{await page.waitForTimeout(400);await snap(page,dir+"/"+device+"-"+key);};
+    await page.addInitScript(()=>{
+      const get=HTMLCanvasElement.prototype.getContext;
+      const unique=new WeakSet();
+      window.metrics={gl:0,sound:0};
+      HTMLCanvasElement.prototype.getContext=function(...args){
+        const result=get.apply(this,args);
+        if(result && args[0].startsWith("webgl") && !unique.has(result)){
+          unique.add(result);window.metrics.gl++;
+        }
+        return result;
+      };
+      const audio=window.AudioContext;
+      window.AudioContext=class extends audio{constructor(...args){super(...args);window.metrics.sound++;}};
+    });
+    await open(page);
+    await page.locator(".scroll-link").click();
+    await page.waitForFunction(()=>Math.abs(document.querySelector("#about").getBoundingClientRect().top)<5);
+    const bands=()=>page.locator(".band").evaluateAll(els=>els.map(el=>new DOMMatrix(getComputedStyle(el).transform).m41));
+    const first=await bands();
+    await page.evaluate(()=>scrollBy(0,innerHeight*.55));await page.waitForTimeout(600);
+    const after=await bands();
+    assert.ok((after[0]-first[0])*(after[1]-first[1])<0);
+    pass(device+" opposing scroll-linked bands");
+    await page.locator("#lab a").click();
+    await page.waitForURL(url+"archive/");
+    await page.locator(".object.live").waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.metrics),{gl:1,sound:0});
+    await shot("archive");
+    await page.locator("a[href='#prints']").click();
+    const prints=page.locator(".prints button");
+    assert.equal(await prints.count(),6);
+    await page.waitForTimeout(660);
+    await shot("prints");
+    if(device==="desktop"){
+      const art=prints.first().locator(".artwork");
+      await art.hover();
+      await page.waitForFunction(()=>{
+        const c=document.querySelector(".prints canvas:not([hidden])");
+        return c?.getContext("2d").getImageData(355,355,10,10).data.some(v=>v>0);
+      });
+      assert.equal(await page.evaluate(()=>window.metrics.gl),1);
+      pass("Archive ripple uses the existing WebGL context");
+    }
+    for(let i=0;i<6;i++){
+      const print=prints.nth(i);
+      await print.scrollIntoViewIfNeeded();
+      await print.locator("img").evaluate(el=>el.decode());
+      await print.focus();await page.keyboard.press("Enter");
+      await button("Wireframe").click();
+      await page.waitForFunction(()=>{
+        const canvas=document.querySelector("dialog canvas");
+        return canvas && !canvas.hidden && canvas.getContext("2d").getImageData(0,0,960,960).data.some(v=>v>55);
+      });
+      if(!i){
+        await button("Bookmark").click();await button("Saved").waitFor();
+        await shot("wireframe");
+      }
+      await page.keyboard.press("Escape");
+      await page.locator("dialog").waitFor({state:"detached"});
+      assert.ok(await print.evaluate(el=>document.activeElement===el));
+    }
+    await page.reload({waitUntil:"domcontentloaded"});
+    await prints.first().locator('[aria-label="Saved"]').waitFor();
+    await prints.first().click();
+    await button("Saved").click();await button("Bookmark").waitFor();
+    await button("Close details").click();
+    pass(device+" wireframes, local bookmarks across reload and focus return");
+    await page.locator("a[href='#lab']").click();
+    const pad=page.locator(".pad");
+    await pad.focus();await page.keyboard.press("ArrowRight");
+    assert.ok(await pad.evaluate(c=>getComputedStyle(c).outlineStyle!=="none"));
+    await shot("experiments");
+    const ranges=page.locator('input[type="range"]');
+    for(const input of await ranges.all()){await input.focus();await page.keyboard.press("End");}
+    assert.deepEqual(await ranges.evaluateAll(inputs=>inputs.map(i=>i.value)),["1000","0","25"]);
+    for(const name of ["Align right","Align left","Center text"]){
+      await button(name).click();await page.waitForTimeout(470);
+      assert.equal(await button(name).getAttribute("aria-pressed"),"true");
+    }
+    assert.equal(await page.evaluate(()=>window.metrics.sound),0);
+    await button("Play synth").click();
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll(".spectrum line")).some(e=>!Number.isInteger(+e.getAttribute("y1"))));
+    assert.equal(await button("Ambient sound").getAttribute("aria-pressed"),"true");
+    await page.locator(".telemetry").scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>document.querySelector(".telemetry output").textContent!=="—");
+    await shot("synth");await button("Ambient sound").click();
+    pass(device+" magnetic field, variable font, Flip, user-initiated sound, spectrum and telemetry");
+    await page.locator(".archive-header .chip").click();
+    await page.waitForURL(url+"#lab");
+    await page.waitForFunction(()=>Math.abs(document.getElementById("lab").getBoundingClientRect().top)<4);
+    await page.close();
+    pass(device+" return from archive to #lab under the same prefix");
+  }
   assert.deepEqual(errors,[]);
-} finally {
-  if(entry)await db.guestbookEntry.delete({where:{id:entry.id}});
-  if(token)await page.request.put(url+"/api/bookmarks",{data:{itemId:1,visitor:token,saved:false}});
+}finally{
   await writeFile(dir+"/interactions.json",JSON.stringify({checks,errors},null,2));
-  await db.$disconnect();await browser.close();
+  await browser.close();
 }

@@ -1,30 +1,21 @@
-import {launch,pageFor,open,url} from "./browser.mjs";
+import {launch,pageFor,open,url,snap} from "./browser.mjs";
 import assert from "node:assert/strict";
 import {mkdir,writeFile} from "node:fs/promises";
+
 const browser=await launch(), errors=[],checks=[];
-const dir="qa-output/"+(process.argv[2]||"development");
+const dir="qa-output/"+(process.argv[2]||"production");
 await mkdir(dir,{recursive:true});
 const pass=message=>{checks.push(message);console.log("PASS",message);};
-const page=await pageFor(browser,"mobile",errors,{reducedMotion:"reduce",deviceScaleFactor:3});
 try {
+  const page=await pageFor(browser,"mobile",errors,{reducedMotion:"reduce",deviceScaleFactor:3});
   await page.addInitScript(()=>{
     const draw=WebGL2RenderingContext.prototype.drawElements;
     window.draws=0;
-    WebGL2RenderingContext.prototype.drawElements=function(...args){
-      window.draws++;
-      return draw.apply(this,args);
-    };
-    const request=window.fetch;
-    window.fetch=async function(...args){
-      if(args[0]==="/api/guestbook" && args[1]?.method==="POST"){
-        await new Promise(resolve=>setTimeout(resolve,900));
-        throw Error("Injected offline submission");
-      }
-      return request.apply(this,args);
-    };
+    WebGL2RenderingContext.prototype.drawElements=function(...args){window.draws++;return draw.apply(this,args);};
   });
   await open(page);
   await page.locator(".object.live").waitFor();
+  await page.waitForTimeout(300);
   const before=await page.evaluate(()=>window.draws);
   await page.waitForTimeout(500);
   assert.equal(before,await page.evaluate(()=>window.draws));
@@ -32,35 +23,79 @@ try {
   await page.getByLabel("Next sculpture").tap();
   await page.waitForFunction(()=>document.querySelector(".object canvas").dataset.render.startsWith("1,"));
   assert.ok(await page.evaluate(()=>window.draws)>before);
-  pass("Reduced motion freezes idle rendering, responds to input and limits a DPR 3 display to 2");
-  for(const width of [320,390,768,1024,1366]){
-    await page.setViewportSize({width,height:844});
-    await page.waitForTimeout(250);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
-    assert.ok(await page.evaluate(()=>{
-      const header=document.querySelector("header").getBoundingClientRect();
-      const h1=document.querySelector("h1").getBoundingClientRect();
-      const title=document.querySelector(".hero-copy p").getBoundingClientRect();
-      return header.bottom<h1.top && h1.bottom<title.top+4;
-    }));
-  }
-  pass("Responsive widths 320, 390, 768, 1024 and 1366");
-  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.locator(".pin-spacer").count(),0);
+  assert.ok(await page.locator(".manifesto-copy span").evaluateAll(els=>els.every(el=>!el.style.color)));
+  pass("Reduced motion freezes idle WebGL, preserves rotation and text, caps DPR at 2");
   await page.getByLabel("Menu").tap();
-  await page.getByRole("navigation").getByText("Guestbook").tap();
-  await page.waitForFunction(()=>Math.abs(document.querySelector("#guestbook").getBoundingClientRect().top)<5);
-  await page.locator("#handle").fill("offline_test");
-  await page.locator("#message").fill("Keep this draft");
-  for(const c of ["Coral","Lilac","Amber","Mint","Cyan"]) {
-    const badge=page.getByRole("button",{name:c,exact:true});await badge.tap();
-    assert.equal(await badge.getAttribute("aria-pressed"),"true");
+  await page.getByRole("navigation",{name:"Journey map"}).getByText("Work").tap();
+  await page.waitForFunction(()=>Math.abs(document.getElementById("work").getBoundingClientRect().top)<4);
+  await page.getByLabel("Next project").tap();
+  await page.locator(".cover").nth(1).tap();
+  await page.locator("dialog").waitFor();
+  assert.equal(await page.locator("dialog h2").textContent(),"Last Train");
+  await page.keyboard.press("Escape");
+  await page.close();
+  pass("Reduced-motion mobile menu and native project navigation");
+
+  for (const device of ["desktop","mobile"]) {
+    const test=await pageFor(browser,device,errors);
+    await open(test);
+    const dimensions=device==="desktop"?[[1920,1080],[1440,900],[1366,700],[1024,768],[910,675],[900,700]]:
+      [[320,568],[360,800],[390,844],[768,1024],[844,390]];
+    for (const [width,height] of dimensions) {
+      await test.setViewportSize({width,height});await test.waitForTimeout(480);
+      const layout=await test.evaluate(()=>{
+        const rect=s=>document.querySelector(s).getBoundingClientRect();
+        const clipped=[...document.querySelectorAll("h1, h2, h3, .topbar, .actions")].filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.innerText);
+        return {
+          overflow:document.documentElement.scrollWidth>innerWidth,
+          title:rect("header").bottom<=rect("h1").top && rect("h1").bottom<rect(".role").top &&
+            rect("h1").right<=innerWidth && rect("h1").x>=0,
+          pinHeight:document.querySelector(".pinned")?.offsetHeight||0,
+          nested:document.querySelectorAll("a button, button a, button button, a a").length,
+          unnamed:[...document.querySelectorAll("button,a")].filter(el=>!el.textContent.trim()&&!el.getAttribute("aria-label")).length,
+          clipped,
+        };
+      });
+      assert.deepEqual(layout,{overflow:false,title:true,pinHeight:layout.pinHeight,nested:0,unnamed:0,clipped:[]},width+"px: "+JSON.stringify(layout));
+      assert.ok(layout.pinHeight<=height+2,width+"px pinned content exceeds viewport: "+layout.pinHeight);
+      await snap(test,dir+"/viewport-"+width);
+      pass(width+"×"+height+" layout, heading, control names and pin height");
+    }
+    await test.close();
   }
-  await page.getByRole("button",{name:"Post mark"}).tap();
-  await page.getByText("@offline_test").waitFor();
-  await page.getByText("Connection lost.",{exact:false}).waitFor();
-  assert.equal(await page.locator("#message").inputValue(),"Keep this draft");
-  assert.equal(await page.getByText("@offline_test").count(),0);
-  pass("Mobile menu, color selection, optimistic insert and rollback after simulated connection failure");
+  const keyboard=await pageFor(browser,"desktop",errors);
+  await open(keyboard);
+  await keyboard.keyboard.press("Tab");
+  assert.ok(await keyboard.locator(".skip").evaluate(el=>el.matches(":focus-visible")));
+  await keyboard.keyboard.press("Enter");
+  await keyboard.waitForFunction(()=>Math.abs(document.querySelector("#work").getBoundingClientRect().top)<4);
+  await keyboard.waitForTimeout(400);
+  for(let i=0;i<6;i++){
+    const target=keyboard.locator(".cover").nth(i);
+    for(let j=0;j<7 && !(await target.evaluate(el=>el===document.activeElement));j++)await keyboard.keyboard.press("Tab");
+    assert.ok(await target.evaluate(el=>el.matches(":focus-visible")));
+    await keyboard.waitForFunction(n=>{
+      const r=document.querySelectorAll(".cover")[n].getBoundingClientRect();
+      return r.left>=0 && r.right<=innerWidth && r.top>document.querySelector("header").offsetHeight;
+    },i);
+    await keyboard.keyboard.press("Enter");
+    await keyboard.getByLabel("Close details").waitFor();
+    await keyboard.keyboard.press("Escape");
+    await keyboard.locator("dialog").waitFor({state:"detached"});
+    assert.ok(await target.evaluate(el=>el===document.activeElement));
+  }
+  pass("Keyboard skip link, focus visibility and six project dialogs");
+  await keyboard.close();
+  const plain=await pageFor(browser,"desktop",errors,{javaScriptEnabled:false});
+  await plain.goto(url);
+  assert.equal(await plain.locator(".project").count(),6);
+  assert.ok(await plain.locator(".still").isVisible());
+  await plain.locator(".hero-copy .primary").click();
+  assert.ok(plain.url().endsWith("#work"));
+  assert.ok(await plain.locator(".project-links a").first().isVisible());
+  await plain.close();
+  pass("Static HTML provides identity, sculpture still, project links and navigation without JavaScript");
   assert.deepEqual(errors,[]);
 }finally{
   await writeFile(dir+"/accessibility.json",JSON.stringify({checks,errors},null,2));

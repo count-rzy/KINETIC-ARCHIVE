@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <defs>
+    <radialGradient id="b" cx=".51" cy=".53" r=".68"><stop stop-color="#275eee"/><stop offset=".6" stop-color="#112561"/><stop offset="1" stop-color="#080e24"/></radialGradient>
+    <linearGradient id="a" x2=".94" y2="1"><stop stop-color="#ddfcff"/><stop offset=".15" stop-color="#6eebff"/><stop offset=".53" stop-color="#168cff"/><stop offset=".87" stop-color="#163bc8"/><stop offset="1" stop-color="#65d5ff"/></linearGradient>
+    <linearGradient id="g" x1=".1" y1="0" x2=".8" y2=".95"><stop stop-color="#efffff" stop-opacity=".85"/><stop offset=".3" stop-color="#89bfff" stop-opacity=".3"/><stop offset=".68" stop-color="#122ebd" stop-opacity=".5"/><stop offset="1" stop-color="#81aaff" stop-opacity=".78"/></linearGradient>
+    <linearGradient id="edge" x2=".36" y2="1"><stop stop-color="white"/><stop offset=".25" stop-color="#ccedff"/><stop offset=".58" stop-color="#619fff"/><stop offset="1" stop-color="#c5ecff"/></linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.15" fill="#9fb8ff" opacity=".48"/></pattern>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="230%"><feDropShadow dx="7" dy="29" stdDeviation="22" flood-color="#000838" flood-opacity=".61"/></filter>
+    <path id="bubble" d="M0 18A70 70 0 0 1 70-52H244A70 70 0 0 1 314 18V99A70 70 0 0 1 244 169H118L50 213Q35 221 38 204L47 165Q0 150 0 99Z"/>
+  </defs>
+  <path fill="url(#b)" d="M0 0H960V540H0z"/><path fill="url(#dots)" d="M0 0H960V540H0z"/>
+  <g stroke="#8bb9ff" fill="none" opacity=".31" transform="translate(480 270) rotate(-20)">
+    <ellipse rx="450" ry="141"/><ellipse rx="449" ry="126" stroke-dasharray="6 6"/>
+  </g>
+  <g filter="url(#shadow)" transform="translate(257 182) rotate(-12 150 80)">
+    <use href="#bubble" fill="url(#a)" stroke="url(#edge)" stroke-width="4"/>
+    <path stroke="#fff" stroke-opacity=".83" stroke-linecap="round" stroke-width="16" d="M72 28h145m-145 45h92"/>
+  </g>
+  <g transform="translate(421 228) rotate(11 150 80)" filter="url(#shadow)">
+    <g transform="translate(314) scale(-1 1)">
+      <use href="#bubble" fill="url(#g)" stroke="url(#edge)" stroke-width="4"/>
+      <use href="#bubble" fill="none" stroke="white" stroke-opacity=".18" stroke-width="11" transform="translate(7 3) scale(.956 .95)"/>
+    </g>
+    <g fill="#e5f8ff"><circle cx="94" cy="55" r="16"/><circle cx="157" cy="55" r="16"/><circle cx="220" cy="55" r="16"/></g>
+  </g>
+</svg>

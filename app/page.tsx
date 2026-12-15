@@ -1,9 +1,22 @@
-import { db, notes } from "@/lib/db";
-import Archive from "@/components/Archive";
+import { site } from "@/lib/site";
+import { profile } from "@/data/profile";
+import Portfolio from "@/components/Portfolio";
 
-export const dynamic = "force-dynamic";
+export const metadata = { alternates: { canonical: site.href } };
 
-export default async function Page() {
-  const [works, initial] = await Promise.all([db.showcaseItem.findMany({ orderBy: { id: "asc" } }), notes()]);
-  return <Archive works={works} initial={initial} />;
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  alternateName: [profile.alias, "COUnT", profile.handle],
+  url: site.href,
+  jobTitle: profile.role,
+  sameAs: [profile.github, profile.telegram],
+};
+
+export default function Page() {
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+    <Portfolio />
+  </>;
 }
