@@ -91,3 +91,7 @@ Use `npm run art` to regenerate the six prints. With the preview running, `node 
 The previous API handlers live outside the App Router in [legacy/](legacy/). Neither the public app nor the CI build imports them. The schema, optional preparation scripts and any existing ignored SQLite data remain separate. No install, dev, build, preview or QA script seeds, migrates or writes the database.
 
 For maintenance of the old experiment only, the optional `db:prepare` script requires `prisma@6.19.3` and `@prisma/client@6.19.3` installed locally. They are outside the site’s dependency graph. That command synchronizes the schema and seeds empty tables. It is unnecessary for the portfolio.
+
+## License
+
+Copyright © 2026 Suren Ayvazyan (count-rzy). All rights reserved. The original portfolio materials are publicly viewable, but are not licensed for reuse, modification or redistribution without prior written permission, except as permitted by law or GitHub's terms. See [LICENSE](LICENSE). Third-party and separately licensed materials retain their existing licenses; see Media credits above.
