@@ -1,0 +1,72 @@
+name: Record Cloudflare production and first release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  checks: read
+  deployments: write
+
+concurrency:
+  group: production-record
+  cancel-in-progress: true
+
+jobs:
+  record:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ github.sha }}
+      SITE: https://rzy-portfolio.pages.dev/
+    steps:
+      - name: Wait for Cloudflare and static verification on this commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..60}; do
+            checks=$(gh api --paginate "repos/$GH_REPO/commits/$SHA/check-runs?per_page=100" --slurp | jq '[.[].check_runs[]]')
+            if jq -e '([.[] | select(.name == "Cloudflare Pages")] | sort_by(.id) | last | .conclusion == "success") and ([.[] | select(.name == "verify")] | sort_by(.id) | last | .conclusion == "success")' <<<"$checks" >/dev/null; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Cloudflare or CI success not confirmed for $SHA" >&2
+          exit 1
+      - name: Confirm live production and record deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 "$SITE" -o /dev/null
+          curl --fail --silent --show-error --location --retry 3 "${SITE}archive/" -o /dev/null
+          existing=$(gh api "repos/$GH_REPO/deployments?sha=$SHA&environment=production" --jq '.[0].id // empty')
+          if [[ -z "$existing" ]]; then
+            existing=$(gh api --method POST "repos/$GH_REPO/deployments" --input - --jq .id <<EOF
+          {"ref":"$SHA","environment":"production","auto_merge":false,"required_contexts":[],"production_environment":true,"description":"Cloudflare Pages production"}
+          EOF
+            )
+          fi
+          gh api --method POST "repos/$GH_REPO/deployments/$existing/statuses" -f state=success -f environment=production -f environment_url="$SITE" -f description="Cloudflare Pages and CI verified" -F auto_inactive=true
+      - name: Publish initial stable release once
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            exit 0
+          fi
+          gh release create v1.0.0 --target "$SHA" --title "KINETIC // ARCHIVE v1.0.0" --notes-file - <<'EOF'
+          First stable release of the RZY portfolio and interactive archive.
+
+          - Six-project portfolio and interactive journey navigation.
+          - Procedural artwork, WebGL sculptures, typography and audio experiments.
+          - Responsive layouts, reduced-motion support and static export.
+          - Cloudflare Pages production hosting and GitHub CI verification.
+          - Proprietary rights notice for original materials; third-party licenses preserved.
+
+          Live site: https://rzy-portfolio.pages.dev/
+          EOF
