@@ -17,7 +17,7 @@ function check(url, from) {
   requests.add(name);
 }
 
-for (const name of ["index.html", "archive/index.html", "404.html", ".nojekyll", "icon.svg", "social.png"]) checkFile(name);
+for (const name of ["index.html", "archive/index.html", "404.html", ".nojekyll", "icon.svg", "social.png", "robots.txt", "sitemap.xml"]) checkFile(name);
 for (const name of readdirSync("public", { recursive: true })) {
   if (statSync(join("public", name)).isFile()) checkFile(name);
 }
@@ -40,6 +40,14 @@ for (const rel of files) {
     for (const [, path] of read(file).matchAll(/url\(["']?([^"')]+)["']?\)/g)) check(path, file);
   }
 }
-assert.ok(read("index.html").includes('href="' + prefix + 'archive/"'));
+const robots = read("robots.txt");
+const sitemap = read("sitemap.xml");
+assert.ok(robots.includes("Sitemap: " + site + "sitemap.xml"), "Robots sitemap declaration is missing");
+for (const url of [site, site + "archive/"]) {
+  assert.ok(sitemap.includes("<loc>" + url + "</loc>"), "Missing sitemap URL: " + url);
+}
+const home = read("index.html");
+assert.ok(home.includes("application/ld+json") && home.includes("ProfilePage") && home.includes("count-rzy"), "Missing identity structured data");
+assert.ok(home.includes('href="' + prefix + 'archive/"'));
 assert.ok(read("archive/index.html").includes('href="' + prefix + '#lab"'));
 console.log("PASS static routes, metadata, public assets and " + requests.size + " local references under " + prefix);
