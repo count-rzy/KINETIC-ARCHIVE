@@ -10,8 +10,8 @@ import "./responsive.css";
 import { profile } from "@/data/profile";
 import { local, site } from "@/lib/site";
 
-const title = profile.name + " / RZY — Full-Stack Developer";
-const description = "Selected software by Suren Ayvazyan in Yerevan. Explore real-time messaging, local-first apps, interactive maps and WebGL experiments.";
+const title = profile.name + " (RZY / count-rzy) — Full-Stack Developer";
+const description = "Portfolio of Suren Ayvazyan (RZY / count-rzy), a full-stack developer in Yerevan. Explore web applications, interactive maps, AI engineering and creative code.";
 const preview = { url: new URL("social.png", site), width: 1200, height: 630, alt: "Suren Ayvazyan / RZY and the metallic Flux Knot" };
 
 export const metadata: Metadata = {
