@@ -7,13 +7,15 @@ import { ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Github,
 import { number, profile } from "@/data/profile";
 import { Outside } from "./UI";
 import { useVisible } from "./timing";
+import type { Charge, Phase } from "@/lib/charge";
 
 const Sculpture = dynamic(() => import("./Sculpture"), { ssr: false });
 const objects = ["Flux Knot", "Infinity Loop", "Orbital Bloom"];
 
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class SceneBoundary extends Component<{ children: ReactNode; fallback: () => void }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.fallback(); }
   render() { return this.state.failed ? null : this.props.children; }
 }
 
@@ -54,16 +56,47 @@ function Location() {
   return <span className="location mono"><Globe2 size={16}/> {profile.city}, AM <time>{time}</time></span>;
 }
 
-export function Stage({ reduced, paused = false }: { reduced: boolean; paused?: boolean }) {
+type Secret = { charge: Charge; phase: Phase; overlay: ReactNode };
+
+export function Stage({ reduced, paused = false, secret }: { reduced: boolean; paused?: boolean; secret?: Secret }) {
   const [shape, setShape] = useState(0);
   const [capable, setCapable] = useState<boolean>();
   const controls = useRef({ x: 0, y: 0, turn: 0, pitch: 0 }).current;
-  const drag = useRef<{ x: number; y: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; id: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const object = useRef<HTMLDivElement>(null);
   const visible = useVisible(stage);
   const [mounted, setMounted] = useState(false);
   useEffect(() => { if (visible) setMounted(true); }, [visible]);
+  const charge = secret?.charge;
+  const found = secret?.phase === "revealed" || (secret?.phase === "disintegrating" && charge?.replaying);
+  const active = visible && !paused;
+  const cancel = () => {
+    const id = drag.current?.id;
+    drag.current = null;
+    if (id !== undefined && object.current?.hasPointerCapture(id)) object.current.releasePointerCapture(id);
+    charge?.reset();
+  };
+  useEffect(() => {
+    if (!charge) return;
+    if (!active || !capable) { cancel(); return; }
+    const hide = () => { if (document.hidden) cancel(); };
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", cancel);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", cancel);
+      cancel();
+    };
+  }, [active, capable, charge]);
+
+  const status = (ok: boolean) => {
+    if (!ok) {
+      cancel();
+      object.current?.classList.remove("live");
+    }
+    setCapable(ok);
+  };
 
   const rotate = (step: number) => {
     controls.turn += step;
@@ -71,6 +104,7 @@ export function Stage({ reduced, paused = false }: { reduced: boolean; paused?: 
     object.current?.setAttribute("aria-valuenow", String(Math.round(angle * 180 / Math.PI)));
   };
   const change = (step: number) => {
+    if (charge) cancel();
     controls.pitch = 0;
     rotate(-controls.turn);
     setShape(n => (n + step + objects.length) % objects.length);
@@ -80,11 +114,11 @@ export function Stage({ reduced, paused = false }: { reduced: boolean; paused?: 
     <div className="hero-stage" ref={stage}>
       <Dial/>
       <div className="object" ref={object} role={capable ? "slider" : "img"}
-        aria-label={objects[shape] + (capable ? " rotation in degrees. Drag or use arrow keys." : " metallic sculpture")}
+        aria-label={(found ? "The Unbound" : objects[shape]) + (capable ? " rotation in degrees. Drag or use arrow keys." : " metallic sculpture")}
         tabIndex={capable ? 0 : undefined} aria-valuenow={capable ? 0 : undefined}
         aria-valuemin={capable ? -180 : undefined} aria-valuemax={capable ? 180 : undefined}
         onKeyDown={e => {
-          if (!capable) return;
+          if (!capable || (charge && (e.altKey || e.ctrlKey || e.metaKey))) return;
           const steps: Record<string, number> = {
             ArrowRight: .25, ArrowUp: .25, ArrowLeft: -.25, ArrowDown: -.25,
             Home: -Math.PI - controls.turn, End: Math.PI - controls.turn,
@@ -93,31 +127,47 @@ export function Stage({ reduced, paused = false }: { reduced: boolean; paused?: 
         }}
         onPointerDown={e => {
           if (!capable || !e.isPrimary || e.button !== 0) return;
-          drag.current = { x: e.clientX, y: e.clientY };
+          if (charge && (!active || document.hidden || !e.isTrusted || drag.current)) return;
           e.currentTarget.setPointerCapture(e.pointerId);
+          drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+          if (charge && e.currentTarget.hasPointerCapture(e.pointerId)) charge.begin(e.timeStamp);
         }}
         onPointerMove={e => {
           if (!capable || !e.isPrimary) return;
           if (drag.current) {
-            rotate((e.clientX - drag.current.x) * .011);
-            controls.pitch += (e.clientY - drag.current.y) * .009;
-            drag.current = { x: e.clientX, y: e.clientY };
+            if (e.pointerId !== drag.current.id) return;
+            const yaw = (e.clientX - drag.current.x) * .011;
+            const pitch = (e.clientY - drag.current.y) * .009;
+            rotate(yaw);
+            controls.pitch += pitch;
+            drag.current.x = e.clientX;
+            drag.current.y = e.clientY;
+            if (charge && active && !document.hidden && e.isTrusted && (e.buttons & 1) &&
+                e.currentTarget.hasPointerCapture(e.pointerId)) charge.move(yaw, pitch, e.timeStamp);
           } else if (!reduced && e.pointerType === "mouse") {
             controls.x = e.clientX / innerWidth - .75;
             controls.y = e.clientY / innerHeight - .5;
           }
         }}
         onPointerLeave={() => { controls.x = controls.y = 0; }}
-        onLostPointerCapture={() => { drag.current = null; }}>
+        onPointerUp={e => {
+          if (e.pointerId === drag.current?.id) { drag.current = null; charge?.end(); }
+        }}
+        onPointerCancel={e => { if (e.pointerId === drag.current?.id) cancel(); }}
+        onLostPointerCapture={e => { if (e.pointerId === drag.current?.id) cancel(); }}>
         <img className="still" aria-hidden alt="" src={local("/figure-" + shape + ".webp")} fetchPriority="high" draggable={false}/>
-        {mounted && <SceneBoundary>
-          <Sculpture shape={shape} controls={controls} reduced={reduced} active={visible && !paused} status={setCapable}/>
+        {mounted && <SceneBoundary fallback={() => status(false)}>
+          <Sculpture shape={shape} controls={controls} reduced={reduced} active={active} status={status} charge={charge}/>
         </SceneBoundary>}
       </div>
-      {capable && <span className="drag-label mono"><Move size={14}/> Drag to rotate</span>}
+      {capable && (!secret || secret.phase === "idle") && <span className="drag-label mono"><Move size={14}/> Drag to rotate</span>}
+      {capable && secret?.overlay}
     </div>
     <div className="figure-controls">
-      <span className="figure-caption mono" aria-live="polite"><b>Fig. {number(shape + 1)}</b><i/>{objects[shape]}</span>
+      <span className="figure-caption mono" aria-live="polite" aria-atomic={secret ? true : undefined}>
+        {found ? <><b>Form 00</b> // The Unbound<span className="sr-only">. You found the fourth form.</span></>
+          : <><b>Fig. {number(shape + 1)}</b><i/>{objects[shape]}</>}
+      </span>
       <button className="round" onClick={() => change(-1)} aria-label="Previous sculpture"><ArrowLeft/></button>
       <button className="round" onClick={() => change(1)} aria-label="Next sculpture"><ArrowRight/></button>
     </div>

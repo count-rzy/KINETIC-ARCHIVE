@@ -1,5 +1,36 @@
 .archive-header { display:flex; justify-content:space-between }
 .archive-header::before { content:""; position:absolute; inset:0; z-index:-1 }
+.form-panel, .form-meter { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.form-panel { display:flex; justify-content:center; align-items:flex-start; container-type:inline-size }
+.form-meter { stroke:#78dfff; stroke-width:2; stroke-dashoffset:calc(1 - var(--energy,0)); filter:drop-shadow(0 0 4px #229cff) }
+.form-panel:is([data-phase=idle],[data-phase=disabled],[data-phase=revealed]) .form-meter { display:none }
+.form-panel[data-phase=charging] .form-meter { opacity:.55 }
+.form-note, .form-actions { display:flex; align-items:center; position:absolute; white-space:nowrap }
+.form-note {
+  flex-direction:column; top:1%; padding:5px 12px; border-block:1px solid #4286d977;
+  background:linear-gradient(90deg,transparent,#061225 9% 91%,transparent); text-align:center;
+  font-size:clamp(10px,2.25cqi,13px); text-shadow:0 1px 3px #020717;
+}
+.form-note strong { font-weight:600; color:#92d9ff }
+.form-note span { color:#c8d5ee; font-size:.9em; letter-spacing:.05em }
+.form-actions { bottom:0; gap:8px }
+.form-actions button {
+  display:flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 14px;
+  font-size:clamp(12px,2.65cqi,14px); font-weight:600; color:#d4e5ff;
+  border:1px solid #6497df80; background:#071122f5; border-radius:24px; pointer-events:auto;
+}
+.form-actions button:is(:hover,:focus-visible) { border-color:var(--cyan); color:white; background:#10316a }
+.form-actions svg { color:var(--cyan) }
+.form-actions .form-key:not(:focus-visible) { position:absolute; width:1px; height:1px; min-height:0; padding:0; clip-path:inset(50%); pointer-events:none }
+@container (max-width:320px) {
+  .form-actions { gap:4px; bottom:-4px }
+  .form-actions button { padding:0 9px; font-size:11px }
+  .form-actions svg { display:none }
+  .form-note { top:-3px; font-size:9px }
+}
+@media (max-width:370px) {
+  .hero-stage:has(.form-panel[data-phase=revealed]) + .figure-controls { width:100% }
+}
 .lower { padding:calc(var(--head) + 4vw) 0 8vw }
 .prints, .bento { display:grid; gap:clamp(18px,2vw,40px); margin-top:clamp(30px,3vw,60px) }
 .prints { grid-template-columns:repeat(3,minmax(0,1fr)) }

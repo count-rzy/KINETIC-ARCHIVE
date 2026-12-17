@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { local } from "@/lib/site";
 import { ArrowLeft } from "lucide-react";
 import { MotionConfig } from "framer-motion";
-import { Stage } from "./Hero";
+import { ArchiveStage } from "./FourthForm";
 import { Brand, Footer, SoundButton } from "./UI";
 import { Lab } from "./Lab";
 import { useSound } from "./Sound";
@@ -38,7 +38,7 @@ export default function Archive() {
             <div className="actions"><a className="primary" href="#prints">View studies ↓</a>
               <a className="chip" href="#lab">Motion lab</a></div>
           </div>
-          <Stage reduced={reduced} paused={modal}/>
+          <ArchiveStage reduced={reduced} paused={modal}/>
         </div>
       </section>
       <Studies reduced={reduced} onModal={setModal}/>

@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import { RotateCcw, Undo2 } from "lucide-react";
+import { Charge, type Phase } from "@/lib/charge";
+import { Stage } from "./Hero";
+
+export function ArchiveStage({ reduced, paused }: { reduced: boolean; paused: boolean }) {
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [charge] = useState(() => new Charge(setPhase));
+  const found = phase === "revealed";
+  const busy = phase === "disintegrating";
+  const disabled = phase === "disabled";
+
+  const overlay = <div className="form-panel" data-phase={phase}>
+    <svg aria-hidden viewBox="0 0 600 600" className="form-meter" fill="none">
+      <circle cx="300" cy="300" r="266" pathLength="1" strokeDasharray="1" transform="rotate(-90 300 300)"/>
+    </svg>
+    {found ? <div className="form-note mono">
+      <strong>You found the fourth form</strong>
+      <span>Liquid core / 3 orbital planes</span>
+    </div> : (phase === "anomaly" || phase === "unstable" || phase === "critical" || busy) &&
+      <div className="form-note mono"><strong>Energy anomaly detected</strong></div>}
+    <div className="form-actions">
+      {!disabled && <button type="button" className={found ? "" : "form-key"}
+        aria-disabled={busy || undefined}
+        onKeyDown={event => { if (event.key === "Enter" && event.repeat) event.preventDefault(); }}
+        onClick={() => {
+          if (found) charge.reset();
+          else if (!busy) charge.unlock(performance.now());
+        }}>
+        {found ? <><Undo2 size={14}/>Restore sculpture</> : "Reveal hidden form"}
+      </button>}
+      <button type="button" className={phase === "idle" ? "form-key" : ""}
+        onKeyDown={event => { if (event.key === "Enter" && event.repeat) event.preventDefault(); }}
+        onClick={() => found ? charge.unlock(performance.now(), true) : charge.reset(!disabled)}>
+        {found ? <><RotateCcw size={14}/>Replay</> : disabled ? "Enable effects" : "Disable effects"}
+      </button>
+    </div>
+  </div>;
+
+  return <Stage reduced={reduced} paused={paused} secret={{ charge, phase, overlay }}/>;
+}
