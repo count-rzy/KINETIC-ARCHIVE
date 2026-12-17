@@ -133,7 +133,8 @@ export function createEffect() {
       const opening = charge.phase === "disintegrating";
       const found = charge.phase === "revealed";
       const replay = opening && charge.replaying;
-      const p = charge.reveal;
+      // Hold the original while the page cracks. Emerge beneath the returning UI.
+      const p = THREE.MathUtils.clamp((charge.reveal - .43) / .55, 0, 1);
       const implode = !reduced && opening ? smooth(p, .06, .55) : 0;
       dissolve.value = implode;
       original.visible = !replay && !found && implode < 1;

@@ -1,6 +1,6 @@
 // Angles are in radians (the same deltas the stage applies), times in milliseconds.
 export const FULL = 10_000;
-export const REVEAL_MS = 1_650;
+export const REVEAL_MS = 3_200;
 export type Phase = "idle" | "charging" | "anomaly" | "unstable" | "critical" | "disintegrating" | "revealed" | "disabled";
 
 const GRACE = 500;
@@ -92,15 +92,21 @@ export class Charge {
     else this.transition(phaseAt(this.energy));
   }
 
-  advance(now: number) {
+  advance(now: number, reduced = false) {
     if (this.phase === "disintegrating") {
-      this.reveal = Math.min(1, Math.max(0, (now - this.started) / REVEAL_MS));
+      this.reveal = Math.min(1, Math.max(0, (now - this.started) / (reduced ? 450 : REVEAL_MS)));
       if (this.reveal === 1) this.transition("revealed");
     } else if (this.energy && !this.locked && now > this.decayFrom) {
       this.energy = Math.max(0, this.energy - (now - this.decayFrom) * 1.5);
       this.decayFrom = now;
       this.transition(phaseAt(this.energy));
     }
+  }
+
+  skip() {
+    if (this.phase !== "disintegrating") return;
+    this.reveal = 1;
+    this.transition("revealed");
   }
 
   unlock(now: number, replay = false) {

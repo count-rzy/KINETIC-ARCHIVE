@@ -31,8 +31,8 @@ export function useMedia(query: string) {
 }
 
 // Render tiers have separate degradation/recovery thresholds to avoid rapid oscillation.
-export function governor() {
-  let frames = 0, start = 0, good = 0, tier = 2;
+export function governor(initialTier = 2) {
+  let frames = 0, start = 0, good = 0, tier = initialTier;
   return (now: number, change: (tier: number) => void) => {
     if (!start || now-start > 3500) { start = now; frames = 0; return; }
     frames++;

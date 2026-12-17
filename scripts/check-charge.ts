@@ -67,6 +67,17 @@ export function checkCharge() {
   assert.equal(dial.phase, "revealed");
   dial.reset();
   assert.equal(dial.phase, "idle");
+  dial.skip();
+  assert.equal(dial.phase, "idle");
+  dial.unlock(now);
+  dial.advance(now += 450, true);
+  assert.equal(dial.phase, "revealed");
+  dial.unlock(now, true);
+  dial.skip();
+  assert.equal(dial.reveal, 1);
+  assert.equal(dial.phase, "revealed");
+  dial.reset();
+  assert.equal(dial.replaying, false);
 
   // Sample rates spanning high-polling mice and coalesced mobile drags.
   for (const dt of [4, 8, 16, 33, 48, 80, 120]) {

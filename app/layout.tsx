@@ -7,6 +7,7 @@ import "./globals.css";
 import "./hero.css";
 import "./sections.css";
 import "./responsive.css";
+import "./fracture.css";
 import { profile } from "@/data/profile";
 import { local, site } from "@/lib/site";
 

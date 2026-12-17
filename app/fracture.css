@@ -1,0 +1,80 @@
+.form-panel, .form-meter { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.form-panel { display:flex; justify-content:center; align-items:flex-start; container-type:inline-size }
+.form-meter { stroke:#78dfff; stroke-width:2; stroke-dashoffset:calc(1 - var(--energy,0)); filter:drop-shadow(0 0 4px #229cff) }
+.form-panel:is([data-phase=idle],[data-phase=disabled],[data-phase=revealed]) .form-meter { display:none }
+.form-panel[data-phase=charging] .form-meter { opacity:.55 }
+.form-note, .form-actions { display:flex; align-items:center; position:absolute; white-space:nowrap }
+.form-note {
+  flex-direction:column; top:1%; padding:5px 12px; border-block:1px solid #4286d977;
+  background:linear-gradient(90deg,transparent,#061225 9% 91%,transparent); text-align:center;
+  font-size:clamp(10px,2.25cqi,13px); text-shadow:0 1px 3px #020717;
+}
+.form-note strong { font-weight:600; color:#92d9ff }
+.form-note span { color:#c8d5ee; font-size:.9em; letter-spacing:.05em }
+.form-actions { bottom:0; gap:8px }
+.form-actions button {
+  display:flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 14px;
+  font-size:clamp(12px,2.65cqi,14px); font-weight:600; color:#d4e5ff;
+  border:1px solid #6497df80; background:#071122f5; border-radius:24px; pointer-events:auto;
+}
+.form-actions button:is(:hover,:focus-visible) { border-color:var(--cyan); color:white; background:#10316a }
+.form-actions svg { color:var(--cyan) }
+.form-actions .form-key:not(:focus-visible) { position:absolute; width:1px; height:1px; min-height:0; padding:0; clip-path:inset(50%); pointer-events:none }
+@container (max-width:320px) {
+  .form-actions { gap:4px; bottom:-4px }
+  .form-actions button { padding:0 9px; font-size:11px }
+  .form-actions svg { display:none }
+  .form-note { top:-3px; font-size:9px }
+}
+@media (max-width:370px) {
+  .archive .hero-stage:has(.form-panel[data-phase=revealed]) + .figure-controls { width:100% }
+}
+
+/* Bounded to the viewport. The original fixed header and pinned track never move. */
+.fracture {
+  position:fixed; inset:0; z-index:60; overflow:clip; contain:strict; isolation:isolate;
+  user-select:none; touch-action:pan-y;
+}
+.fracture-skip {
+  position:fixed; z-index:61; right:clamp(16px,3vw,52px); bottom:max(18px,env(safe-area-inset-bottom));
+  display:flex; align-items:center; gap:10px; min-height:44px; padding:0 15px;
+  border:1px solid #739fc87a; border-radius:26px; font-size:13px; font-weight:600; background:#040d1cf2;
+}
+.fracture-skip kbd { font:11px var(--mono); color:#8acbff; text-transform:uppercase }
+.fracture-skip:hover { border-color:var(--cyan) }
+.fracture * { pointer-events:none!important; animation:none!important; transition:none!important }
+.fracture > div, .fault-bed, .fault-glass, .fault-sparks, .fault-pulse { position:absolute; inset:0; width:100%; height:100% }
+.fault-bed { background:radial-gradient(ellipse at 55% 48%,#0b3282 0%,#051636 30%,#01030a 69%) }
+.fault-glass, .fault-piece, .fault-sparks, .fault-pulse { will-change:transform,opacity }
+.fault-view, .fault-piece { position:absolute; overflow:hidden; contain:strict }
+.fault-view { background:var(--bg) }
+.fault-glass > .fault-view { z-index:1 }
+.fault-glass > .fault-view :is(h1,p,a,button,.mono) {
+  text-shadow:var(--drift-x) var(--drift-y) 2px #007cffb3,
+    calc(-.65 * var(--drift-x)) calc(-.65 * var(--drift-y)) 2px #ff405957;
+}
+.fault-view > header { position:absolute; inset:0 0 auto }
+.fault-view .hero { position:absolute; inset-inline:0 }
+.fault-view .hero-stage::after { display:none }
+.fault-view .hero-stage, .fault-view .hero-copy { transform:none; opacity:1 }
+.fault-view .fracture-metal { position:absolute; inset:0; width:100%; height:100% }
+.fault-rail { position:absolute; z-index:2; width:24px; fill:#060b18 }
+.fault-view .journey::after { position:absolute }
+.fault-contour { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke-linejoin:bevel }
+.fault-pulse {
+  background:radial-gradient(circle closest-side at 55% 48%,#c7f7ff 0%,#67c4ff 3%,#246dfa 10%,#0b59ef99 22%,#0947aa33 46%,transparent 80%),
+    radial-gradient(ellipse 45% .65% at 55% 48%,#96eaffdd,transparent);
+  mix-blend-mode:screen; transform-origin:55% 48%;
+}
+.fault-pulse::before, .fault-pulse::after {
+  content:""; position:absolute; top:48%; left:55%; width:51vmin; aspect-ratio:1; transform:translate(-50%,-50%);
+  border-radius:50%; border:1px solid #6bc2ff9e; box-shadow:0 0 22px #217cff73,inset 0 0 30px #217cff8f;
+}
+.fault-pulse::after { width:55vmin; opacity:.6; border-style:dashed; box-shadow:none }
+.fault-sparks { transform-origin:55% 48%; overflow:visible }
+@media(prefers-reduced-motion:no-preference) {
+  .form-panel[data-phase=disintegrating] { opacity:0 }
+}
+@media(prefers-reduced-motion:reduce) {
+  .fracture, .fracture-skip { display:none }
+}

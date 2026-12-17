@@ -1,18 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { RotateCcw, Undo2 } from "lucide-react";
 import { Charge, type Phase } from "@/lib/charge";
-import { Stage } from "./Hero";
 
-export function ArchiveStage({ reduced, paused }: { reduced: boolean; paused: boolean }) {
+export function useFourthForm(reduced: boolean) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [charge] = useState(() => new Charge(setPhase));
   const found = phase === "revealed";
   const busy = phase === "disintegrating";
   const disabled = phase === "disabled";
 
+  useEffect(() => {
+    if (!busy || reduced) return;
+    const finish = () => charge.skip();
+    const navigate = (e: KeyboardEvent) => {
+      if (e.key === "Escape" || e.key === "Tab") finish();
+    };
+    // A frozen view must never outlive the viewport it represents.
+    window.addEventListener("keydown", navigate);
+    window.addEventListener("resize", finish);
+    window.addEventListener("scroll", finish);
+    return () => {
+      window.removeEventListener("keydown", navigate);
+      window.removeEventListener("resize", finish);
+      window.removeEventListener("scroll", finish);
+    };
+  }, [charge, busy, reduced]);
+
   const overlay = <div className="form-panel" data-phase={phase}>
+    {busy && !reduced && createPortal(
+      <button className="fracture-skip" type="button" onPointerDown={e => e.preventDefault()}
+        onClick={() => charge.skip()} aria-keyshortcuts="Escape">Skip sequence <kbd>Esc</kbd></button>,
+      document.body
+    )}
     <svg aria-hidden viewBox="0 0 600 600" className="form-meter" fill="none">
       <circle cx="300" cy="300" r="266" pathLength="1" strokeDasharray="1" transform="rotate(-90 300 300)"/>
     </svg>
@@ -39,5 +61,5 @@ export function ArchiveStage({ reduced, paused }: { reduced: boolean; paused: bo
     </div>
   </div>;
 
-  return <Stage reduced={reduced} paused={paused} secret={{ charge, phase, overlay }}/>;
+  return { charge, phase, overlay };
 }

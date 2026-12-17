@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { fluid, polish, sculpture } from "./metal";
 import type { Charge } from "@/lib/charge";
 import type { createEffect } from "./Unbound";
+import { createFracture } from "./Fracture";
 
 extend({
   Mesh: THREE.Mesh, Group: THREE.Group, DirectionalLight: THREE.DirectionalLight,
@@ -69,8 +70,14 @@ export default function Sculpture(props: Props) {
     let closed = false, lost = false, dirty = true;
     let dispose = () => {};
     let effect: Effect | undefined;
+    let fracture: ReturnType<typeof createFracture> | undefined;
+    function clearFracture() {
+      fracture?.dispose();
+      fracture = undefined;
+    }
     const fail = () => {
       if (closed) return;
+      clearFracture();
       lost = true;
       canvas.style.visibility = "hidden";
       current.current.status(false);
@@ -94,9 +101,9 @@ export default function Sculpture(props: Props) {
       if (!context) { fallback(); return; }
       const root = createRoot(canvas);
       const gl = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-      if (effect) gl.debug.onShaderError = () => { throw new Error("Archive shader compilation failed"); };
+      if (effect) gl.debug.onShaderError = () => { throw new Error("Sculpture shader compilation failed"); };
       let tier = 2, elapsed = 0, last = "", lastProps: Props | undefined;
-      const measure = governor();
+      let measure = governor();
       function resize() {
         const w = canvas.clientWidth, h = canvas.clientHeight;
         if (!w || !h) return;
@@ -108,6 +115,7 @@ export default function Sculpture(props: Props) {
       }
       const onLoss = (e: Event) => {
         e.preventDefault();
+        clearFracture();
         fallback();
         studio.renderer = null;
         effect?.dispose();
@@ -138,14 +146,21 @@ export default function Sculpture(props: Props) {
         if (lost || !state.getState().internal.active) return;
         studio.renderer = gl;
         studio.inHero = p.active;
-        if (!p.active) return;
+        if (!p.active) { clearFracture(); return; }
         const charge = p.charge;
         if (charge && charge.phase !== "revealed" && (charge.energy || previousEnergy)) {
-          charge.advance(performance.now());
+          charge.advance(performance.now(), p.reduced);
           if (previousEnergy !== charge.energy) {
             previousEnergy = charge.energy;
             canvas.closest<HTMLElement>(".hero-stage")?.style.setProperty("--energy", String(charge.fraction));
           }
+        }
+        if (fracture && (p.reduced || charge?.phase !== "disintegrating")) clearFracture();
+        // Only the ticker and the cut plates need frames while they completely
+        // cover the renderer. Resume just before the bed starts fading out.
+        if (fracture && charge && charge.reveal < .57) {
+          fracture.frame(charge.reveal);
+          return;
         }
         let signature = [p.controls.turn,p.controls.pitch,p.shape,tier].join(",");
         if (charge && p.reduced) signature += "," + charge.phase + "," + charge.energy;
@@ -158,11 +173,25 @@ export default function Sculpture(props: Props) {
         }
         elapsed += Math.min(50,dt)/1000;
         state.getState().advance(elapsed, false);
+        if (!p.reduced && charge?.phase === "disintegrating") {
+          try {
+            if (!fracture) {
+              fracture = createFracture(canvas);
+              // Don't use the intentional pause as a low-FPS quality sample.
+              measure = governor(tier);
+            }
+            fracture.frame(charge.reveal);
+          } catch {
+            // A snapshot failure should leave the live sculpture usable.
+            clearFracture();
+            charge.skip();
+          }
+        }
         if (gl.info.render.triangles > 2 && !canvas.parentElement?.classList.contains("live")) {
           canvas.parentElement?.classList.add("live");
           p.status(true);
         }
-        if (!p.reduced) measure(performance.now(), next => { tier = next; resize(); });
+        if (!p.reduced && !fracture) measure(performance.now(), next => { tier = next; resize(); });
       };
       const stop = subscribe((_,dt) => {
         try { draw(dt); } catch { fail(); }
@@ -175,7 +204,7 @@ export default function Sculpture(props: Props) {
       };
     };
     const start = setTimeout(() => { void init().catch(fail); },0);
-    return () => { closed = true; clearTimeout(start); effect?.dispose(); dispose(); };
+    return () => { closed = true; clearTimeout(start); clearFracture(); effect?.dispose(); dispose(); };
   }, []);
   return <canvas ref={ref} aria-hidden style={{width:"100%",height:"100%"}}/>;
 }
