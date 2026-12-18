@@ -19,7 +19,7 @@ const identity = {
     jobTitle: profile.role,
     description: "Full-stack developer in Yerevan working on web applications, interactive maps and AI engineering.",
     homeLocation: { "@type": "Place", name: "Yerevan, Armenia" },
-    sameAs: [profile.github, profile.telegram],
+    sameAs: [profile.github, "https://www.linkedin.com/in/suren-ayvazyan-rzy/", profile.telegram],
   },
 };
 
