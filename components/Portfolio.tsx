@@ -17,9 +17,10 @@ import { Brand, Footer, SoundButton } from "./UI";
 export default function Portfolio() {
   const sound = useSound();
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
-  const compact = useMedia("(hover: none), (pointer: coarse), (max-width: 900px), (max-height: 660px)");
+  const desktop = useMedia("(min-width: 901px) and (hover: hover) and (pointer: fine)");
+  const native = !desktop || reduced;
   const [project, select] = useState<Project>();
-  const navigate = useScroll(reduced, compact, !!project);
+  const navigate = useScroll(reduced, native, !!project);
 
   return <MotionConfig reducedMotion="user">
     <a className="skip" href="#work">Skip to projects</a>
@@ -36,7 +37,7 @@ export default function Portfolio() {
     <main aria-label={profile.name + " portfolio"}>
       <Hero reduced={reduced} paused={!!project}/>
       <Manifesto/>
-      <Gallery native={compact || reduced} reduced={reduced} select={select} navigate={navigate}/>
+      <Gallery native={native} reduced={reduced} select={select} navigate={navigate}/>
       <Craft select={select}/>
       <LabPreview reduced={reduced}/>
       <Contact/>
