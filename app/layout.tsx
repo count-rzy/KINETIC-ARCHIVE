@@ -29,5 +29,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     "--grain": "url(" + local("/film.svg") + ")",
     "--wave": "url(" + local("/print-1.webp") + ")",
   } as React.CSSProperties;
-  return <html lang="en"><body style={artwork}>{children}</body></html>;
+  return <html lang="en" style={artwork}><body>{children}</body></html>;
 }

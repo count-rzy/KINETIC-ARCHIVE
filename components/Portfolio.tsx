@@ -35,7 +35,7 @@ export default function Portfolio() {
       </div>
     </header>
     <main aria-label={profile.name + " portfolio"}>
-      <Hero reduced={reduced} paused={!!project}/>
+      <Hero reduced={reduced} paused={!!project} sound={sound}/>
       <Manifesto/>
       <Gallery native={native} reduced={reduced} select={select} navigate={navigate}/>
       <Craft select={select}/>

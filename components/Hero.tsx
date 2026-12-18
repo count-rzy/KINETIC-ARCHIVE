@@ -8,6 +8,7 @@ import { number, profile } from "@/data/profile";
 import { Outside } from "./UI";
 import { useVisible } from "./timing";
 import { useFourthForm } from "./FourthForm";
+import type { Sound } from "./Sound";
 
 const Sculpture = dynamic(() => import("./Sculpture"), { ssr: false });
 const objects = ["Flux Knot", "Infinity Loop", "Orbital Bloom"];
@@ -56,7 +57,9 @@ function Location() {
   return <span className="location mono"><Globe2 size={16}/> {profile.city}, AM <time>{time}</time></span>;
 }
 
-export function Stage({ reduced, paused = false }: { reduced: boolean; paused?: boolean }) {
+type StageProps = { reduced: boolean; paused: boolean; sound: Sound };
+
+export function Stage({ reduced, paused, sound }: StageProps) {
   const [shape, setShape] = useState(0);
   const [capable, setCapable] = useState<boolean>();
   const controls = useRef({ x: 0, y: 0, turn: 0, pitch: 0 }).current;
@@ -66,7 +69,7 @@ export function Stage({ reduced, paused = false }: { reduced: boolean; paused?: 
   const visible = useVisible(stage);
   const [mounted, setMounted] = useState(false);
   useEffect(() => { if (visible) setMounted(true); }, [visible]);
-  const { charge, phase, overlay } = useFourthForm(reduced);
+  const { charge, phase, overlay } = useFourthForm(reduced, sound);
   const found = phase === "revealed" || (phase === "disintegrating" && charge.replaying);
   const active = visible && !paused;
   const cancel = () => {
@@ -74,6 +77,7 @@ export function Stage({ reduced, paused = false }: { reduced: boolean; paused?: 
     drag.current = null;
     if (id !== undefined && object.current?.hasPointerCapture(id)) object.current.releasePointerCapture(id);
     charge.reset();
+    sound.audio.current?.score.stop();
   };
   useEffect(() => {
     if (!active || !capable) { cancel(); return; }
@@ -154,7 +158,7 @@ export function Stage({ reduced, paused = false }: { reduced: boolean; paused?: 
         onLostPointerCapture={e => { if (e.pointerId === drag.current?.id) cancel(); }}>
         <img className="still" aria-hidden alt="" src={local("/figure-" + shape + ".webp")} fetchPriority="high" draggable={false}/>
         {mounted && <SceneBoundary fallback={() => status(false)}>
-          <Sculpture shape={shape} controls={controls} reduced={reduced} active={active} status={status} charge={charge}/>
+          <Sculpture shape={shape} controls={controls} reduced={reduced} active={active} status={status} charge={charge} syncSound={sound.sync}/>
         </SceneBoundary>}
       </div>
       {capable && phase === "idle" && <span className="drag-label mono"><Move size={14}/> Drag to rotate</span>}
@@ -171,7 +175,7 @@ export function Stage({ reduced, paused = false }: { reduced: boolean; paused?: 
   </>;
 }
 
-export function Hero({ reduced, paused }: { reduced: boolean; paused: boolean }) {
+export function Hero({ reduced, paused, sound }: StageProps) {
   return <section id="home" tabIndex={-1} className="hero" aria-labelledby="identity">
     <div className="shell hero-layout">
       <div className="hero-copy">
@@ -184,7 +188,7 @@ export function Hero({ reduced, paused }: { reduced: boolean; paused: boolean })
           <Outside className="github chip" href={profile.github}><Github size={18}/> GitHub <ArrowUpRight size={16}/></Outside>
         </div>
       </div>
-      <Stage reduced={reduced} paused={paused}/>
+      <Stage reduced={reduced} paused={paused} sound={sound}/>
       <div className="hero-foot">
         <a className="scroll-link mono" href="#about"><ArrowDown size={17}/> Scroll to explore</a>
         <Location/>

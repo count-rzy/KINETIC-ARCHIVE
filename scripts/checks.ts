@@ -7,9 +7,11 @@ import { studies } from "../data/studies";
 import { stopsAt, locate } from "../lib/route";
 import { existsSync } from "node:fs";
 import { checkCharge } from "./check-charge";
+import { checkSound } from "./check-sound";
 
 async function checks() {
   checkCharge();
+  checkSound();
   assert.equal(new Set(sections.map(([id]) => id)).size, 6);
   assert.equal(new Set(projects.map(p => p.id)).size, 6);
   const projectList: readonly Project[] = projects;

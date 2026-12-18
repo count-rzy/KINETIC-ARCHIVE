@@ -18,7 +18,10 @@ extend({
 });
 
 export type Controls = { x: number; y: number; turn: number; pitch: number; };
-type Props = { shape: number; controls: Controls; reduced: boolean; active: boolean; status: (ok: boolean) => void; charge?: Charge };
+type Props = {
+  shape: number; controls: Controls; reduced: boolean; active: boolean;
+  status: (ok: boolean) => void; charge: Charge; syncSound: (state: Charge, reduced: boolean) => void;
+};
 type Effect = ReturnType<typeof createEffect>;
 
 function Model({ shape, controls, reduced, tier, charge, effect }: Props & { tier: number; effect?: Effect }) {
@@ -194,7 +197,11 @@ export default function Sculpture(props: Props) {
         if (!p.reduced && !fracture) measure(performance.now(), next => { tier = next; resize(); });
       };
       const stop = subscribe((_,dt) => {
-        try { draw(dt); } catch { fail(); }
+        try { draw(dt); } catch { fail(); return; }
+        // Follow the frame that was just presented, including the opaque
+        // interval where the compositor alone advances the fracture.
+        const p = current.current;
+        if (!lost && p.active) p.syncSound(p.charge,p.reduced);
       });
       dispose = () => {
         stop(); io.disconnect(); studio.renderer = null;

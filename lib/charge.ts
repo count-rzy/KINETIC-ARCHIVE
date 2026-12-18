@@ -22,6 +22,7 @@ export class Charge {
   energy = 0;
   reveal = 0;
   replaying = false;
+  skipped = false;
   private down = false;
   private previous = 0;
   private windowStart = 0;
@@ -109,6 +110,7 @@ export class Charge {
 
   skip() {
     if (this.phase !== "disintegrating") return;
+    this.skipped = true;
     this.reveal = 1;
     this.transition("revealed");
   }
@@ -117,6 +119,7 @@ export class Charge {
     if (replay ? this.phase !== "revealed" : this.locked) return;
     this.end();
     this.started = now;
+    this.skipped = false;
     this.replaying = replay;
     this.energy = FULL;
     this.reveal = 0;
@@ -126,6 +129,7 @@ export class Charge {
   reset(disabled = this.phase === "disabled") {
     this.end();
     this.replaying = false;
+    this.skipped = false;
     this.energy = this.reveal = 0;
     this.transition(disabled ? "disabled" : "idle");
   }

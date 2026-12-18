@@ -1,3 +1,5 @@
+import { fractureAct } from "@/lib/fracture-timeline";
+
 // The vertices are shared. Both sides of a fault must follow exactly the
 // same jagged path until the two plates separate.
 type Point = [number, number];
@@ -183,7 +185,7 @@ export function createFracture(canvas: HTMLCanvasElement) {
   return {
     dispose: () => layer.remove(),
     frame(p: number) {
-      const act = p<.21 ? "earthquake" : p<.36 ? "fracture" : p<.54 ? "flight" : p<.76 ? "collapse" : "unbound";
+      const act = fractureAct(p);
       if (layer.dataset.act !== act) layer.dataset.act = act;
       const k = clamp(p/.24)*(shocks.length-1);
       const start = Math.min(shocks.length-2,Math.floor(k));

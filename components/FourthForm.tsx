@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { RotateCcw, Undo2 } from "lucide-react";
 import { Charge, type Phase } from "@/lib/charge";
+import type { Sound } from "./Sound";
 
-export function useFourthForm(reduced: boolean) {
+export function useFourthForm(reduced: boolean, sound: Sound) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [charge] = useState(() => new Charge(setPhase));
   const found = phase === "revealed";
@@ -31,8 +32,12 @@ export function useFourthForm(reduced: boolean) {
 
   const overlay = <div className="form-panel" data-phase={phase}>
     {busy && !reduced && createPortal(
+      <>
+      {sound.playing && <button className="fracture-skip fracture-mute" type="button"
+        onPointerDown={e => e.preventDefault()} onClick={sound.toggle}>Mute sound</button>}
       <button className="fracture-skip" type="button" onPointerDown={e => e.preventDefault()}
-        onClick={() => charge.skip()} aria-keyshortcuts="Escape">Skip sequence <kbd>Esc</kbd></button>,
+        onClick={() => charge.skip()} aria-keyshortcuts="Escape">Skip sequence <kbd>Esc</kbd></button>
+      </>,
       document.body
     )}
     <svg aria-hidden viewBox="0 0 600 600" className="form-meter" fill="none">
