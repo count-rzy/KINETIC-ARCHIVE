@@ -58,6 +58,7 @@ This runs the export check and Playwright suites, measures a scroll sample, and 
 | `node scripts/interactions.mjs production` | Scroll typography, archive round trip, one shared renderer, wireframes, bookmarks, type, sound and telemetry |
 | `node scripts/accessibility.mjs production` | Responsive layouts, reduced motion, focus, skip link, keyboard dialogs and static HTML with JavaScript disabled |
 | `npm run qa:scroll -- production` | Local scroll timings by section and long animation frames when supported |
+| `node scripts/desktop-scroll.mjs` | Wheel-driven highlighting, measured pin distance, short windows, live resize, touch and reduced motion |
 
 The browser tests use device emulation. Their performance samples describe the test machine only. They do not establish WCAG conformance or physical-device performance.
 
@@ -75,7 +76,7 @@ The browser tests use device emulation. Their performance samples describe the t
 | [Kinetic Archive](https://github.com/count-rzy/KINETIC-ARCHIVE) | Original creative coding exhibition |
 | [RZY profile](https://github.com/count-rzy/count-rzy) | Public profile, workflow and contacts |
 
-GSAP drives scroll effects and the shared ticker. Desktop gets Lenis and a pinned project gallery. Touch, short screens and reduced motion use native scrolling. The WebGL2 scene loads after the initial HTML, pauses offscreen, caps pixel ratio and changes rendering quality with measured frame cadence. A local still covers startup and context loss. In the archive, hovering a visible print borrows the offscreen renderer. Audio is opt-in. Bookmarks stay in browser storage.
+GSAP drives scroll effects and the shared ticker. Wide desktops with a fine pointer and hover use Lenis. The gallery pins only when its heading, controls, tallest project and a usable cover fit the viewport. Changes in size or text wrapping trigger a new measurement. Touch, narrow screens and reduced motion use native scrolling. The WebGL2 scene loads after the initial HTML, pauses offscreen, caps pixel ratio and changes rendering quality with measured frame cadence. A local still covers startup and context loss. In the archive, hovering a visible print borrows the offscreen renderer. Audio is opt-in. Bookmarks stay in browser storage.
 
 Use `npm run art` to regenerate the six prints. With the preview running, `node scripts/first-look.mjs --posters --social` regenerates the three fallback renders and the social card from the live WebGL scene. Rebuild to include updated media.
 

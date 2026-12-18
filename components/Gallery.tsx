@@ -70,29 +70,99 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
       setLimit(Math.round(distance() / step.current));
     };
     measure();
-    if (native || matchMedia("(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse), (max-width: 900px), (max-height: 660px)").matches) {
+    if (native) {
       const resize = new ResizeObserver(measure);
       resize.observe(viewport);
       setCurrent(Math.round(viewport.scrollLeft / step.current));
       return () => resize.disconnect();
     }
-    viewport.scrollLeft = 0;
-    frame.current!.classList.add("pinned");
-    const ctx = gsap.context(() => {
-      const tween = gsap.to(el, {
-        x: () => -distance(), ease: "none",
-        scrollTrigger: {
-          trigger: frame.current, pin: true, start: "top top", end: () => "+=" + distance(),
-          invalidateOnRefresh: true, scrub: true, anticipatePin: 1,
-          onRefresh: measure, onUpdate: st => setCurrent(Math.round((st.end - st.start) * st.progress / step.current)),
-        },
-      });
-      trigger.current = tween.scrollTrigger!;
-    });
-    ScrollTrigger.refresh();
-    const pin = frame.current!;
-    return () => { ctx.revert(); trigger.current = null; pin.classList.remove("pinned"); };
-  }, [native]);
+    const pin = frame.current!, shell = viewport.parentElement!;
+    const cover = el.querySelector<HTMLElement>(".cover")!;
+    let ctx: gsap.Context | undefined, frameId = 0;
+    // ScrollTrigger temporarily removes the spacer during a refresh. A focused
+    // descendant loses focus when its frame moves between parents.
+    let focused: HTMLElement | null = null;
+    const remember = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && pin.contains(active)) focused = active;
+    };
+    const restore = () => {
+      const target = focused;
+      focused = null;
+      if (!target?.isConnected || document.activeElement !== document.body) return;
+      target.focus({ preventScroll: true });
+      const st = trigger.current;
+      const card = target.closest<HTMLElement>(".project");
+      if (st && card) {
+        const left = card.offsetLeft - (el.firstElementChild as HTMLElement).offsetLeft;
+        const offset = window.scrollY - st.start;
+        const nearest = Math.max(left + card.offsetWidth - viewport.clientWidth, Math.min(offset, left));
+        if (Math.abs(nearest-offset)>1) navigate(st.start + nearest, true);
+      }
+    };
+    const unpin = () => {
+      remember();
+      const offset = (trigger.current?.progress ?? 0) * distance();
+      ctx?.revert();
+      gsap.set(el, { clearProps: "transform" });
+      ctx = undefined;
+      trigger.current = null;
+      pin.classList.remove("pinned");
+      viewport.scrollLeft = offset;
+      restore();
+    };
+    const fit = () => {
+      // GSAP fixes the frame's height while pinned. Measure the flowing inner
+      // shell instead, reserving space for the tallest card, header and paging.
+      const style = getComputedStyle(pin);
+      const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const room = Math.floor(innerHeight - padding - shell.offsetHeight + cover.offsetHeight - 2);
+      const fits = room >= parseFloat(getComputedStyle(cover).minHeight) && distance() > 0;
+      pin.style.setProperty("--cover-room", Math.max(0, room) + "px");
+      measure();
+      if (!fits) {
+        if (ctx) { unpin(); ScrollTrigger.refresh(); }
+        setCurrent(Math.round(viewport.scrollLeft / step.current));
+        return;
+      }
+      if (!ctx) {
+        remember();
+        viewport.scrollLeft = 0;
+        pin.classList.add("pinned");
+        ctx = gsap.context(() => {
+          const tween = gsap.to(el, {
+            x: () => -distance(), ease: "none",
+            scrollTrigger: {
+              trigger: pin, pin: true, start: "top top", end: () => "+=" + distance(),
+              invalidateOnRefresh: true, scrub: true, anticipatePin: 1,
+              onRefreshInit: remember,
+              onRefresh: () => { measure(); restore(); },
+              onUpdate: st => setCurrent(Math.round((st.end - st.start) * st.progress / step.current)),
+            },
+          });
+          trigger.current = tween.scrollTrigger!;
+        });
+      }
+      ScrollTrigger.refresh();
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frameId);
+      frameId = requestAnimationFrame(fit);
+    };
+    pin.classList.add("desktop-gallery");
+    fit();
+    const resize = new ResizeObserver(schedule);
+    resize.observe(shell);
+    window.addEventListener("resize", schedule);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frameId);
+      if (ctx) unpin();
+      pin.classList.remove("desktop-gallery");
+      pin.style.removeProperty("--cover-room");
+    };
+  }, [native, navigate]);
 
   const jump = useCallback((index: number, immediate = false) => {
     const st = trigger.current;

@@ -37,18 +37,27 @@
 .progress { gap:18px; margin-top:2.4vh; color:#b0bed3 }
 .progress div { flex:1; height:2px; background:var(--rule) }
 .progress i { display:block; height:100%; background:var(--blue); transition:transform .3s var(--ease) }
-.pinned { padding:calc(var(--head) + 2.2svh) 0 2.4svh }
+.desktop-gallery { padding:calc(var(--head) + 2.2svh) 0 2.4svh }
 .pinned .gallery-window { overflow:clip; scroll-snap-type:none }
 .pinned .track { will-change:transform }
-.pinned .section-heading { margin-bottom:2.8svh }
-.pinned h2 { font-size:min(5vw,7.7svh) }
-.pinned .cover { height:clamp(190px,min(24vw,36svh),480px); aspect-ratio:auto }
-.pinned .project-title { margin:2svh 0 1svh }
-.pinned .project-title h3 { font-size:min(2.4vw,4.5svh) }
+.desktop-gallery .section-heading { margin-bottom:2.8svh }
+.desktop-gallery h2 { font-size:clamp(32px, min(5vw,7.7svh), 100px) }
+.desktop-gallery .cover {
+  height:clamp(190px,min(24vw,36svh),480px); min-height:120px;
+  max-height:var(--cover-room,480px); aspect-ratio:auto;
+}
+.desktop-gallery .project-title { margin:2svh 0 1svh }
+.desktop-gallery .project-title h3 { font-size:max(21px,min(2.4vw,4.5svh)) }
 @media (min-width:901px) and (max-height:790px) {
-  .pinned .cover { height:31svh }
-  .pinned .project p { font-size:15px }
-  .pinned .progress { margin-top:1svh }
+  .desktop-gallery .cover { height:31svh }
+  .desktop-gallery .project p { font-size:15px }
+  .desktop-gallery .progress { margin-top:1svh }
+}
+@media (min-width:901px) and (max-height:580px) {
+  .desktop-gallery .section-heading > div:first-child { display:flex; align-items:center; gap:24px }
+  .desktop-gallery h2 { margin:0 }
+  .desktop-gallery .project-title { flex-direction:row; align-items:center; gap:4px 10px }
+  .desktop-gallery .project .stack { padding-bottom:.5em; margin-top:.4em }
 }
 
 dialog { margin:auto; padding:0; width:min(1100px,92vw); max-width:none; max-height:90dvh; border:1px solid var(--rule); border-radius:18px; background:var(--panel); color:var(--text); overscroll-behavior:contain }

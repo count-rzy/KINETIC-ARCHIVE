@@ -132,10 +132,17 @@ async function inspect(device){
       const cover=cards.nth(i).locator(".cover");
       await cover.locator("img").evaluate(el=>el.decode());
       if(mobile)await wait(190); // let the browser finish snapping before a real touch
+      else await page.waitForFunction(()=>!document.documentElement.classList.contains("lenis-scrolling"));
       if(i===5)await shot("last");
       const top=await page.evaluate(()=>scrollY);
       if(mobile)await page.touchscreen.tap(165,290);
-      else await cover.click();
+      else {
+        // Locator.click can scroll the pinned track before pointerdown. Hit the
+        // visible cover directly so the assertion measures the dialog itself.
+        const box=await cover.boundingBox();
+        assert.ok(box);
+        await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+      }
       await panel.waitFor();
       const name=await cards.nth(i).locator("h3").textContent();
       assert.equal(await panel.locator("h2").textContent(),name);

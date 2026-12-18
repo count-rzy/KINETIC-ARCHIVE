@@ -49,7 +49,7 @@ export function sculpture(shape: number) {
   return geometry;
 }
 
-const studio = `
+export const studio = `
 varying vec2 coordinates;
 varying float shade;
 float strip(float x, float w, float feather) {

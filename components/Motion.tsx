@@ -9,7 +9,7 @@ import { subscribe } from "./timing";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function useScroll(reduced: boolean, compact: boolean, blocked: boolean) {
+export function useScroll(reduced: boolean, native: boolean, blocked: boolean) {
   const entered = useRef(false);
   const smooth = useRef<Lenis | null>(null);
   const navigate = useCallback((y: number, immediate = false) => {
@@ -19,7 +19,6 @@ export function useScroll(reduced: boolean, compact: boolean, blocked: boolean) 
 
   useLayoutEffect(() => {
     const quiet = reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const native = compact || matchMedia("(pointer: coarse), (hover: none), (max-width: 900px), (max-height: 660px)").matches;
     const lenis = native || quiet ? null : new Lenis({ lerp: .11, smoothWheel: true, anchors: false });
     smooth.current = lenis;
     const untick = lenis && subscribe(seconds => lenis.raf(seconds * 1000));
@@ -85,7 +84,7 @@ export function useScroll(reduced: boolean, compact: boolean, blocked: boolean) 
       lenis?.destroy();
       smooth.current = null;
     };
-  }, [reduced, compact, navigate]);
+  }, [reduced, native, navigate]);
 
   useLayoutEffect(() => {
     if (!blocked) return;
@@ -97,7 +96,7 @@ export function useScroll(reduced: boolean, compact: boolean, blocked: boolean) 
       document.documentElement.style.overflow = prev;
       instance?.start();
     };
-  }, [blocked, compact, reduced]);
+  }, [blocked, native, reduced]);
 
   return navigate;
 }
