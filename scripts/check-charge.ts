@@ -79,6 +79,14 @@ export function checkCharge() {
   dial.reset();
   assert.equal(dial.replaying, false);
 
+  const delayed = new Charge();
+  delayed.unlock(0);
+  for (let t=40; t<=640; t+=40) delayed.advance(t,false,120);
+  delayed.advance(1460,false,120); // stalled compositor at the fracture boundary
+  assert.ok(delayed.reveal >= .21 && delayed.reveal < .36);
+  for (let t=1500; t<=3900; t+=40) delayed.advance(t,false,120);
+  assert.equal(delayed.phase,"revealed");
+
   // Sample rates spanning high-polling mice and coalesced mobile drags.
   for (const dt of [4, 8, 16, 33, 48, 80, 120]) {
     const spin = new Charge();

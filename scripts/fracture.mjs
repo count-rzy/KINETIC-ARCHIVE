@@ -134,8 +134,15 @@ async function run(device, route) {
     const start = trace.unlocks[0], ms = start-trace.start;
     assert.ok(ms>=9950 && ms<13700,"Unexpected spin duration " + ms);
     const shots = {};
-    for (const [name,offset] of [["02-charging",-2050],["03-earthquake",606],["04-fracture",970],
-      ["05-flight",1640],["06-collapse",1960],["07-unbound",2720]]) {
+    // Pick compositor frames within the observed acts. A slow frame can delay
+    // the timeline while the wall clock advances. Keep the 160 ms capture limit.
+    const targets = [0.87,0.57,0.82,0.35,0.43];
+    const names = ["03-earthquake","04-fracture","05-flight","06-collapse","07-unbound"];
+    const samples = trace.acts.map(([,begin],i) => {
+      const end = trace.acts[i+1]?.[1] ?? begin+768;
+      return [names[i], begin-start + (end-begin)*targets[i]];
+    });
+    for (const [name,offset] of [["02-charging",-2050],...samples]) {
       const diff = f => Math.abs(f.time-start-offset);
       const frame = frames.reduce((a,b) => diff(a)<diff(b) ? a : b);
       assert.ok(diff(frame)<160, name+" missed by "+Math.round(diff(frame))+"ms");

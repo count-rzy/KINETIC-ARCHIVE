@@ -149,7 +149,7 @@ export default function Sculpture(props: Props) {
         if (!p.active) { clearFracture(); return; }
         const charge = p.charge;
         if (charge && charge.phase !== "revealed" && (charge.energy || previousEnergy)) {
-          charge.advance(performance.now(), p.reduced);
+          charge.advance(performance.now(), p.reduced, 120);
           if (previousEnergy !== charge.energy) {
             previousEnergy = charge.energy;
             canvas.closest<HTMLElement>(".hero-stage")?.style.setProperty("--energy", String(charge.fraction));

@@ -92,8 +92,12 @@ export class Charge {
     else this.transition(phaseAt(this.energy));
   }
 
-  advance(now: number, reduced = false) {
+  advance(now: number, reduced = false, maxStep = Infinity) {
     if (this.phase === "disintegrating") {
+      // Keep wall-clock drag/decay timing, but don't jump over a whole visual
+      // act while the browser rasterizes the first frame or resumes the tab.
+      const gap = now - this.started - this.reveal * REVEAL_MS;
+      if (!reduced && gap > maxStep) this.started += gap - maxStep;
       this.reveal = Math.min(1, Math.max(0, (now - this.started) / (reduced ? 450 : REVEAL_MS)));
       if (this.reveal === 1) this.transition("revealed");
     } else if (this.energy && !this.locked && now > this.decayFrom) {
