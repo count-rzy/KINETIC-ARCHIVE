@@ -14,7 +14,7 @@ const identity = {
     "@type": "Person",
     "@id": new URL("#suren-ayvazyan", site).href,
     name: profile.name,
-    alternateName: [profile.alias, profile.handle, "COUnT"],
+    alternateName: [profile.alias, profile.handle, "COUnT", "Սուրեն Այվազյան"],
     url: site.href,
     jobTitle: profile.role,
     description: "Full-stack developer in Yerevan working on web applications, interactive maps and AI engineering.",
