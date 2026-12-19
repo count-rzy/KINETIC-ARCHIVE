@@ -9,7 +9,7 @@ const checks = [...results.scenarios, ...accessibility.checks, ...interactions.c
 assert.deepEqual([...results.errors, ...accessibility.errors, ...interactions.errors], []);
 const escape = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 const image = (device,name) => '<img loading="lazy" alt="'+device+' '+name+'" src="production/'+device+'-'+name+'.png">';
-const sections = ["hero","about","work","detail","last","craft","lab","contact","archive","prints","wireframe","experiments","synth","footer"];
+const sections = ["hero","about","work","detail","last","future-me-detail","craft","lab","contact","archive","prints","wireframe","experiments","synth","footer"];
 const html = `<!doctype html><html lang="en"><meta charset="utf-8">
 <title>RZY Portfolio · Browser review</title>
 <style>

@@ -13,7 +13,9 @@ async function checks() {
   checkCharge();
   checkSound();
   assert.equal(new Set(sections.map(([id]) => id)).size, 6);
-  assert.equal(new Set(projects.map(p => p.id)).size, 6);
+  assert.deepEqual(projects.map(p => p.id), [
+    "devchat", "last-train", "dead-signal", "atlas", "easy-learn", "kinetic", "future-me",
+  ]);
   const projectList: readonly Project[] = projects;
   for (const item of projectList) {
     assert.match(item.source, /^https:\/\/github\.com\//);
@@ -22,6 +24,16 @@ async function checks() {
     for (const { href } of item.links) assert.match(href, /^(https:\/\/|\/archive\/$)/);
   }
   assert.ok(projectList.find(p => p.id === "easy-learn")?.team);
+  const future = projectList.at(-1);
+  assert.ok(future?.team);
+  assert.deepEqual(future.collaborators, ["Davit Ayvazyan (WaTY-R)", "Suren Ayvazyan (RZY)"]);
+  assert.equal(future.image, "/work/future-me.webp");
+  assert.ok(existsSync("public/work/future-me-LICENSE.txt"));
+  assert.equal(future.source, "https://github.com/WaTY-R/future-me");
+  assert.deepEqual(future.links, [
+    { label: "Live experience", href: "https://waty-r.github.io/future-me/" },
+    { label: "Future Engine", href: "https://waty-r.github.io/future-me/more/" },
+  ]);
   assert.equal(studies.length, 6);
   for (const study of studies) assert.ok(existsSync("public/print-" + study.id + ".webp"));
   const offsets = [0, 800, 1620, 4700, 5370, 5970];

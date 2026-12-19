@@ -16,11 +16,11 @@
 .track { display:flex; --gap:clamp(20px,2.6vw,65px); gap:var(--gap) }
 .project { flex:0 0 calc((100% - var(--gap)) / 2); min-width:0; scroll-snap-align:start; display:flex; flex-direction:column }
 .cover { width:100%; aspect-ratio:1.875; position:relative; overflow:hidden; background:var(--panel) }
-.cover img { width:100%; height:100%; object-fit:cover; transition:transform .7s var(--ease) }
-.cover span,.cover i { position:absolute; display:grid; place-items:center; background:#04091edb }
-.cover span { top:16px; left:16px; padding:4px 9px }
+.cover > img { width:100%; height:100%; object-fit:cover; transition:transform .7s var(--ease) }
+.cover .mono,.cover i { position:absolute; display:grid; place-items:center; background:#04091edb }
+.cover .mono { top:16px; left:16px; padding:4px 9px }
 .cover i { bottom:16px; right:16px; width:42px; height:42px; transition:background .3s, transform .35s }
-.cover:is(:hover,:focus-visible) img { transform:scale(1.045) }
+.cover:is(:hover,:focus-visible) > img { transform:scale(1.045) }
 .cover:is(:hover,:focus-visible) i { background:#135fee; transform:rotate(90deg) }
 .project :is(a, button):focus-visible { outline-offset:-3px }
 .project-title { margin:clamp(16px,1.6vw,34px) 0 9px; flex-wrap:wrap }
@@ -73,6 +73,51 @@ dialog::backdrop { background:#01040bd9; backdrop-filter:blur(9px) }
 .detail .stack { font-size:14px; margin-top:22px }
 .detail .project-links { margin-top:14px; border-top:1px solid var(--rule) }
 .detail .project-links a { font-size:15px }
+
+/* FUTURE / ME keeps the dial and the rotor on the same 8:5 coordinate plane. */
+.future-art { position:relative; display:block; width:100%; aspect-ratio:8/5; overflow:hidden }
+.future-art img { position:absolute; inset:0; width:100%; height:100%; border-radius:0 }
+.future-art .rotor { clip-path:circle(18.1% at 74.8% 53%); transform-origin:74.8% 53% }
+.future-cover .future-art { position:absolute; left:0; top:50%; translate:0 -50% }
+.future-cover :is(.mono,i) { background:#090b10e6 }
+.future-cover:is(:hover,:focus-visible,:active) i { background:#ce3023; transform:none }
+.future-cover:focus-visible::after { content:""; position:absolute; inset:1px; border:2px solid var(--cyan) }
+.future-detail .future-art { border-radius:10px }
+.future-detail figcaption { text-wrap:balance }
+.future-detail figcaption strong { display:block; color:var(--text); font-size:15px; margin-bottom:4px }
+.future-detail figcaption strong span { display:inline-block }
+.future-detail h3 { display:flex; align-items:center; gap:12px; margin:18px 0 5px }
+.future-detail h3 .mono, .future-detail .status { color:#ff8276 }
+.future-detail h3 .mono { border-right:1px solid #ff827680; padding-right:12px }
+@media (max-width:900px) {
+  .future-detail .future-art { max-width:46svh; margin:auto }
+  .future-detail figure { text-align:center }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .future-cover .future-art[data-visible=true] { transition:transform .6s var(--ease) }
+  .future-cover .future-art[data-visible=true] .rotor { transition:transform .72s var(--ease) }
+  .future-cover:is(:hover,:focus-visible) .future-art[data-visible=true] { transform:scale(1.035) }
+  .future-cover:is(:hover,:focus-visible) .future-art[data-visible=true] .rotor { transform:rotate(14deg) }
+  .future-cover:is(:hover,:focus-visible) .future-art[data-visible=true]::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(110deg,transparent 43%,#ff210044 48%,#ffe2b5 49%,#ff210055 50%,transparent 56%);
+    animation:future-pulse .65s ease-out;
+    opacity:0;
+  }
+  .future-cover:is(:hover,:focus-visible):has([data-visible=true]) + .project-title h3,
+  .future-detail h2 { animation:future-title .36s var(--ease) }
+  .future-detail .future-art[data-visible=true] .rotor { animation:future-seat .46s var(--ease) }
+}
+@keyframes future-pulse {
+  from { opacity:0; transform:translateX(-45%) }
+  45% { opacity:1; transform:translateX(0) }
+  to { opacity:0; transform:translateX(45%) }
+}
+@keyframes future-title {
+  from { transform:translateY(5px); clip-path:inset(0 0 85% 0) }
+  to { transform:translateY(0); clip-path:inset(0) }
+}
+@keyframes future-seat { from { transform:rotate(14deg) } }
 
 .split { display:grid; grid-template-columns:4fr 6fr; gap:4vw; align-items:start }
 .practices { border-top:1px solid var(--rule) }

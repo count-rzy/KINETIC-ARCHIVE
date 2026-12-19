@@ -34,8 +34,20 @@ try {
   await page.locator("dialog").waitFor();
   assert.equal(await page.locator("dialog h2").textContent(),"Last Train");
   await page.keyboard.press("Escape");
+  await page.locator("dialog").waitFor({state:"detached"});
+  await page.setViewportSize({width:768,height:1024});
+  const last=page.locator(".cover").last();
+  await last.scrollIntoViewIfNeeded();
+  await last.focus();
+  await page.waitForFunction(()=>document.querySelector(".paging button:last-child").disabled);
+  await page.setViewportSize({width:844,height:390});
+  await page.waitForFunction(()=>{
+    const el=document.querySelector(".project:last-child .cover"), box=el.getBoundingClientRect();
+    return document.activeElement===el && box.top>=document.querySelector("header").offsetHeight &&
+      box.bottom<=innerHeight && box.right<=innerWidth && document.querySelector(".paging button:last-child").disabled;
+  });
   await page.close();
-  pass("Reduced-motion mobile menu and native project navigation");
+  pass("Reduced-motion mobile menu, native paging and final card focus after rotation");
 
   for (const device of ["desktop","mobile"]) {
     const test=await pageFor(browser,device,errors);
@@ -71,7 +83,9 @@ try {
   await keyboard.keyboard.press("Enter");
   await keyboard.waitForFunction(()=>Math.abs(document.querySelector("#work").getBoundingClientRect().top)<4);
   await keyboard.waitForTimeout(400);
-  for(let i=0;i<6;i++){
+  const names=await keyboard.locator(".project-title h3").allTextContents();
+  assert.equal(names.at(-1),"FUTURE / ME");
+  for(const [i,name] of names.entries()){
     const target=keyboard.locator(".cover").nth(i);
     for(let j=0;j<7 && !(await target.evaluate(el=>el===document.activeElement));j++)await keyboard.keyboard.press("Tab");
     assert.ok(await target.evaluate(el=>el.matches(":focus-visible")));
@@ -81,15 +95,16 @@ try {
     },i);
     await keyboard.keyboard.press("Enter");
     await keyboard.getByLabel("Close details").waitFor();
+    assert.equal(await keyboard.locator("dialog h2").textContent(),name);
     await keyboard.keyboard.press("Escape");
     await keyboard.locator("dialog").waitFor({state:"detached"});
     assert.ok(await target.evaluate(el=>el===document.activeElement));
   }
-  pass("Keyboard skip link, focus visibility and six project dialogs");
+  pass("Keyboard skip link, focus visibility and "+names.length+" project dialogs");
   await keyboard.close();
   const plain=await pageFor(browser,"desktop",errors,{javaScriptEnabled:false});
   await plain.goto(url);
-  assert.equal(await plain.locator(".project").count(),6);
+  assert.deepEqual(await plain.locator(".project-title h3").allTextContents(),names);
   assert.ok(await plain.locator(".still").isVisible());
   await plain.locator(".hero-copy .primary").click();
   assert.ok(plain.url().endsWith("#work"));
