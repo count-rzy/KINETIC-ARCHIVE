@@ -100,8 +100,15 @@ async function inspect(device){
     await wait(450);
     await shot("work");
     const cards=page.locator(".project");
-    assert.equal(await cards.count(),6);
-    assert.equal(await page.locator(".project-links a[href^='https://github.com/'][aria-label]").count(),6);
+    const names=await cards.locator(".project-title h3").allTextContents();
+    assert.deepEqual(names,["DevChat","Last Train","DEAD SIGNAL","Interactive Atlas","Easy Learn","Kinetic Archive","FUTURE / ME"]);
+    assert.equal(await cards.count(),names.length);
+    const links=root=>root.locator(".project-links a").evaluateAll(nodes=>nodes.map(a=>[a.textContent.trim(),a.getAttribute("href")]));
+    const decode=async root=>{
+      const images=root.locator("img");
+      assert.ok(await images.count());
+      await images.evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
+    };
     const panel=page.getByRole("dialog");
     const next=button("Next project"), prev=button("Previous project");
     const shifted=async i=>page.waitForFunction(index=>{
@@ -127,13 +134,22 @@ async function inspect(device){
     }
     await shifted(0);
     pass(device+" manual gallery navigation");
-    for(let i=0;i<6;i++){
-      if(i>0 && (mobile || i<5)) {await next.click();await shifted(i);}
-      const cover=cards.nth(i).locator(".cover");
-      await cover.locator("img").evaluate(el=>el.decode());
+    for(const [i,name] of names.entries()){
+      if(i && await next.isEnabled()) {await next.click();await shifted(i);}
+      const card=cards.nth(i), cover=card.locator(".cover"), last=i===names.length-1;
+      for(const control of [cover,card.locator(".project-foot button")]){
+        const label=await control.getAttribute("aria-label");
+        assert.ok(label.includes(name) && label.includes((await control.textContent()).trim()));
+      }
+      assert.equal(await card.locator(".project-links a[href^='https://github.com/'][aria-label]").count(),1);
+      await decode(cover);
       if(mobile)await wait(190); // let the browser finish snapping before a real touch
       else await page.waitForFunction(()=>!document.documentElement.classList.contains("lenis-scrolling"));
-      if(i===5)await shot("last");
+      if(last){
+        assert.ok(await next.isDisabled());
+        assert.ok(await cover.evaluate(el=>Math.abs(el.getBoundingClientRect().right-el.closest(".gallery-window").getBoundingClientRect().right)<4));
+        await shot("last");
+      }
       const top=await page.evaluate(()=>scrollY);
       if(mobile)await page.touchscreen.tap(165,290);
       else {
@@ -144,15 +160,24 @@ async function inspect(device){
         await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
       }
       await panel.waitFor();
-      const name=await cards.nth(i).locator("h3").textContent();
       assert.equal(await panel.locator("h2").textContent(),name);
-      assert.equal(await panel.locator(".project-links a").first().getAttribute("href"),await cards.nth(i).locator(".project-links a").first().getAttribute("href"));
+      const destinations=await links(card);
+      assert.deepEqual(await links(panel),destinations);
+      if(last)assert.deepEqual(destinations.map(([label])=>label),["Code","Live experience","Future Engine"]);
       assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-      await panel.locator("img").evaluate(el=>el.decode());
-      if(!i){
-        await wait(350);await shot("detail");
-        await button("Close details").focus();await page.keyboard.press("Shift+Tab");
-        assert.ok(await page.evaluate(()=>!!document.activeElement.closest("dialog")));
+      await decode(panel);
+      if(!i || last){
+        if(last){
+          const copy=await panel.textContent();
+          assert.ok(copy.includes("Davit Ayvazyan") && copy.includes("Suren Ayvazyan"));
+        }
+        await wait(350);await shot(last?"future-me-detail":"detail");
+        const close=button("Close details");
+        assert.ok(await close.evaluate(el=>document.activeElement===el));
+        await page.keyboard.press("Shift+Tab");
+        assert.ok(await panel.locator("a[href]").last().evaluate(el=>document.activeElement===el));
+        await page.keyboard.press("Tab");
+        assert.ok(await close.evaluate(el=>document.activeElement===el));
         await page.keyboard.press("Escape");
       }else await button("Close details").click();
       await panel.waitFor({state:"detached"});

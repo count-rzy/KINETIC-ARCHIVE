@@ -16,11 +16,11 @@
 .track { display:flex; --gap:clamp(20px,2.6vw,65px); gap:var(--gap) }
 .project { flex:0 0 calc((100% - var(--gap)) / 2); min-width:0; scroll-snap-align:start; display:flex; flex-direction:column }
 .cover { width:100%; aspect-ratio:1.875; position:relative; overflow:hidden; background:var(--panel) }
-.cover img { width:100%; height:100%; object-fit:cover; transition:transform .7s var(--ease) }
-.cover span,.cover i { position:absolute; display:grid; place-items:center; background:#04091edb }
-.cover span { top:16px; left:16px; padding:4px 9px }
+.cover > img { width:100%; height:100%; object-fit:cover; transition:transform .7s var(--ease) }
+.cover .mono,.cover i { position:absolute; display:grid; place-items:center; background:#04091edb }
+.cover .mono { top:16px; left:16px; padding:4px 9px }
 .cover i { bottom:16px; right:16px; width:42px; height:42px; transition:background .3s, transform .35s }
-.cover:is(:hover,:focus-visible) img { transform:scale(1.045) }
+.cover:is(:hover,:focus-visible) > img { transform:scale(1.045) }
 .cover:is(:hover,:focus-visible) i { background:#135fee; transform:rotate(90deg) }
 .project :is(a, button):focus-visible { outline-offset:-3px }
 .project-title { margin:clamp(16px,1.6vw,34px) 0 9px; flex-wrap:wrap }
@@ -74,6 +74,51 @@ dialog::backdrop { background:#01040bd9; backdrop-filter:blur(9px) }
 .detail .project-links { margin-top:14px; border-top:1px solid var(--rule) }
 .detail .project-links a { font-size:15px }
 
+/* FUTURE / ME keeps the dial and the rotor on the same 8:5 coordinate plane. */
+.future-art { position:relative; display:block; width:100%; aspect-ratio:8/5; overflow:hidden }
+.future-art img { position:absolute; inset:0; width:100%; height:100%; border-radius:0 }
+.future-art .rotor { clip-path:circle(18.1% at 74.8% 53%); transform-origin:74.8% 53% }
+.future-cover .future-art { position:absolute; left:0; top:50%; translate:0 -50% }
+.future-cover :is(.mono,i) { background:#090b10e6 }
+.future-cover:is(:hover,:focus-visible,:active) i { background:#ce3023; transform:none }
+.future-cover:focus-visible::after { content:""; position:absolute; inset:1px; border:2px solid var(--cyan) }
+.future-detail .future-art { border-radius:10px }
+.future-detail figcaption { text-wrap:balance }
+.future-detail figcaption strong { display:block; color:var(--text); font-size:15px; margin-bottom:4px }
+.future-detail figcaption strong span { display:inline-block }
+.future-detail h3 { display:flex; align-items:center; gap:12px; margin:18px 0 5px }
+.future-detail h3 .mono, .future-detail .status { color:#ff8276 }
+.future-detail h3 .mono { border-right:1px solid #ff827680; padding-right:12px }
+@media (max-width:900px) {
+  .future-detail .future-art { max-width:46svh; margin:auto }
+  .future-detail figure { text-align:center }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .future-cover .future-art[data-visible=true] { transition:transform .6s var(--ease) }
+  .future-cover .future-art[data-visible=true] .rotor { transition:transform .72s var(--ease) }
+  .future-cover:is(:hover,:focus-visible) .future-art[data-visible=true] { transform:scale(1.035) }
+  .future-cover:is(:hover,:focus-visible) .future-art[data-visible=true] .rotor { transform:rotate(14deg) }
+  .future-cover:is(:hover,:focus-visible) .future-art[data-visible=true]::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(110deg,transparent 43%,#ff210044 48%,#ffe2b5 49%,#ff210055 50%,transparent 56%);
+    animation:future-pulse .65s ease-out;
+    opacity:0;
+  }
+  .future-cover:is(:hover,:focus-visible):has([data-visible=true]) + .project-title h3,
+  .future-detail h2 { animation:future-title .36s var(--ease) }
+  .future-detail .future-art[data-visible=true] .rotor { animation:future-seat .46s var(--ease) }
+}
+@keyframes future-pulse {
+  from { opacity:0; transform:translateX(-45%) }
+  45% { opacity:1; transform:translateX(0) }
+  to { opacity:0; transform:translateX(45%) }
+}
+@keyframes future-title {
+  from { transform:translateY(5px); clip-path:inset(0 0 85% 0) }
+  to { transform:translateY(0); clip-path:inset(0) }
+}
+@keyframes future-seat { from { transform:rotate(14deg) } }
+
 .split { display:grid; grid-template-columns:4fr 6fr; gap:4vw; align-items:start }
 .practices { border-top:1px solid var(--rule) }
 .practices details { border-bottom:1px solid var(--rule) }
@@ -96,3 +141,41 @@ dialog::backdrop { background:#01040bd9; backdrop-filter:blur(9px) }
 #contact h2 { font-size:clamp(70px,13vw,252px); letter-spacing:-.063em; margin:.15em 0 .12em -.05em }
 #contact p { color:#c3cfe2; font-size:clamp(17px,1.45vw,28px) }
 #contact .text-link { margin-inline:16px }
+
+/* FUTURE / ME — the collaborative identity bridge from the /more experience. */
+.future-identity { margin:0 clamp(22px,3vw,45px) clamp(22px,3vw,45px); border-top:1px solid var(--rule); padding-top:16px }
+.future-identity-heading { display:flex; justify-content:space-between; gap:14px; color:#ff8276; font-size:11px; letter-spacing:.1em; margin-bottom:12px }
+.future-identity-link { display:grid; grid-template-columns:minmax(0,1fr) clamp(78px,11vw,145px) minmax(0,1fr); align-items:center;
+  padding:clamp(12px,2vw,24px); background:radial-gradient(ellipse at 50% 50%,#331e21,#15171b 70%); color:#151515;
+  text-decoration:none; min-height:190px; overflow:hidden; position:relative; isolation:isolate; }
+.future-identity-link:focus-visible { outline:2px solid var(--cyan); outline-offset:3px }
+.future-identity-plate { aspect-ratio:1.8; min-height:105px; display:flex; flex-direction:column; justify-content:space-between;
+  padding:clamp(12px,1.5vw,20px); z-index:1; min-width:0; box-shadow:0 8px 25px #0008 }
+.future-identity-waty { background:linear-gradient(128deg,#f6f5f2,#b4b7b9 85%); clip-path:polygon(0 0,100% 0,100% 35%,97% 40%,97% 74%,100% 78%,100% 100%,8% 100%,0 90%); }
+.future-identity-rzy { background:linear-gradient(115deg,#ff6458,#ec3027); clip-path:polygon(0 0,92% 0,100% 13%,100% 100%,0 100%,0 79%,3% 74%,3% 43%,0 37%); }
+.future-identity-code { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:clamp(8px,.83vw,12px); letter-spacing:.14em }
+.future-identity-code i { display:block; width:25%; min-width:20px; height:12px;
+  background:repeating-linear-gradient(90deg,#191919 0 2px,transparent 2px 4px,#191919 4px 5px,transparent 5px 7px); }
+.future-identity-plate strong { font:800 clamp(30px,5vw,76px)/.95 var(--display); letter-spacing:-.07em; color:#171717; }
+.future-identity-person { font:700 clamp(10px,1.2vw,17px)/1.15 var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.future-identity-coupler { position:relative; width:100%; aspect-ratio:1; display:grid; place-items:center; z-index:2; }
+.future-identity-coupler::before,.future-identity-coupler::after { content:""; position:absolute; height:2px; width:65%; top:50%;
+ background:linear-gradient(90deg,#ff3433,#ff9a79); box-shadow:0 0 12px #f33a2f; }
+.future-identity-coupler::before { right:75% }.future-identity-coupler::after { left:75% }
+.future-identity-rotor { width:90%; aspect-ratio:1; display:block; border-radius:50%; border:2px solid #ff5146;
+  background-size:275% auto; background-position:90% 57%; box-shadow:0 0 20px #ff222244, inset 0 0 10px #160808;
+  transition:transform .65s var(--ease); }
+.future-identity-link:is(:hover,:focus-visible) .future-identity-rotor { transform:rotate(24deg) }
+.future-identity-caption { margin-top:12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--steel) }
+.future-identity-caption svg { color:#ff655b }
+@media (max-width:600px) {
+  .future-identity { margin-inline:18px }
+  .future-identity-link { grid-template-columns:minmax(0,1fr) 55px minmax(0,1fr); min-height:110px; padding:7px }
+  .future-identity-plate { min-height:84px; padding:8px; aspect-ratio:1.28 }
+  .future-identity-plate strong { font-size:clamp(27px,8vw,40px) }
+  .future-identity-person { font-size:clamp(8px,2.45vw,11px) }
+  .future-identity-code { font-size:8px }
+  .future-identity-code i { min-width:11px; height:9px }
+  .future-identity-caption { font-size:12px }
+}
+@media (prefers-reduced-motion: reduce) { .future-identity-rotor { transition:none } .future-identity-link:is(:hover,:focus-visible) .future-identity-rotor { transform:none } }

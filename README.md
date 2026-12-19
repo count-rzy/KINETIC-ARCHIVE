@@ -2,7 +2,7 @@
 
 ![RZY portfolio and the Flux Knot sculpture](public/social.png)
 https://rzy-portfolio.pages.dev/
-A personal portfolio of full-stack, creative and AI-assisted engineering. The home page connects six projects with the design decisions behind them. The [Kinetic Archive](app/archive/page.tsx) keeps the original procedural prints, wireframes, interactive sculptures, variable type, magnetic field, audio synth and performance readouts.
+A personal portfolio of full-stack, creative and AI-assisted engineering. The home page connects seven projects with the design decisions behind them. The [Kinetic Archive](app/archive/page.tsx) keeps the original procedural prints, wireframes, interactive sculptures, variable type, magnetic field, audio synth and performance readouts.
 
 ## Run locally
 
@@ -62,6 +62,18 @@ This runs the export check and Playwright suites, measures a scroll sample, and 
 
 The browser tests use device emulation. Their performance samples describe the test machine only. They do not establish WCAG conformance or physical-device performance.
 
+### FUTURE / ME gallery review
+
+The project detail includes a second visual: a lightweight HTML/CSS reinterpretation of the WaTY × RZY connecting nameplates from the original /more chapter. It reuses the local composite cover for the turbine and links to the live interactive scene, without new remote assets or runtime dependencies.
+
+
+These Chrome captures show the last gallery position on the published six-project site and in the seven-project export. The detail view credits both collaborators. The images below are documentation only.
+
+| Viewport | Before | Project 07 | Case study |
+| --- | --- | --- | --- |
+| 1440 × 900 | [Projects 05–06](docs/future-me/desktop-before.webp) | [Projects 06–07](docs/future-me/desktop-gallery.webp) | [Desktop dialog](docs/future-me/desktop-detail.webp) |
+| 390 × 844, emulated touch | [Project 06](docs/future-me/mobile-before.webp) | [Project 07](docs/future-me/mobile-gallery.webp) | [Mobile dialog](docs/future-me/mobile-detail.webp) |
+
 ## Content and rendering
 
 [Project data](data/projects.ts), [profile and route](data/profile.ts) and [art studies](data/studies.ts) are local and typed. No GitHub requests are made to render the site. Refresh the project descriptions against the linked sources before changing statuses.
@@ -74,6 +86,7 @@ The browser tests use device emulation. Their performance samples describe the t
 | [Interactive Atlas](https://github.com/count-rzy/nice-atlas) | [Interactive SVG geography site](https://count-rzy.github.io/nice-atlas/) |
 | [Easy Learn](https://github.com/artushbagratunyan/easy-learn/tree/dev) | Team project. One playable HTML mission in the integration branch. |
 | [Kinetic Archive](https://github.com/count-rzy/KINETIC-ARCHIVE) | Original creative coding exhibition |
+| [FUTURE / ME](https://github.com/WaTY-R/future-me) | [Davit Ayvazyan’s personal site](https://waty-r.github.io/future-me/), developed by Davit Ayvazyan (WaTY-R) × Suren Ayvazyan (RZY). The [Future Engine](https://waty-r.github.io/future-me/more/) comes apart by touch or keyboard. Both pages support reduced motion. |
 | [RZY profile](https://github.com/count-rzy/count-rzy) | Public profile, workflow and contacts |
 
 GSAP drives scroll effects and the shared ticker. Wide desktops with a fine pointer and hover use Lenis. The gallery pins only when its heading, controls, tallest project and a usable cover fit the viewport. Changes in size or text wrapping trigger a new measurement. Touch, narrow screens and reduced motion use native scrolling. The WebGL2 scene loads after the initial HTML, pauses offscreen, caps pixel ratio and changes rendering quality with measured frame cadence. A local still covers startup and context loss. In the archive, hovering a visible print borrows the offscreen renderer. Audio is opt-in. Bookmarks stay in browser storage.
@@ -86,6 +99,7 @@ Use `npm run art` to regenerate the six prints. With the preview running, `node 
 - The [Last Train screenshot](https://github.com/count-rzy/diamondtime-train/blob/main/docs/media/readme/carriage.png) comes from COUnT’s project. Its [credits](https://github.com/count-rzy/diamondtime-train#credits) acknowledge Sonya (Ryuko) for contributions and guidance and Hayko (KernelPanicKid) for the Linux version.
 - The [DEAD SIGNAL cover](https://github.com/count-rzy/blackout/blob/main/docs/dead-signal.jpg) is © 2026 Suren Ayvazyan. Its [Apache 2.0 license](public/work/dead-signal-LICENSE.txt) and [notice](public/work/dead-signal-NOTICE.txt) accompany the image.
 - [Geirangerfjord from Ørnesvingen](https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg) by Ximonic (Simo Räsänen) is used under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The file is the [atlas copy](https://github.com/count-rzy/nice-atlas/blob/main/photos/norway.jpg), framed with CSS.
+- The [FUTURE / ME cover](public/work/future-me.webp) pairs the [steel W](https://github.com/WaTY-R/future-me/blob/695ba1591bbf02dc6a7725631555c78e4d2dff13/public/waty.webp) with the [turbine](https://github.com/WaTY-R/future-me/blob/695ba1591bbf02dc6a7725631555c78e4d2dff13/public/more/engine.webp) and [hub mark](https://github.com/WaTY-R/future-me/blob/695ba1591bbf02dc6a7725631555c78e4d2dff13/public/mark.svg) from FUTURE / ME. Original assets © 2026 Davit Ayvazyan (WaTY-R) and Suren Ayvazyan (count-rzy), distributed with the [MIT license](public/work/future-me-LICENSE.txt). The cover and its clipped rotor share one local WebP.
 
 ## Archived database experiment
 

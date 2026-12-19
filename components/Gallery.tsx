@@ -3,6 +3,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { local } from "@/lib/site";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { useInView } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects, type Project } from "@/data/projects";
@@ -22,7 +23,12 @@ function Links({ item }: { item: Project }) {
 }
 
 function Credit({ item }: { item: Project }) {
-  return <figcaption>{item.credit}
+  return <figcaption>
+    {item.collaborators && <strong>
+      <span>{item.collaborators[0]}</span> × <span>{item.collaborators[1]}</span>
+    </strong>}
+    {item.credit}
+    {item.id === "future-me" && <> · <Outside href={local("/work/future-me-LICENSE.txt")}>MIT license</Outside></>}
     {item.id === "atlas" && <> · <Outside href="https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg">Original</Outside>
       {" · "}<Outside href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</Outside></>}
     {item.id === "dead-signal" && <> · <Outside href={local("/work/dead-signal-LICENSE.txt")}>License</Outside>
@@ -30,20 +36,70 @@ function Credit({ item }: { item: Project }) {
   </figcaption>;
 }
 
+function FutureArt({ item }: { item: Project }) {
+  const frame = useRef<HTMLSpanElement>(null);
+  const visible = useInView(frame);
+  // The complete still and the clipped rotor share one local texture.
+  return <span className="future-art" ref={frame} data-visible={visible}>
+    <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt} width="1440" height="900"/>
+    <img loading="lazy" decoding="async" src={local(item.image)} alt="" className="rotor" width="1440" height="900"/>
+  </span>;
+}
+
+function FutureConnection({ item }: { item: Project }) {
+  // A lightweight interpretation of the WaTY × RZY identity bridge
+  // from the published /more chapter. The rotor reuses the same cover texture.
+  return <section className="future-identity" aria-label="WaTY and RZY collaboration">
+    <div className="future-identity-heading">
+      <span className="mono">03 / Connection</span>
+      <span className="mono">WaTY × RZY</span>
+    </div>
+    <Outside className="future-identity-link" href="https://waty-r.github.io/future-me/more/"
+      aria-label="Explore the interactive WaTY and RZY connection on Future / Me">
+      <span className="future-identity-plate future-identity-waty">
+        <span className="future-identity-code mono">FM–01 <i aria-hidden="true"/></span>
+        <strong>WaTY</strong>
+        <span className="future-identity-person">Davit Ayvazyan</span>
+      </span>
+      <span className="future-identity-coupler" aria-hidden="true">
+        <span className="future-identity-rotor" style={{ backgroundImage: "url(" + local(item.image) + ")" }}/>
+      </span>
+      <span className="future-identity-plate future-identity-rzy">
+        <span className="future-identity-code mono">FM–02 <i aria-hidden="true"/></span>
+        <strong>RZY</strong>
+        <span className="future-identity-person">Suren Ayvazyan</span>
+      </span>
+    </Outside>
+    <p className="future-identity-caption">
+      Two identities joined by one mechanism. Explore the original interactive scene
+      <ArrowUpRight aria-hidden="true" size={15}/>
+    </p>
+  </section>;
+}
+
 export function ProjectDetails({ item, close }: { item: Project; close: () => void }) {
+  const future = item.id === "future-me";
   return <Dialog close={close} label={"Project / " + number(projects.findIndex(p => p.id === item.id) + 1)}>
-    <div className="detail">
-      <figure><img src={local(item.image)} alt={item.alt}/><Credit item={item}/></figure>
+    <div className={future ? "detail future-detail" : "detail"}>
+      <figure>
+        {future ? <FutureArt item={item}/> : <img src={local(item.image)} alt={item.alt}/>}
+        <Credit item={item}/>
+      </figure>
       <div>
         <span className="status mono">{item.status}</span>
         <h2 id="dialog-title">{item.name}</h2>
         <p>{item.summary}</p>
-        <h3>{item.insight}</h3>
+        {future ? <>
+          <h3><span className="mono">01</span> The mark</h3>
+          <p>{item.insight}</p>
+          <h3><span className="mono">02</span> Future Engine</h3>
+        </> : <h3>{item.insight}</h3>}
         <p>{item.detail}</p>
         <p className="stack">{item.stack.join(" · ")}</p>
         <Links item={item}/>
       </div>
     </div>
+    {future && <FutureConnection item={item}/>}
   </Dialog>;
 }
 
@@ -71,10 +127,25 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
     };
     measure();
     if (native) {
-      const resize = new ResizeObserver(measure);
+      // On rotation, the sections above can shrink by more than a screen.
+      // Keep a focused card in view without pulling readers back from elsewhere.
+      let visible = false, width = viewport.clientWidth;
+      const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+      visibility.observe(viewport);
+      const resize = new ResizeObserver(() => {
+        measure();
+        const target = document.activeElement;
+        if (visible && width !== viewport.clientWidth && target instanceof HTMLElement && viewport.contains(target)) {
+          const box = target.getBoundingClientRect();
+          if (box.bottom <= 0 || box.top >= innerHeight) {
+            target.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+          }
+        }
+        width = viewport.clientWidth;
+        setCurrent(Math.round(viewport.scrollLeft / step.current));
+      });
       resize.observe(viewport);
-      setCurrent(Math.round(viewport.scrollLeft / step.current));
-      return () => resize.disconnect();
+      return () => { resize.disconnect(); visibility.disconnect(); };
     }
     const pin = frame.current!, shell = viewport.parentElement!;
     const cover = el.querySelector<HTMLElement>(".cover")!;
@@ -191,16 +262,18 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
                 const visible = projects.length - limit;
                 if (i < current || i >= current + visible) jump(i < current ? i : i - visible + 1, true);
               }}>
-              <button className="cover" aria-label={"View " + item.name + " details"} aria-haspopup="dialog"
+              <button className={item.id === "future-me" ? "cover future-cover" : "cover"}
+                aria-label={number(i + 1) + " – View " + item.name + " details"} aria-haspopup="dialog"
                 onClick={() => select(item)}>
-                <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt}/>
+                {item.id === "future-me" ? <FutureArt item={item}/> :
+                  <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt}/>}
                 <span className="mono">{number(i + 1)}</span><i><Plus size={21}/></i>
               </button>
               <div className="project-title"><h3>{item.name}</h3><span className="status mono">{item.status}</span></div>
               <p>{item.summary}</p>
               <span className="stack">{item.stack.join(" · ")}</span>
               <div className="project-foot">
-                <button className="text-link" aria-haspopup="dialog" aria-label={"Inside " + item.name} onClick={() => select(item)}>Inside project <Plus size={16}/></button>
+                <button className="text-link" aria-haspopup="dialog" aria-label={"Inside project " + item.name} onClick={() => select(item)}>Inside project <Plus size={16}/></button>
                 <Links item={item}/>
               </div>
             </article>)}

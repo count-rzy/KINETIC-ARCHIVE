@@ -14,6 +14,7 @@ export interface Project {
   alt: string;
   credit: string;
   team?: boolean;
+  collaborators?: readonly [string, string];
 }
 
 const gh = profile.github;
@@ -109,6 +110,25 @@ export const projects = [
     image: "/print-1.webp",
     alt: "Phase Shift, a procedural ribbon of fine cyan and blue curves",
     credit: "Phase Shift · Procedural artwork by Suren Ayvazyan",
+  },
+  {
+    id: "future-me",
+    name: "FUTURE / ME",
+    team: true,
+    summary: "Davit Ayvazyan and I built his personal site around a steel W.",
+    status: "Live · Collaboration",
+    stack: ["React", "Vite", "JavaScript", "CSS", "SVG"],
+    insight: "Three layers slide into place to form WaTY’s W. A thin red seam lights up the brushed steel.",
+    detail: "The same red light glows between the blades. Take the turbine apart by touch or keyboard, then explore what Davit is learning and what we might build next.",
+    source: "https://github.com/WaTY-R/future-me",
+    links: [
+      { label: "Live experience", href: "https://waty-r.github.io/future-me/" },
+      { label: "Future Engine", href: "https://waty-r.github.io/future-me/more/" },
+    ],
+    image: "/work/future-me.webp",
+    alt: "A glowing red slash joins WaTY’s brushed-steel W and the blades of the Future Engine.",
+    credit: "W and Future Engine artwork",
+    collaborators: ["Davit Ayvazyan (WaTY-R)", "Suren Ayvazyan (RZY)"],
   },
 ] as const satisfies readonly Project[];
 
