@@ -46,6 +46,37 @@ function FutureArt({ item }: { item: Project }) {
   </span>;
 }
 
+function FutureConnection({ item }: { item: Project }) {
+  // A lightweight interpretation of the WaTY × RZY identity bridge
+  // from the published /more chapter. The rotor reuses the same cover texture.
+  return <section className="future-identity" aria-label="WaTY and RZY collaboration">
+    <div className="future-identity-heading">
+      <span className="mono">03 / Connection</span>
+      <span className="mono">WaTY × RZY</span>
+    </div>
+    <Outside className="future-identity-link" href="https://waty-r.github.io/future-me/more/"
+      aria-label="Explore the interactive WaTY and RZY connection on Future / Me">
+      <span className="future-identity-plate future-identity-waty">
+        <span className="future-identity-code mono">FM–01 <i aria-hidden="true"/></span>
+        <strong>WaTY</strong>
+        <span className="future-identity-person">Davit Ayvazyan</span>
+      </span>
+      <span className="future-identity-coupler" aria-hidden="true">
+        <span className="future-identity-rotor" style={{ backgroundImage: "url(" + local(item.image) + ")" }}/>
+      </span>
+      <span className="future-identity-plate future-identity-rzy">
+        <span className="future-identity-code mono">FM–02 <i aria-hidden="true"/></span>
+        <strong>RZY</strong>
+        <span className="future-identity-person">Suren Ayvazyan</span>
+      </span>
+    </Outside>
+    <p className="future-identity-caption">
+      Two identities joined by one mechanism. Explore the original interactive scene
+      <ArrowUpRight aria-hidden="true" size={15}/>
+    </p>
+  </section>;
+}
+
 export function ProjectDetails({ item, close }: { item: Project; close: () => void }) {
   const future = item.id === "future-me";
   return <Dialog close={close} label={"Project / " + number(projects.findIndex(p => p.id === item.id) + 1)}>
@@ -68,6 +99,7 @@ export function ProjectDetails({ item, close }: { item: Project; close: () => vo
         <Links item={item}/>
       </div>
     </div>
+    {future && <FutureConnection item={item}/>}
   </Dialog>;
 }
 

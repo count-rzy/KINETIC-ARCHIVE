@@ -64,6 +64,9 @@ The browser tests use device emulation. Their performance samples describe the t
 
 ### FUTURE / ME gallery review
 
+The project detail includes a second visual: a lightweight HTML/CSS reinterpretation of the WaTY × RZY connecting nameplates from the original /more chapter. It reuses the local composite cover for the turbine and links to the live interactive scene, without new remote assets or runtime dependencies.
+
+
 These Chrome captures show the last gallery position on the published six-project site and in the seven-project export. The detail view credits both collaborators. The images below are documentation only.
 
 | Viewport | Before | Project 07 | Case study |

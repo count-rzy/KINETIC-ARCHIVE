@@ -141,3 +141,41 @@ dialog::backdrop { background:#01040bd9; backdrop-filter:blur(9px) }
 #contact h2 { font-size:clamp(70px,13vw,252px); letter-spacing:-.063em; margin:.15em 0 .12em -.05em }
 #contact p { color:#c3cfe2; font-size:clamp(17px,1.45vw,28px) }
 #contact .text-link { margin-inline:16px }
+
+/* FUTURE / ME — the collaborative identity bridge from the /more experience. */
+.future-identity { margin:0 clamp(22px,3vw,45px) clamp(22px,3vw,45px); border-top:1px solid var(--rule); padding-top:16px }
+.future-identity-heading { display:flex; justify-content:space-between; gap:14px; color:#ff8276; font-size:11px; letter-spacing:.1em; margin-bottom:12px }
+.future-identity-link { display:grid; grid-template-columns:minmax(0,1fr) clamp(78px,11vw,145px) minmax(0,1fr); align-items:center;
+  padding:clamp(12px,2vw,24px); background:radial-gradient(ellipse at 50% 50%,#331e21,#15171b 70%); color:#151515;
+  text-decoration:none; min-height:190px; overflow:hidden; position:relative; isolation:isolate; }
+.future-identity-link:focus-visible { outline:2px solid var(--cyan); outline-offset:3px }
+.future-identity-plate { aspect-ratio:1.8; min-height:105px; display:flex; flex-direction:column; justify-content:space-between;
+  padding:clamp(12px,1.5vw,20px); z-index:1; min-width:0; box-shadow:0 8px 25px #0008 }
+.future-identity-waty { background:linear-gradient(128deg,#f6f5f2,#b4b7b9 85%); clip-path:polygon(0 0,100% 0,100% 35%,97% 40%,97% 74%,100% 78%,100% 100%,8% 100%,0 90%); }
+.future-identity-rzy { background:linear-gradient(115deg,#ff6458,#ec3027); clip-path:polygon(0 0,92% 0,100% 13%,100% 100%,0 100%,0 79%,3% 74%,3% 43%,0 37%); }
+.future-identity-code { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:clamp(8px,.83vw,12px); letter-spacing:.14em }
+.future-identity-code i { display:block; width:25%; min-width:20px; height:12px;
+  background:repeating-linear-gradient(90deg,#191919 0 2px,transparent 2px 4px,#191919 4px 5px,transparent 5px 7px); }
+.future-identity-plate strong { font:800 clamp(30px,5vw,76px)/.95 var(--display); letter-spacing:-.07em; color:#171717; }
+.future-identity-person { font:700 clamp(10px,1.2vw,17px)/1.15 var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.future-identity-coupler { position:relative; width:100%; aspect-ratio:1; display:grid; place-items:center; z-index:2; }
+.future-identity-coupler::before,.future-identity-coupler::after { content:""; position:absolute; height:2px; width:65%; top:50%;
+ background:linear-gradient(90deg,#ff3433,#ff9a79); box-shadow:0 0 12px #f33a2f; }
+.future-identity-coupler::before { right:75% }.future-identity-coupler::after { left:75% }
+.future-identity-rotor { width:90%; aspect-ratio:1; display:block; border-radius:50%; border:2px solid #ff5146;
+  background-size:275% auto; background-position:90% 57%; box-shadow:0 0 20px #ff222244, inset 0 0 10px #160808;
+  transition:transform .65s var(--ease); }
+.future-identity-link:is(:hover,:focus-visible) .future-identity-rotor { transform:rotate(24deg) }
+.future-identity-caption { margin-top:12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--steel) }
+.future-identity-caption svg { color:#ff655b }
+@media (max-width:600px) {
+  .future-identity { margin-inline:18px }
+  .future-identity-link { grid-template-columns:minmax(0,1fr) 55px minmax(0,1fr); min-height:110px; padding:7px }
+  .future-identity-plate { min-height:84px; padding:8px; aspect-ratio:1.28 }
+  .future-identity-plate strong { font-size:clamp(27px,8vw,40px) }
+  .future-identity-person { font-size:clamp(8px,2.45vw,11px) }
+  .future-identity-code { font-size:8px }
+  .future-identity-code i { min-width:11px; height:9px }
+  .future-identity-caption { font-size:12px }
+}
+@media (prefers-reduced-motion: reduce) { .future-identity-rotor { transition:none } .future-identity-link:is(:hover,:focus-visible) .future-identity-rotor { transform:none } }
