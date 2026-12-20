@@ -23,7 +23,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       SHA: ${{ github.sha }}
-      SITE: https://rzy-portfolio.pages.dev/
+      SITE: https://rzy.is-a.dev/
     steps:
       - name: Wait for Cloudflare and static verification on this commit
         shell: bash
@@ -68,5 +68,5 @@ jobs:
           - Cloudflare Pages production hosting and GitHub CI verification.
           - Proprietary rights notice for original materials; third-party licenses preserved.
 
-          Live site: https://rzy-portfolio.pages.dev/
+          Live site: https://rzy.is-a.dev/
           EOF

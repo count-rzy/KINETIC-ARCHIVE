@@ -1,7 +1,7 @@
 # Suren Ayvazyan / RZY
 
 ![RZY portfolio and the Flux Knot sculpture](public/social.png)
-https://rzy-portfolio.pages.dev/
+https://rzy.is-a.dev/
 A personal portfolio of full-stack, creative and AI-assisted engineering. The home page connects seven projects with the design decisions behind them. The [Kinetic Archive](app/archive/page.tsx) keeps the original procedural prints, wireframes, interactive sculptures, variable type, magnetic field, audio synth and performance readouts.
 
 ## Run locally
@@ -31,7 +31,7 @@ Only the **contents of `out/`** belong on the host. The export includes HTML, st
 
 ## Cloudflare Pages
 
-The planned production address is **[rzy-portfolio.pages.dev](https://rzy-portfolio.pages.dev/)**, subject to the project name being available and reserved in Cloudflare. GitHub remains the source repository; Cloudflare builds the static site automatically from `main` after Git integration is connected.
+The canonical public address is **[rzy.is-a.dev](https://rzy.is-a.dev/)** after the custom domain is activated in Cloudflare Pages. The underlying Cloudflare Pages project remains at `https://rzy-portfolio.pages.dev/`. The is-a.dev registry points `rzy.is-a.dev` to that project via CNAME. The custom domain also needs to be attached to the Pages project (see the [is-a.dev Cloudflare Pages guide](https://docs.is-a.dev/guides/cloudflare-pages/)); DNS registration alone is not enough. GitHub remains the source repository; Cloudflare builds the static site automatically from `main`.
 
 1. Sign into [Cloudflare Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), create a **Pages** project and select **Import an existing Git repository**. Grant access to `count-rzy/KINETIC-ARCHIVE` only if offered.
 2. Choose project name `rzy-portfolio` and production branch `main`.

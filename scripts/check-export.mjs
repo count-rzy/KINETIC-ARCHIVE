@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 const root = "out";
 const prefix = "/";
-const site = "https://rzy-portfolio.pages.dev/";
+const site = "https://rzy.is-a.dev/";
 const read = name => readFileSync(join(root, name), "utf8");
 const checkFile = name => assert.ok(statSync(join(root, name)).isFile(), name);
 const requests = new Set();

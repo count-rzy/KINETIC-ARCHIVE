@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rzy-portfolio.pages.dev/sitemap.xml
+Sitemap: https://rzy.is-a.dev/sitemap.xml
