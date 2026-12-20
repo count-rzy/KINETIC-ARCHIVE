@@ -4,6 +4,8 @@
 https://rzy.is-a.dev/
 A personal portfolio of full-stack, creative and AI-assisted engineering. The home page connects seven projects with the design decisions behind them. The [Kinetic Archive](app/archive/page.tsx) keeps the original procedural prints, wireframes, interactive sculptures, variable type, magnetic field, audio synth and performance readouts.
 
+In [Act II](docs/ARCHIVE-SECOND-ACT.md), drag each print to alter its geometry. The six settings shape **Afterimage**, a seventh work you can typeset, bend and save as a PNG in Motion lab.
+
 ## Run locally
 
 Use Node.js 22.14+ or 24 with npm. The Pages workflow uses Node 24. Local verification also ran on Windows with Node 26.13.1.
@@ -56,6 +58,8 @@ This runs the export check and Playwright suites, measures a scroll sample, and 
 | `npm run qa -- production` | WebGL activity, context loss and recovery, fallback, galleries, touch, dialogs and retired APIs |
 | `node scripts/journey.mjs` | Six stops, pin distance, keyboard, fragment reloads, history, resizing and content changes |
 | `node scripts/interactions.mjs production` | Scroll typography, archive round trip, one shared renderer, wireframes, bookmarks, type, sound and telemetry |
+| `node scripts/second-act.mjs` | Print navigation, mouse, touch, keyboard, fallback, parameter changes and PNG export |
+| `node scripts/archive-profile.mjs` | Archive frame callbacks, WebGL scene clears and live canvas draws on the local export |
 | `node scripts/accessibility.mjs production` | Responsive layouts, reduced motion, focus, skip link, keyboard dialogs and static HTML with JavaScript disabled |
 | `npm run qa:scroll -- production` | Local scroll timings by section and long animation frames when supported |
 | `node scripts/desktop-scroll.mjs` | Wheel-driven highlighting, measured pin distance, short windows, live resize, touch and reduced motion |

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#176cff"/>
+      <stop offset=".27" stop-color="#94eeff"/>
+      <stop offset=".42" stop-color="#315fff"/>
+      <stop offset=".5" stop-color="#b0c4ff"/>
+      <stop offset=".57" stop-color="#bd78ff"/>
+      <stop offset=".7" stop-color="#ff6477"/>
+      <stop offset=".82" stop-color="#ffaa70"/>
+      <stop offset="1" stop-color="#ff4838"/>
+    </linearGradient>
+    <!-- A fan of exposures sharing a crossing, like the lines in Phase Shift. -->
+    <path id="line" d="M-160 842C320 510 573 1066 934 464S1362 97 1520 252S1860 430 2000 290"/>
+    <g id="quintet">
+      <use xlink:href="#line"/>
+      <use xlink:href="#line" transform="translate(0 2.8) scale(1 .996)"/>
+      <use xlink:href="#line" transform="translate(0 5.6) scale(1 .992)"/>
+      <use xlink:href="#line" transform="translate(0 8.4) scale(1 .988)"/>
+      <use xlink:href="#line" transform="translate(0 11.2) scale(1 .984)"/>
+    </g>
+    <g id="fan" stroke="url(#ink)">
+      <use xlink:href="#quintet" stroke-width="1.4" opacity=".78"/>
+      <use xlink:href="#quintet" transform="translate(0 14) scale(1 .98)" opacity=".66"/>
+      <use xlink:href="#quintet" transform="translate(0 28) scale(1 .96)" opacity=".5"/>
+      <use xlink:href="#quintet" transform="translate(0 42) scale(1 .94)" opacity=".45"/>
+      <use xlink:href="#quintet" transform="translate(0 56) scale(1 .92)" opacity=".3"/>
+      <use xlink:href="#quintet" transform="translate(0 70) scale(1 .90)" opacity=".22"/>
+      <use xlink:href="#quintet" transform="translate(0 84) scale(1 .88)" opacity=".15"/>
+      <use xlink:href="#quintet" transform="translate(0 98) scale(1 .86)" opacity=".1"/>
+    </g>
+  </defs>
+  <use xlink:href="#fan" transform="translate(55 48) rotate(-5 760 700)"/>
+  <use xlink:href="#fan" transform="translate(55 48) rotate(-5 760 700) translate(0 -14) scale(1 1.02)" opacity=".54"/>
+  <use xlink:href="#fan" transform="translate(53 32) rotate(1 760 700) scale(.985 1.03)" opacity=".46"/>
+  <use xlink:href="#fan" transform="translate(60 -8) rotate(8 760 700) scale(.94 1.1)" opacity=".38"/>
+  <use xlink:href="#fan" transform="translate(28 -75) rotate(16 760 700) scale(.95 1.18)" opacity=".21"/>
+</svg>

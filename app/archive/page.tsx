@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "@fontsource-variable/recursive/full.css";
 import Archive from "@/components/Archive";
 import "./archive.css";
+import "./lab.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: new URL("archive/", site).href },
