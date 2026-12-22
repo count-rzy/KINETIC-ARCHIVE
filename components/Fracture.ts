@@ -54,15 +54,29 @@ function freeze(canvas: HTMLCanvasElement, w: number, h: number) {
     if (!original.offsetWidth) rail.remove();
     else {
       const bounds = original.getBoundingClientRect();
-      const marks = svg("fault-rail", 24, bounds.height+24);
+      const marks = svg("fault-rail", bounds.width+24, bounds.height+24);
+      marks.style.width = (bounds.width+24)+"px";
       marks.style.left = (bounds.left-12)+"px";
       marks.style.top = (bounds.top-12)+"px";
-      path(marks, `M12 12v${bounds.height}`, "#7796c645", 1);
-      for (const link of original.querySelectorAll("a")) {
-        const rect = link.getBoundingClientRect();
-        const cy = rect.top+rect.height/2-bounds.top+12;
-        const radius = link.hasAttribute("aria-current") ? 8 : 3;
-        path(marks,`M${12-radius} ${cy}a${radius} ${radius} 0 1 0 ${2*radius} 0a${radius} ${radius} 0 1 0 ${-2*radius} 0`,"#779be6",1);
+      const track = original.querySelector(".route-stroke")!.cloneNode(true) as SVGSVGElement;
+      track.removeAttribute("class");
+      track.setAttribute("x", "12");
+      track.setAttribute("y", "12");
+      track.setAttribute("width", String(bounds.width));
+      track.setAttribute("height", String(bounds.height));
+      track.setAttribute("fill", "none");
+      track.setAttribute("stroke", "#425c82");
+      track.setAttribute("stroke-dasharray", "2 4");
+      marks.append(track);
+      for (const figure of original.querySelectorAll<SVGSVGElement>(".route-figure")) {
+        const rect = figure.getBoundingClientRect();
+        const frozenFigure = figure.cloneNode(true) as SVGSVGElement;
+        frozenFigure.setAttribute("x", String(rect.left-bounds.left+12));
+        frozenFigure.setAttribute("y", String(rect.top-bounds.top+12));
+        frozenFigure.setAttribute("width", String(rect.width));
+        frozenFigure.setAttribute("height", String(rect.height));
+        frozenFigure.setAttribute("color", getComputedStyle(figure).color);
+        marks.append(frozenFigure);
       }
       view.append(marks);
       rail.remove();

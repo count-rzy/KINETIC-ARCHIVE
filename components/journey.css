@@ -5,14 +5,16 @@
 .top-links a[aria-current]::after { content:""; position:absolute; bottom:4px; left:45%; width:6px; height:6px; border-radius:50%; background:var(--blue) }
 .route-toggle { display:none }
 #route-map { position:fixed; top:50%; right:calc(var(--gutter) * .43); transform:translate(50%,-50%); z-index:5 }
-.rail { position:relative; width:1px; height:clamp(275px,38svh,440px); background:#7796c645 }
-.trail { position:absolute; inset:0; background:var(--blue); transform-origin:top; transform:scaleY(var(--travel)) }
-.explorer { position:absolute; top:calc(100% * var(--travel)); width:7px; height:7px; background:#4799ff; transform:translate(-43%,-50%) rotate(45deg); pointer-events:none; box-shadow:0 0 10px #368aff }
-#route-map a { position:absolute; width:40px; height:38px; display:grid; place-items:center; top:calc(100% * var(--point)); transform:translate(-49%,-50%); border-radius:50%; color:#7083a0 }
-#route-map a i { border-radius:50%; background:var(--bg); width:7px; height:7px; border:1px solid currentColor }
-#route-map a:is([aria-current],:hover,:focus-visible) { color:#5199ff }
-#route-map a[data-visited=true] i { background:var(--blue); color:var(--blue) }
-#route-map a[aria-current] i { width:17px; height:17px; border-color:currentColor }
+.rail { position:relative; width:40px; height:clamp(275px,38svh,440px) }
+.route-stroke { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#425c82; stroke-width:1; stroke-dasharray:2 4; pointer-events:none }
+.route-travelled { stroke:#4686d0; stroke-width:1; stroke-dasharray:none; clip-path:inset(0 0 calc(100% * (1 - var(--travel))) 0) }
+.explorer { position:absolute; top:calc(100% * var(--travel)); left:var(--explorer-x,30px); width:4px; height:4px; border-radius:50%; background:#80baff; transform:translate(-50%,-50%); pointer-events:none }
+#route-map a { position:absolute; width:40px; height:38px; display:grid; place-items:center; top:calc(100% * var(--point)); left:var(--stop-x,30px); transform:translate(-50%,-50%); border-radius:8px; color:#7083a0 }
+.route-figure { display:block; width:22px; height:22px; pointer-events:none }
+.route-figure circle { fill:var(--bg) }
+#route-map a[data-visited=true] { color:#5892d7 }
+#route-map a:is([aria-current],:hover,:focus-visible) { color:#99caff }
+#route-map a[aria-current] .route-figure { width:24px; height:24px; filter:drop-shadow(0 0 3px #287cff65) }
 #route-map a span { position:absolute; right:100%; font-size:14px; padding:6px 12px; display:flex; gap:12px; align-items:center; color:white; background:var(--panel); border:1px solid var(--rule); border-radius:6px; pointer-events:none; opacity:0; transition:opacity .2s }
 #route-map a span b { color:var(--cyan) }
 #route-map a:is(:hover,:focus-visible) span { opacity:1 }
@@ -27,9 +29,10 @@
   #route-map { display:none; top:var(--head); right:0; left:0; transform:none; padding:10px var(--gutter) 24px; background:#070c18; border-bottom:1px solid var(--rule); max-height:calc(100dvh - var(--head)); overflow:auto; box-shadow:0 24px 40px #0006 }
   #route-map[data-open=true] { display:block }
   .rail { height:auto; width:100%; background:none }
-  .rail .trail, .rail .explorer { display:none }
-  #route-map a { position:relative; display:flex; top:auto; transform:none; height:clamp(48px,8svh,68px); width:100%; border-bottom:1px solid var(--rule); border-radius:0 }
-  #route-map a i { position:absolute; right:10px }
+  .rail .route-stroke, .rail .explorer { display:none }
+  #route-map a { position:relative; display:flex; top:auto; left:auto; transform:none; height:clamp(48px,8svh,68px); width:100%; border-bottom:1px solid var(--rule); border-radius:0 }
+  #route-map a .route-figure { position:absolute; right:5px }
+  #route-map a .route-figure circle { fill:none }
   #route-map a span { position:static; font:500 24px var(--display); opacity:1; gap:20px; padding:0; background:none; border:none }
   #route-map a[aria-current] span { color:var(--cyan) }
 }
