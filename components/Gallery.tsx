@@ -9,6 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects, type Project } from "@/data/projects";
 import { number } from "@/data/profile";
 import { Dialog } from "./Dialog";
+import { GptGraffiti } from "./GptGraffiti";
 import { Outside } from "./UI";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -279,10 +280,13 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
             </article>)}
           </div>
         </div>
-        <div className="progress mono" aria-hidden>{number(current + 1)}
-          {projects.length - limit > 1 && " – " + number(current + projects.length - limit)}<div>
-          <i style={{ width: 100 / (limit + 1) + "%", transform: "translateX(" + current * 100 + "%)" }}/>
-        </div>{number(projects.length)}</div>
+        <div className="gallery-footer">
+          <div className="progress mono" aria-hidden>{number(current + 1)}
+            {projects.length - limit > 1 && " – " + number(current + projects.length - limit)}<div>
+            <i style={{ width: 100 / (limit + 1) + "%", transform: "translateX(" + current * 100 + "%)" }}/>
+          </div>{number(projects.length)}</div>
+          <GptGraffiti/>
+        </div>
       </div>
     </div>
   </section>;
