@@ -2,7 +2,7 @@
 
 ![RZY portfolio and the Flux Knot sculpture](public/social.png)
 https://rzy.is-a.dev/
-A personal portfolio of full-stack, creative and AI-assisted engineering. The home page connects seven projects with the design decisions behind them. The [Kinetic Archive](app/archive/page.tsx) keeps the original procedural prints, wireframes, interactive sculptures, variable type, magnetic field, audio synth and performance readouts.
+A personal portfolio of full-stack, creative and AI-assisted engineering. The home page connects seven selected projects with the design decisions behind them and links to the independent GPT // EVOLUTION atlas. The [Kinetic Archive](app/archive/page.tsx) keeps the original procedural prints, wireframes, interactive sculptures, variable type, magnetic field, audio synth and performance readouts.
 
 In [Act II](docs/ARCHIVE-SECOND-ACT.md), drag each print to alter its geometry. The six settings shape **Afterimage**, a seventh work you can typeset, bend and save as a PNG in Motion lab.
 
@@ -80,17 +80,18 @@ These Chrome captures show the last gallery position on the published six-projec
 
 ## Content and rendering
 
-[Project data](data/projects.ts), [profile and route](data/profile.ts) and [art studies](data/studies.ts) are local and typed. No GitHub requests are made to render the site. Refresh the project descriptions against the linked sources before changing statuses.
+[Project data](data/projects.ts), [profile and route](data/profile.ts) and [art studies](data/studies.ts) are local and typed. No GitHub requests are made to render the site. Refresh the project descriptions against the linked sources before changing statuses. This catalog was reviewed on 23 December 2026; published source, downloadable releases and production deployment are distinct states.
 
 | Source | Scope |
 | --- | --- |
-| [DevChat](https://github.com/count-rzy/DevChat/tree/dev) | Pre-release messenger. End-to-end encryption remains unfinished. |
-| [Last Train](https://github.com/count-rzy/diamondtime-train) | Local-first focus timer and [experimental Windows build](https://github.com/count-rzy/diamondtime-train/releases/tag/v1.0.0-exp.1) |
-| [DEAD SIGNAL](https://github.com/count-rzy/blackout) | [Browser game](https://count-rzy.github.io/blackout/) and [Windows release](https://github.com/count-rzy/blackout/releases/tag/v1.0.0) |
-| [Interactive Atlas](https://github.com/count-rzy/nice-atlas) | [Interactive SVG geography site](https://count-rzy.github.io/nice-atlas/) |
-| [Easy Learn](https://github.com/artushbagratunyan/easy-learn/tree/dev) | Team project. One playable HTML mission in the integration branch. |
+| [DevChat](https://github.com/count-rzy/DevChat) | Alpha source (22 Dec); local development only, with [security and release limitations](https://github.com/count-rzy/DevChat/blob/main/RELEASE_STATUS.md). Audited E2EE and production readiness remain open. |
+| [Last Train](https://github.com/count-rzy/diamondtime-train) | Local-first focus timer; [Windows x64 portable v1.5.0](https://github.com/count-rzy/diamondtime-train/releases/tag/v1.5.0) with a published ZIP. In-app backup restoration is not implemented. |
+| [DEAD SIGNAL](https://github.com/count-rzy/blackout) | Two chapters; [browser game](https://count-rzy.github.io/blackout/) and [Windows / Android v1.1.0](https://github.com/count-rzy/blackout/releases/tag/v1.1.0). Android APK uses a debug signature; device checks were emulated. |
+| [Interactive Atlas](https://github.com/count-rzy/nice-atlas) | [Interactive SVG geography site](https://count-rzy.github.io/nice-atlas/): three continents, 12 regions, 55 countries, and America on Paper. |
+| [Easy Learn](https://github.com/artushbagratunyan/easy-learn) | Team project. Six local demo missions across four worlds, persistent guest progress and server validation. [Presentation launcher](https://github.com/artushbagratunyan/easy-learn/blob/main/Start-Presentation.cmd), [CI](https://github.com/artushbagratunyan/easy-learn/actions/runs/51265118691). Suren leads frontend, architecture and new content; Artush owns backend and independent acceptance. No production or manual-acceptance claim. |
 | [Kinetic Archive](https://github.com/count-rzy/KINETIC-ARCHIVE) | Original creative coding exhibition |
 | [FUTURE / ME](https://github.com/WaTY-R/future-me) | [Davit Ayvazyan’s personal site](https://waty-r.github.io/future-me/), developed by Davit Ayvazyan (WaTY-R) × Suren Ayvazyan (RZY). The [Future Engine](https://waty-r.github.io/future-me/more/) comes apart by touch or keyboard. Both pages support reduced motion. |
+| [GPT // EVOLUTION](https://github.com/count-rzy/GPT-EVOLUTION) | [Bilingual interactive model atlas](https://count-rzy.github.io/GPT-EVOLUTION/), linked separately from the gallery. Dossiers distinguish announcement, API and ChatGPT availability; unknown values and author interpretation are marked in the [source notes](https://github.com/count-rzy/GPT-EVOLUTION/blob/main/ATLAS.md). |
 | [RZY profile](https://github.com/count-rzy/count-rzy) | Public profile, workflow and contacts |
 
 GSAP drives scroll effects and the shared ticker. Wide desktops with a fine pointer and hover use Lenis. The gallery pins only when its heading, controls, tallest project and a usable cover fit the viewport. Changes in size or text wrapping trigger a new measurement. Touch, narrow screens and reduced motion use native scrolling. The WebGL2 scene loads after the initial HTML, pauses offscreen, caps pixel ratio and changes rendering quality with measured frame cadence. A local still covers startup and context loss. In the archive, hovering a visible print borrows the offscreen renderer. Audio is opt-in. Bookmarks stay in browser storage.
