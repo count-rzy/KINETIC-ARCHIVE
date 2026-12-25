@@ -130,6 +130,21 @@ export const projects = [
     credit: "W and Future Engine artwork",
     collaborators: ["Davit Ayvazyan (WaTY-R)", "Suren Ayvazyan (RZY)"],
   },
+  {
+    id: "ventum",
+    name: "Ventum",
+    team: true,
+    summary: "A shared brand gateway and multilingual storefront for textiles and baby products.",
+    status: "Live site · Team project",
+    stack: ["React", "Vite", "Django", "DRF", "i18next"],
+    insight: "Two distinct storefronts, connected by a single gateway.",
+    detail: "Ventum brings Textile and Baby into one shopping experience with separate catalogues and Armenian, English and Russian interfaces. I contributed to the store-choice gateway, its layout and motion, and backend API scaffolding, including JWT and admin analytics endpoints. The project was developed collaboratively; the live storefront is linked separately from the source repository.",
+    source: "https://github.com/Aramo03/ventum-project",
+    links: [{ label: "Live site", href: "https://ventum.am/" }],
+    image: "/work/ventum.svg",
+    alt: "Original editorial illustration of two storefront panels, folded textiles and a small baby garment",
+    credit: "Original editorial cover · Ventum is a team project",
+  },
 ] as const satisfies readonly Project[];
 
 export type ProjectId = typeof projects[number]["id"];

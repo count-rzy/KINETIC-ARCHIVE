@@ -101,7 +101,7 @@ async function inspect(device){
     await shot("work");
     const cards=page.locator(".project");
     const names=await cards.locator(".project-title h3").allTextContents();
-    assert.deepEqual(names,["DevChat","Last Train","DEAD SIGNAL","Interactive Atlas","Easy Learn","Kinetic Archive","FUTURE / ME"]);
+    assert.deepEqual(names,["DevChat","Last Train","DEAD SIGNAL","Interactive Atlas","Easy Learn","Kinetic Archive","FUTURE / ME","Ventum"]);
     assert.equal(await cards.count(),names.length);
     const links=root=>root.locator(".project-links a").evaluateAll(nodes=>nodes.map(a=>[a.textContent.trim(),a.getAttribute("href")]));
     const decode=async root=>{
@@ -136,7 +136,7 @@ async function inspect(device){
     pass(device+" manual gallery navigation");
     for(const [i,name] of names.entries()){
       if(i && await next.isEnabled()) {await next.click();await shifted(i);}
-      const card=cards.nth(i), cover=card.locator(".cover"), last=i===names.length-1;
+      const card=cards.nth(i), cover=card.locator(".cover"), last=i===names.length-1, future=name==="FUTURE / ME";
       for(const control of [cover,card.locator(".project-foot button")]){
         const label=await control.getAttribute("aria-label");
         assert.ok(label.includes(name) && label.includes((await control.textContent()).trim()));
@@ -163,15 +163,16 @@ async function inspect(device){
       assert.equal(await panel.locator("h2").textContent(),name);
       const destinations=await links(card);
       assert.deepEqual(await links(panel),destinations);
-      if(last)assert.deepEqual(destinations.map(([label])=>label),["Code","Live experience","Future Engine"]);
+      if(future)assert.deepEqual(destinations.map(([label])=>label),["Code","Live experience","Future Engine"]);
+      if(name==="Ventum")assert.deepEqual(destinations,[["Code","https://github.com/Aramo03/ventum-project"],["Live site","https://ventum.am/"]]);
       assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await decode(panel);
-      if(!i || last){
-        if(last){
+      if(!i || future || last){
+        if(future){
           const copy=await panel.textContent();
           assert.ok(copy.includes("Davit Ayvazyan") && copy.includes("Suren Ayvazyan"));
         }
-        await wait(350);await shot(last?"future-me-detail":"detail");
+        await wait(350);await shot(future?"future-me-detail":last?"ventum-detail":"detail");
         const close=button("Close details");
         assert.ok(await close.evaluate(el=>document.activeElement===el));
         await page.keyboard.press("Shift+Tab");

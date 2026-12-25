@@ -14,7 +14,7 @@ async function checks() {
   checkSound();
   assert.equal(new Set(sections.map(([id]) => id)).size, 6);
   assert.deepEqual(projects.map(p => p.id), [
-    "devchat", "last-train", "dead-signal", "atlas", "easy-learn", "kinetic", "future-me",
+    "devchat", "last-train", "dead-signal", "atlas", "easy-learn", "kinetic", "future-me", "ventum",
   ]);
   const projectList: readonly Project[] = projects;
   for (const item of projectList) {
@@ -24,7 +24,7 @@ async function checks() {
     for (const { href } of item.links) assert.match(href, /^(https:\/\/|\/archive\/$)/);
   }
   assert.ok(projectList.find(p => p.id === "easy-learn")?.team);
-  const future = projectList.at(-1);
+  const future = projectList.find(p => p.id === "future-me");
   assert.ok(future?.team);
   assert.deepEqual(future.collaborators, ["Davit Ayvazyan (WaTY-R)", "Suren Ayvazyan (RZY)"]);
   assert.equal(future.image, "/work/future-me.webp");
@@ -34,6 +34,11 @@ async function checks() {
     { label: "Live experience", href: "https://waty-r.github.io/future-me/" },
     { label: "Future Engine", href: "https://waty-r.github.io/future-me/more/" },
   ]);
+  const ventum = projectList.find(p => p.id === "ventum");
+  assert.ok(ventum?.team);
+  assert.equal(ventum.source, "https://github.com/Aramo03/ventum-project");
+  assert.equal(ventum.image, "/work/ventum.svg");
+  assert.deepEqual(ventum.links, [{ label: "Live site", href: "https://ventum.am/" }]);
   assert.equal(studies.length, 6);
   for (const study of studies) assert.ok(existsSync("public/print-" + study.id + ".webp"));
   const offsets = [0, 800, 1620, 4700, 5370, 5970];

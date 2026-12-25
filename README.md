@@ -2,7 +2,7 @@
 
 ![RZY portfolio and the Flux Knot sculpture](public/social.png)
 https://rzy.is-a.dev/
-A personal portfolio of full-stack, creative and AI-assisted engineering. The home page connects seven selected projects with the design decisions behind them and links to the independent GPT // EVOLUTION atlas. The [Kinetic Archive](app/archive/page.tsx) keeps the original procedural prints, wireframes, interactive sculptures, variable type, magnetic field, audio synth and performance readouts.
+A personal portfolio of full-stack, creative and AI-assisted engineering. The home page connects eight selected projects with the design decisions behind them and links to the independent GPT // EVOLUTION atlas. The [Kinetic Archive](app/archive/page.tsx) keeps the original procedural prints, wireframes, interactive sculptures, variable type, magnetic field, audio synth and performance readouts.
 
 In [Act II](docs/ARCHIVE-SECOND-ACT.md), drag each print to alter its geometry. The six settings shape **Afterimage**, a seventh work you can typeset, bend and save as a PNG in Motion lab.
 
@@ -80,7 +80,7 @@ These Chrome captures show the last gallery position on the published six-projec
 
 ## Content and rendering
 
-[Project data](data/projects.ts), [profile and route](data/profile.ts) and [art studies](data/studies.ts) are local and typed. No GitHub requests are made to render the site. Refresh the project descriptions against the linked sources before changing statuses. This catalog was reviewed on 23 December 2026; published source, downloadable releases and production deployment are distinct states.
+[Project data](data/projects.ts), [profile and route](data/profile.ts) and [art studies](data/studies.ts) are local and typed. No GitHub requests are made to render the site. Refresh the project descriptions against the linked sources before changing statuses. This catalog was reviewed on 25 December 2026; published source, downloadable releases and production deployment are distinct states.
 
 | Source | Scope |
 | --- | --- |
@@ -91,6 +91,7 @@ These Chrome captures show the last gallery position on the published six-projec
 | [Easy Learn](https://github.com/artushbagratunyan/easy-learn) | Team project. Six local demo missions across four worlds, persistent guest progress and server validation. [Presentation launcher](https://github.com/artushbagratunyan/easy-learn/blob/main/Start-Presentation.cmd), [CI](https://github.com/artushbagratunyan/easy-learn/actions/runs/51265118691). Suren leads frontend, architecture and new content; Artush owns backend and independent acceptance. No production or manual-acceptance claim. |
 | [Kinetic Archive](https://github.com/count-rzy/KINETIC-ARCHIVE) | Original creative coding exhibition |
 | [FUTURE / ME](https://github.com/WaTY-R/future-me) | [Davit Ayvazyan’s personal site](https://waty-r.github.io/future-me/), developed by Davit Ayvazyan (WaTY-R) × Suren Ayvazyan (RZY). The [Future Engine](https://waty-r.github.io/future-me/more/) comes apart by touch or keyboard. Both pages support reduced motion. |
+| [Ventum](https://github.com/Aramo03/ventum-project) | [Live storefront](https://ventum.am/) for Textile and Baby. Team project; Suren contributed gateway UI and motion, JWT/admin analytics API work and cart/order scaffolding. |
 | [GPT // EVOLUTION](https://github.com/count-rzy/GPT-EVOLUTION) | [Bilingual interactive model atlas](https://count-rzy.github.io/GPT-EVOLUTION/), linked separately from the gallery. Dossiers distinguish announcement, API and ChatGPT availability; unknown values and author interpretation are marked in the [source notes](https://github.com/count-rzy/GPT-EVOLUTION/blob/main/ATLAS.md). |
 | [RZY profile](https://github.com/count-rzy/count-rzy) | Public profile, workflow and contacts |
 
@@ -105,6 +106,8 @@ Use `npm run art` to regenerate the six prints. With the preview running, `node 
 - The [DEAD SIGNAL cover](https://github.com/count-rzy/blackout/blob/main/docs/dead-signal.jpg) is © 2026 Suren Ayvazyan. Its [Apache 2.0 license](public/work/dead-signal-LICENSE.txt) and [notice](public/work/dead-signal-NOTICE.txt) accompany the image.
 - [Geirangerfjord from Ørnesvingen](https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg) by Ximonic (Simo Räsänen) is used under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The file is the [atlas copy](https://github.com/count-rzy/nice-atlas/blob/main/photos/norway.jpg), framed with CSS.
 - The [FUTURE / ME cover](public/work/future-me.webp) pairs the [steel W](https://github.com/WaTY-R/future-me/blob/695ba1591bbf02dc6a7725631555c78e4d2dff13/public/waty.webp) with the [turbine](https://github.com/WaTY-R/future-me/blob/695ba1591bbf02dc6a7725631555c78e4d2dff13/public/more/engine.webp) and [hub mark](https://github.com/WaTY-R/future-me/blob/695ba1591bbf02dc6a7725631555c78e4d2dff13/public/mark.svg) from FUTURE / ME. Original assets © 2026 Davit Ayvazyan (WaTY-R) and Suren Ayvazyan (count-rzy), distributed with the [MIT license](public/work/future-me-LICENSE.txt). The cover and its clipped rotor share one local WebP.
+
+- The [Ventum cover](public/work/ventum.svg) is original vector artwork for this portfolio, not a screenshot or a reproduction of the shop's imagery.
 
 ## Archived database experiment
 

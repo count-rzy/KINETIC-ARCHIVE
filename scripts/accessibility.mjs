@@ -84,7 +84,8 @@ try {
   await keyboard.waitForFunction(()=>Math.abs(document.querySelector("#work").getBoundingClientRect().top)<4);
   await keyboard.waitForTimeout(400);
   const names=await keyboard.locator(".project-title h3").allTextContents();
-  assert.equal(names.at(-1),"FUTURE / ME");
+  assert.equal(names.at(-1),"Ventum");
+  assert.ok(names.includes("FUTURE / ME"));
   for(const [i,name] of names.entries()){
     const target=keyboard.locator(".cover").nth(i);
     for(let j=0;j<7 && !(await target.evaluate(el=>el===document.activeElement));j++)await keyboard.keyboard.press("Tab");
