@@ -141,9 +141,9 @@ export const projects = [
     detail: "Ventum brings Textile and Baby into one shopping experience with separate catalogues and Armenian, English and Russian interfaces. I contributed to the store-choice gateway, its layout and motion, and backend API scaffolding, including JWT and admin analytics endpoints. The project was developed collaboratively; the live storefront is linked separately from the source repository.",
     source: "https://github.com/Aramo03/ventum-project",
     links: [{ label: "Live site", href: "https://ventum.am/" }],
-    image: "/work/ventum.svg",
-    alt: "Original editorial illustration of two storefront panels, folded textiles and a small baby garment",
-    credit: "Original editorial cover · Ventum is a team project",
+    image: "/work/ventum.webp",
+    alt: "Ventum’s live Textile and Baby gateway, with green woven fabric and a baby holding an adult’s finger",
+    credit: "Ventum live storefront screenshot · 25 Dec 2026 · Team project",
   },
 ] as const satisfies readonly Project[];
 

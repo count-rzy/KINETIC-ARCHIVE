@@ -107,7 +107,7 @@ Use `npm run art` to regenerate the six prints. With the preview running, `node 
 - [Geirangerfjord from Ørnesvingen](https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg) by Ximonic (Simo Räsänen) is used under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The file is the [atlas copy](https://github.com/count-rzy/nice-atlas/blob/main/photos/norway.jpg), framed with CSS.
 - The [FUTURE / ME cover](public/work/future-me.webp) pairs the [steel W](https://github.com/WaTY-R/future-me/blob/695ba1591bbf02dc6a7725631555c78e4d2dff13/public/waty.webp) with the [turbine](https://github.com/WaTY-R/future-me/blob/695ba1591bbf02dc6a7725631555c78e4d2dff13/public/more/engine.webp) and [hub mark](https://github.com/WaTY-R/future-me/blob/695ba1591bbf02dc6a7725631555c78e4d2dff13/public/mark.svg) from FUTURE / ME. Original assets © 2026 Davit Ayvazyan (WaTY-R) and Suren Ayvazyan (count-rzy), distributed with the [MIT license](public/work/future-me-LICENSE.txt). The cover and its clipped rotor share one local WebP.
 
-- The [Ventum cover](public/work/ventum.svg) is original vector artwork for this portfolio, not a screenshot or a reproduction of the shop's imagery.
+- The [Ventum cover](public/work/ventum.webp) is a screenshot of the public [Ventum gateway](https://ventum.am/), captured 25 December 2026. Shown as a team-project portfolio reference; storefront imagery and brand remain with their respective rightsholders.
 
 ## Archived database experiment
 

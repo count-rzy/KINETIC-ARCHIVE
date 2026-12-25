@@ -37,7 +37,7 @@ async function checks() {
   const ventum = projectList.find(p => p.id === "ventum");
   assert.ok(ventum?.team);
   assert.equal(ventum.source, "https://github.com/Aramo03/ventum-project");
-  assert.equal(ventum.image, "/work/ventum.svg");
+  assert.equal(ventum.image, "/work/ventum.webp");
   assert.deepEqual(ventum.links, [{ label: "Live site", href: "https://ventum.am/" }]);
   assert.equal(studies.length, 6);
   for (const study of studies) assert.ok(existsSync("public/print-" + study.id + ".webp"));
