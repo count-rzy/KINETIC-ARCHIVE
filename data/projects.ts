@@ -14,6 +14,7 @@ export interface Project {
   alt: string;
   credit: string;
   chapterTwo?: { image: string; alt: string };
+  brand?: { preview?: string; mark?: string; label: string; theme: "devchat" | "easy" | "atlas" };
   team?: boolean;
   collaborators?: readonly [string, string];
 }
@@ -34,9 +35,10 @@ export const projects = [
     detail: "Authenticated WebSockets deliver messages and typing events, while PostgreSQL retains message history and read positions. The mobile-first Liquid Glass interface adapts its effects to device performance. The alpha source is published for local development only: audited end-to-end encryption, attachments and production readiness remain open.",
     source: gh + "/DevChat",
     links: [{ label: "Local setup", href: gh + "/DevChat/blob/main/QUICKSTART.md" }],
-    image: "/work/devchat.webp",
-    alt: "Two overlapping translucent blue speech bubbles on a dotted grid",
-    credit: "Original cover illustration",
+    image: "/work/devchat-interface.webp",
+    alt: "DevChat Midnight Glass interface with a sample one-to-one conversation",
+    brand: { mark: "/work/devchat-mark.webp", label: "Your people. Your space.", theme: "devchat" },
+    credit: "Original DevChat mark · Actual app UI with synthetic demo messages · Local alpha",
   },
   {
     id: "easy-learn",
@@ -49,9 +51,10 @@ export const projects = [
     detail: "The stable HTML Island milestone contains all seven HTML missions plus introductory CSS, JavaScript and Python missions (10 of 29 planned). Server-side validation, versioned guest progress and isolated previews keep completion authoritative. The isometric map, hints and feedback guide learners. I lead frontend, architecture and new learning content; Artush owns Django/API and data. This is an internal milestone, not a public production release.",
     source: "https://github.com/artushbagratunyan/easy-learn",
     links: [{ label: "Demo launcher", href: "https://github.com/artushbagratunyan/easy-learn/blob/main/Start-Presentation.cmd" }],
-    image: "/work/easy-learn.webp",
-    alt: "A violet isometric island floating beneath a pair of code brackets",
-    credit: "Original cover illustration · Easy Learn is a team project",
+    image: "/work/easy-learn-interface.webp",
+    alt: "Easy Learn’s real four-world map with HTML, CSS, JavaScript and Python destinations",
+    brand: { mark: "/work/easy-learn-mark.png", label: "Four worlds. Learn by doing.", theme: "easy" },
+    credit: "Original Easy Learn mark and actual world map UI · Local fixture preview · Team project",
   },
   {
     id: "dead-signal",
@@ -124,9 +127,10 @@ export const projects = [
     detail: "JavaScript projects geographic coordinates into SVG paths and animates the viewBox between regions. Europe, Asia and North America share a map and country list, with a separate retro exploration of the United States. Geographic data and images ship locally; the site needs no backend.",
     source: gh + "/nice-atlas",
     links: [{ label: "Open atlas", href: play + "nice-atlas/" }],
-    image: "/work/atlas.jpg",
-    alt: "Geirangerfjord winding between mountains in Norway",
-    credit: "Geirangerfjord from Ørnesvingen · Ximonic (Simo Räsänen)",
+    image: "/work/atlas-interface.webp",
+    alt: "Nice Atlas’s actual European region selection and red country map",
+    brand: { preview: "/work/atlas-preview.webp", label: "Every place has a story.", theme: "atlas" },
+    credit: "Actual Nice Atlas interface · Natural Earth public-domain geographic data · MIT",
   },
   {
     id: "future-me",

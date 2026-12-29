@@ -22,6 +22,51 @@
 .cover i { bottom:16px; right:16px; width:42px; height:42px; transition:background .3s, transform .35s }
 .cover:is(:hover,:focus-visible) > img { transform:scale(1.045) }
 .cover:is(:hover,:focus-visible) i { background:#135fee; transform:rotate(90deg) }
+.brand-poster { position:absolute; inset:0; container-type:inline-size; isolation:isolate; overflow:hidden; text-align:left; background:#101722; color:#f4f7fa }
+.brand-copy { position:absolute; left:5%; top:52%; transform:translateY(-45%); width:55%; display:flex; flex-direction:column; gap:clamp(5px,1.15cqi,9px); z-index:1 }
+.brand-kicker { font:600 clamp(8px,1.65cqi,11px)/1.2 var(--mono); letter-spacing:.14em; color:var(--brand-accent) }
+.brand-wordmark { font:750 clamp(32px,9.3cqi,65px)/.96 var(--display); letter-spacing:-.075em; white-space:nowrap }
+.brand-wordmark span { color:var(--brand-accent) }
+.brand-tagline { font:500 clamp(11px,2.8cqi,19px)/1.17 var(--display); letter-spacing:-.025em }
+.brand-edition { font:500 clamp(8px,1.55cqi,11px)/1.3 var(--mono); letter-spacing:.055em; color:#b4c4ce; display:flex; align-items:center; gap:6px }
+.brand-edition i { display:inline-block; position:static; width:5px; height:5px; border-radius:50%; background:var(--brand-accent) }
+.brand-product { position:absolute; inset:0 3% 0 57%; display:grid; place-items:center }
+.brand-product img { display:block; width:min(76%,28cqi); height:auto; max-height:70%; object-fit:contain; z-index:2 }
+.brand-devchat { --brand-accent:#06f965; background:radial-gradient(ellipse at 83% 50%,#133625 0%,#111b1a 35%,#0c1118 72%) }
+.brand-devchat:before { content:""; position:absolute; inset:0; background-image:linear-gradient(#62ed8e0b 1px,transparent 1px),linear-gradient(90deg,#62ed8e0b 1px,transparent 1px); background-size:23px 23px; mask-image:linear-gradient(90deg,transparent,#000) }
+.brand-orbit { position:absolute; width:88%; aspect-ratio:1; border:1px solid #5ab99138; border-radius:50%; z-index:0; box-shadow:0 0 0 17px #67ca9410,0 0 0 35px #67ca9408 }
+.brand-devchat .brand-product img { filter:drop-shadow(0 0 18px #04ef642c) }
+.brand-seal { position:absolute; right:0; top:9%; font:600 clamp(8px,1.55cqi,11px)/1 var(--mono); letter-spacing:.1em; color:var(--brand-accent); opacity:.76 }
+.brand-easy { --brand-accent:#84e2d5; background:linear-gradient(120deg,#101c26,#152e38) }
+.brand-easy:before { content:""; position:absolute; inset:0; opacity:.45; background:repeating-linear-gradient(30deg,transparent 0 30px,#82d8d411 31px 32px),repeating-linear-gradient(150deg,transparent 0 30px,#82d8d411 31px 32px); mask-image:linear-gradient(90deg,transparent,#000) }
+.brand-easy .brand-orbit { width:67%; border-radius:12%; transform:rotate(30deg); border-color:#80dad64d; box-shadow:0 0 0 13px #7ddad412,0 0 0 25px #7ddad409 }
+.brand-easy .brand-product img { border-radius:15%; box-shadow:0 10px 26px #06151d7a }
+.brand-languages { display:flex; gap:clamp(4px,1.1cqi,7px); font:600 clamp(8px,1.7cqi,11px)/1.1 var(--mono); color:#e2eee9 }
+.brand-languages b { padding:4px 6px; border:1px solid #a3d6d738; border-radius:3px; font-weight:600 }
+.brand-languages b:nth-child(1) {color:#ff9b63}
+.brand-languages b:nth-child(2) {color:#83cbff}
+.brand-languages b:nth-child(3) {color:#f6dd64}
+.brand-languages b:nth-child(4) {color:#a8efbc}
+.brand-atlas { --brand-accent:#c8343c; background:#f4f3ef; color:#1c2322 }
+.brand-atlas .brand-copy { width:47%; gap:clamp(5px,1.4cqi,9px) }
+.atlas-logotype { font:400 clamp(40px,12.5cqi,83px)/.86 Georgia,serif; letter-spacing:-.075em }
+.atlas-logotype span { color:#c8343c }
+.brand-atlas .brand-tagline { font:italic 400 clamp(13px,3cqi,21px)/1.1 Georgia,serif; color:#c8343c }
+.atlas-stats { display:flex; gap:clamp(6px,1.8cqi,13px); border-top:1px solid #c6ccc7; padding-top:5px }
+.atlas-stats span { display:grid; gap:2px; font:600 clamp(7px,1.35cqi,10px)/1.1 var(--mono); white-space:nowrap; color:#4c5853 }
+.atlas-stats b { color:#272d2b; font:400 clamp(17px,3.6cqi,24px)/1 Georgia,serif }
+.brand-atlas .brand-product { inset:0 0 0 49%; background:#eef1ed; overflow:hidden }
+.brand-atlas .brand-product img { width:100%; height:100%; max-height:none; object-fit:contain }
+@media (prefers-reduced-motion:no-preference) {
+  .brand-product img { transition:transform .7s var(--ease) }
+  .cover:is(:hover,:focus-visible) .brand-product img { transform:scale(1.06) }
+}
+@media (max-width:480px) {
+  .brand-copy { left:5%; width:56% }
+  .brand-languages b { padding:3px 4px }
+  .atlas-stats { gap:5px }
+  .atlas-stats span { font-size:7px }
+}
 .signal-poster { position:absolute; inset:0; display:block; overflow:hidden; container-type:inline-size; background:#0b1215; text-align:left; isolation:isolate }
 .signal-poster > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:61% center; z-index:-2 }
 .signal-poster::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#070a0de8 0%,#080b0bbf 30%,#0c101231 66%,transparent),linear-gradient(0deg,#070a0de0,transparent 34%) }

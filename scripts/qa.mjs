@@ -140,7 +140,7 @@ async function inspect(device){
       for(const control of [cover,card.locator(".project-foot button")]){
         const label=await control.getAttribute("aria-label");
         assert.ok(label.includes(name));
-        if(name==="DEAD SIGNAL" && await control.evaluate(el=>el.classList.contains("cover"))) assert.match(label,/^03 – View DEAD SIGNAL details$/);
+        if(["DevChat","Easy Learn","DEAD SIGNAL","Interactive Atlas"].includes(name) && await control.evaluate(el=>el.classList.contains("cover"))) assert.ok(label.startsWith(String(i+1).padStart(2,"0")+" – View "+name+" details"));
         else assert.ok(label.includes((await control.textContent()).trim()));
       }
       assert.equal(await card.locator(".project-links a[href^='https://github.com/'][aria-label]").count(),1);

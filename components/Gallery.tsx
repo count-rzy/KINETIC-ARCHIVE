@@ -30,13 +30,36 @@ function Credit({ item }: { item: Project }) {
     </strong>}
     {item.credit}
     {item.id === "future-me" && <> · <Outside href={local("/work/future-me-LICENSE.txt")}>MIT license</Outside></>}
-    {item.id === "atlas" && <> · <Outside href="https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg">Original</Outside>
-      {" · "}<Outside href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</Outside></>}
+    {item.id === "atlas" && <> · <Outside href="https://www.naturalearthdata.com/about/terms-of-use/">Map data</Outside> · <Outside href={local("/work/atlas-LICENSE.txt")}>License</Outside></>}
+    {item.id === "devchat" && <> · <Outside href={local("/work/devchat-LICENSE.txt")}>License</Outside> · <Outside href="https://github.com/count-rzy/DevChat/blob/main/TRADEMARK.md">Brand policy</Outside></>}
+    {item.id === "easy-learn" && <> · <Outside href={local("/work/easy-learn-LICENSE.txt")}>License</Outside></>}
     {item.id === "dead-signal" && <> · <Outside href={local("/work/dead-signal-LICENSE.txt")}>License</Outside>
       {" · "}<Outside href={local("/work/dead-signal-NOTICE.txt")}>Notice</Outside>
       {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/docs/chapter-ii/bodycam/receiver.jpg">Chapter II capture</Outside>
       {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/below/CREDITS.md">Asset credits</Outside></>}
   </figcaption>;
+}
+
+function BrandPoster({ item }: { item: Project }) {
+  const brand = item.brand!;
+  return <span className={"brand-poster brand-" + brand.theme}>
+    {brand.theme === "atlas" ? <span className="brand-product">
+      <img loading="lazy" decoding="async" src={local(brand.preview!)} alt="Map of the European regions, taken from Nice Atlas"/>
+    </span> : <span className="brand-product">
+      <span className="brand-orbit" aria-hidden="true"/>
+      <img loading="lazy" decoding="async" src={local(brand.mark!)} alt={item.name + " original logo"}/>
+      <span className="brand-seal" aria-hidden="true">{brand.theme === "devchat" ? "DC / 01" : "EL / 04"}</span>
+    </span>}
+    <span className="brand-copy" aria-hidden="true">
+      <span className="brand-kicker">{brand.theme === "devchat" ? "PRIVATE MESSENGER" : brand.theme === "easy" ? "THE CODING ADVENTURE" : "DISCOVER THE WORLD"}</span>
+      {brand.theme === "atlas" ? <span className="atlas-logotype">Атлас<span>.</span></span> :
+        <strong className="brand-wordmark">{brand.theme === "devchat" ? <>Dev<span>Chat</span></> : <>easy<span>learn</span></>}</strong>}
+      <span className="brand-tagline">{brand.label}</span>
+      {brand.theme === "easy" ? <span className="brand-languages"><b>HTML</b><b>CSS</b><b>JS</b><b>PY</b></span> :
+        brand.theme === "atlas" ? <span className="atlas-stats"><span><b>03</b> CONTINENTS</span><span><b>12</b> REGIONS</span><span><b>55</b> COUNTRIES</span></span> :
+        <span className="brand-edition"><i/> INVITE ONLY / LIQUID GLASS</span>}
+    </span>
+  </span>;
 }
 
 function SignalPoster({ item }: { item: Project }) {
@@ -297,7 +320,7 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
               <button className={item.id === "future-me" ? "cover future-cover" : "cover"}
                 aria-label={number(i + 1) + " – View " + item.name + " details"} aria-haspopup="dialog"
                 onClick={() => select(item)}>
-                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalPoster item={item}/> :
+                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalPoster item={item}/> : "brand" in item ? <BrandPoster item={item}/> :
                   <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt}/>}
                 <span className="mono">{number(i + 1)}</span><i><Plus size={21}/></i>
               </button>

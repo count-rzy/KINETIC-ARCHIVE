@@ -21,6 +21,11 @@ async function checks() {
     assert.match(item.source, /^https:\/\/github\.com\//);
     assert.ok(item.stack.length && item.summary && item.status && item.insight && item.alt);
     assert.ok(existsSync("public" + item.image));
+    if (item.brand) {
+      if (item.brand.preview) assert.ok(existsSync("public" + item.brand.preview));
+      assert.ok(item.brand.mark || item.brand.preview);
+      if (item.brand.mark) assert.ok(existsSync("public" + item.brand.mark));
+    }
     for (const { href } of item.links) assert.match(href, /^(https:\/\/|\/archive\/$)/);
   }
   assert.ok(projectList.find(p => p.id === "easy-learn")?.team);
