@@ -34,22 +34,38 @@ function Credit({ item }: { item: Project }) {
       {" · "}<Outside href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</Outside></>}
     {item.id === "dead-signal" && <> · <Outside href={local("/work/dead-signal-LICENSE.txt")}>License</Outside>
       {" · "}<Outside href={local("/work/dead-signal-NOTICE.txt")}>Notice</Outside>
-      {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/docs/chapter-ii/bodycam/gate.jpg">Chapter II capture</Outside>
+      {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/docs/chapter-ii/bodycam/receiver.jpg">Chapter II capture</Outside>
       {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/below/CREDITS.md">Asset credits</Outside></>}
   </figcaption>;
 }
 
-function SignalArt({ item }: { item: Project }) {
-  return <span className="signal-art">
-    <span className="signal-panel signal-first">
-      <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt} width="1280" height="720"/>
-      <span className="signal-label">I / PSX</span>
+function SignalPoster({ item }: { item: Project }) {
+  // A single full-bleed gameplay frame, presented as a theatrical title card.
+  return <span className="signal-poster">
+    <img loading="lazy" decoding="async" src={local(item.chapterTwo!.image)} alt={item.chapterTwo!.alt} width="1280" height="720"/>
+    <span className="signal-frequency" aria-hidden="true">
+      <svg width="24" height="16" viewBox="0 0 24 16" fill="none"><path d="M0 8h3l2-4 3 9 3-12 3 14 3-10 2 3h5" stroke="currentColor" strokeWidth="1.3"/></svg>
+      87.6 MHz
     </span>
-    <span className="signal-panel signal-second">
-      <img loading="lazy" decoding="async" src={local(item.chapterTwo!.image)} alt={item.chapterTwo!.alt} width="1280" height="720"/>
-      <span className="signal-label">II / BODYCAM</span>
+    <span className="signal-poster-copy" aria-hidden="true">
+      <span className="signal-edition">TWO CHAPTERS / ONE FREQUENCY</span>
+      <strong className="signal-title">DEAD<span>SIGNAL</span></strong>
+      <span className="signal-index"><span>I <b>RELAY 07</b></span><span>II <b>BELOW THE SIGNAL</b></span></span>
     </span>
   </span>;
+}
+
+function SignalChapters({ item }: { item: Project }) {
+  return <div className="signal-chapters">
+    <div className="signal-chapter">
+      <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt} width="1280" height="720"/>
+      <span>CHAPTER I <strong>RELAY 07 / PSX</strong></span>
+    </div>
+    <div className="signal-chapter">
+      <img loading="lazy" decoding="async" src={local(item.chapterTwo!.image)} alt={item.chapterTwo!.alt} width="1280" height="720"/>
+      <span>CHAPTER II <strong>BELOW THE SIGNAL / BODYCAM</strong></span>
+    </div>
+  </div>;
 }
 
 function FutureArt({ item }: { item: Project }) {
@@ -98,7 +114,7 @@ export function ProjectDetails({ item, close }: { item: Project; close: () => vo
   return <Dialog close={close} label={"Project / " + number(projects.findIndex(p => p.id === item.id) + 1)}>
     <div className={future ? "detail future-detail" : "detail"}>
       <figure>
-        {future ? <FutureArt item={item}/> : item.chapterTwo ? <SignalArt item={item}/> : <img src={local(item.image)} alt={item.alt}/>}
+        {future ? <FutureArt item={item}/> : item.chapterTwo ? <SignalChapters item={item}/> : <img src={local(item.image)} alt={item.alt}/>}
         <Credit item={item}/>
       </figure>
       <div>
@@ -281,7 +297,7 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
               <button className={item.id === "future-me" ? "cover future-cover" : "cover"}
                 aria-label={number(i + 1) + " – View " + item.name + " details"} aria-haspopup="dialog"
                 onClick={() => select(item)}>
-                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalArt item={item}/> :
+                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalPoster item={item}/> :
                   <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt}/>}
                 <span className="mono">{number(i + 1)}</span><i><Plus size={21}/></i>
               </button>

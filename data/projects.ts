@@ -68,7 +68,7 @@ export const projects = [
     ],
     image: "/work/dead-signal.jpg",
     alt: "DEAD SIGNAL title artwork with a moonlit forest and a red relay tower",
-    chapterTwo: { image: "/work/dead-signal-ii.webp", alt: "Below the Signal gameplay capture: illuminated bunker airlock and industrial controls" },
+    chapterTwo: { image: "/work/dead-signal-ii.webp", alt: "Below the Signal gameplay capture: underground receiver room with industrial cabinets and blue overhead lighting" },
     credit: "Chapter I cover and Chapter II gameplay capture © 2026 Suren Ayvazyan · Apache 2.0",
   },
   {

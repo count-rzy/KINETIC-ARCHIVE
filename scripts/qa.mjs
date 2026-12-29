@@ -139,7 +139,9 @@ async function inspect(device){
       const card=cards.nth(i), cover=card.locator(".cover"), last=i===names.length-1, future=name==="FUTURE / ME";
       for(const control of [cover,card.locator(".project-foot button")]){
         const label=await control.getAttribute("aria-label");
-        assert.ok(label.includes(name) && label.includes((await control.textContent()).trim()));
+        assert.ok(label.includes(name));
+        if(name==="DEAD SIGNAL" && await control.evaluate(el=>el.classList.contains("cover"))) assert.match(label,/^03 – View DEAD SIGNAL details$/);
+        else assert.ok(label.includes((await control.textContent()).trim()));
       }
       assert.equal(await card.locator(".project-links a[href^='https://github.com/'][aria-label]").count(),1);
       await decode(cover);
@@ -168,8 +170,8 @@ async function inspect(device){
       assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await decode(panel);
       if(name==="DEAD SIGNAL"){
-        assert.equal(await cover.locator(".signal-panel img").count(),2);
-        assert.equal(await panel.locator(".signal-panel img").count(),2);
+        assert.equal(await cover.locator(".signal-poster img").count(),1);
+        assert.equal(await panel.locator(".signal-chapter img").count(),2);
         assert.match(await panel.textContent(),/Below the Signal/);
       }
       if(!i || future || last || name==="Ventum" || name==="DEAD SIGNAL"){

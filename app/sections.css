@@ -22,23 +22,31 @@
 .cover i { bottom:16px; right:16px; width:42px; height:42px; transition:background .3s, transform .35s }
 .cover:is(:hover,:focus-visible) > img { transform:scale(1.045) }
 .cover:is(:hover,:focus-visible) i { background:#135fee; transform:rotate(90deg) }
-.signal-art { display:grid; grid-template-columns:57% 43%; width:100%; aspect-ratio:1.875; overflow:hidden; background:#090f17 }
-.cover .signal-art { position:absolute; inset:0; height:100%; aspect-ratio:auto }
-.signal-panel { position:relative; display:block; min-width:0; overflow:hidden }
-.signal-panel img { display:block; width:100%; height:100%; object-fit:cover; border-radius:0 }
-.signal-first img { object-position:left center }
-.signal-second { border-left:1px solid #d6a96d90 }
-.signal-second img { object-position:center }
-.signal-label { position:absolute; padding:5px 7px; background:#080b12e8; color:#fff; font:600 clamp(10px,.85vw,13px)/1.2 var(--mono); letter-spacing:.035em; white-space:nowrap }
-.signal-first .signal-label { left:8px; bottom:8px }
-.signal-second .signal-label { right:8px; top:8px }
-.detail .signal-art { border-radius:10px; max-height:36svh }
-.detail .signal-panel img { object-fit:cover; height:100%; max-height:none }
+.signal-poster { position:absolute; inset:0; display:block; overflow:hidden; container-type:inline-size; background:#0b1215; text-align:left; isolation:isolate }
+.signal-poster > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:61% center; z-index:-2 }
+.signal-poster::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#070a0de8 0%,#080b0bbf 30%,#0c101231 66%,transparent),linear-gradient(0deg,#070a0de0,transparent 34%) }
+.signal-frequency { position:absolute; right:clamp(12px,3cqi,20px); top:clamp(12px,3cqi,20px); display:flex; align-items:center; gap:7px; color:#eee3d7; font:600 clamp(10px,2.1cqi,13px)/1 var(--mono); letter-spacing:.1em; text-shadow:0 2px 8px #000 }
+.signal-frequency svg { color:#e65743; flex:none }
+.signal-poster-copy { position:absolute; left:clamp(15px,5cqi,32px); bottom:clamp(12px,4cqi,26px); right:60px; display:flex; flex-direction:column; justify-content:flex-end; gap:clamp(6px,1.4cqi,10px) }
+.signal-edition { font:600 clamp(9px,1.8cqi,12px)/1.2 var(--mono); letter-spacing:.12em; color:#ded6ca }
+.signal-title { display:block; font:750 clamp(32px,11cqi,72px)/.83 var(--display); color:#f1ece1; letter-spacing:-.055em; text-shadow:0 3px 16px #0009 }
+.signal-title > span { display:block; color:#e9503e }
+.signal-index { display:grid; gap:5px; margin-top:clamp(3px,1.4cqi,9px); font:600 clamp(9px,1.75cqi,12px)/1.15 var(--mono); color:#eeb39c; letter-spacing:.055em }
+.signal-index > span { display:flex; align-items:baseline; gap:9px }
+.signal-index b { font-weight:500; color:#f3eae0 }
+.signal-chapters { display:grid; gap:14px }
+.signal-chapter { min-width:0; border:1px solid var(--rule); overflow:hidden; border-radius:8px; background:#080e19 }
+.detail .signal-chapter img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; max-height:28svh; border-radius:0 }
+.signal-chapter > span { padding:8px 10px; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:5px; font:500 10px/1.4 var(--mono); color:var(--muted); letter-spacing:.06em }
+.signal-chapter strong { font-weight:600; color:#e9e6df }
 @media (prefers-reduced-motion:no-preference) {
-  .signal-panel img { transition:transform .7s var(--ease) }
-  .cover:is(:hover,:focus-visible) .signal-panel img { transform:scale(1.035) }
+  .signal-poster > img { transition:transform .85s var(--ease) }
+  .cover:is(:hover,:focus-visible) .signal-poster > img { transform:scale(1.045) }
 }
-
+@media (max-width:370px) {
+  .signal-poster-copy { right:62px }
+  .signal-title { font-size:clamp(28px,11cqi,42px) }
+}
 .project :is(a, button):focus-visible { outline-offset:-3px }
 .project-title { margin:clamp(16px,1.6vw,34px) 0 9px; flex-wrap:wrap }
 .status { color:var(--cyan); letter-spacing:.045em; font-size:clamp(10px,.74vw,14px) }
