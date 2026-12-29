@@ -15,7 +15,7 @@
 .hero-layout { min-height:max(100svh,650px); display:grid; align-items:center; grid-template-columns:1fr 1fr; grid-template-rows:1fr var(--base); padding-top:var(--head); position:relative }
 .hero-copy { grid-column:1; grid-row:1; position:relative; z-index:2; width:max-content; padding:36px 0 }
 .eyebrow { display:flex; gap:14px; align-items:center; width:max-content; color:#b6c7e4; font-size:clamp(12px,.92vw,17px); letter-spacing:.13em }
-.eyebrow i { width:27px; height:1em; background:repeating-linear-gradient(to right,#338aff 0 5px,transparent 5px 9px); transform:skewX(-24deg); margin-left:3px; margin-right:2px }
+.hero-orbit { display:block; width:30px; height:18px; flex:none; margin-left:2px; margin-right:0; color:#459bff; overflow:visible }
 .eyebrow span { color:#567294 }
 .hero h1 { font-size:min(9.36vw,max(15.6svh,96px),183px); font-weight:700; letter-spacing:-.051em; line-height:.92; margin:.215em 0 .22em -.055em; text-transform:uppercase; color:#f6f8ff }
 .hero h1 i, #contact h2 i { display:inline-block; width:.112em; aspect-ratio:1; margin-left:.055em; background:var(--blue) }
