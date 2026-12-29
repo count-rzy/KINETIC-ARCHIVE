@@ -67,9 +67,11 @@
   .atlas-stats { gap:5px }
   .atlas-stats span { font-size:7px }
 }
-.kinetic-poster { position:absolute; inset:0; display:block; container-type:size; isolation:isolate; overflow:hidden; background:#070f1b; text-align:left; color:#eff7ff }
-.kinetic-print { position:absolute; top:0; right:0; width:77%; height:100%; object-fit:cover; object-position:56% 52%; z-index:-2 }
-.kinetic-poster:before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#070f1b 0%,#070f1bf2 25%,#071222be 39%,#07122235 57%,transparent 78%); pointer-events:none }
+.kinetic-poster { position:absolute; inset:0; display:block; container-type:size; isolation:isolate; overflow:hidden; background:radial-gradient(ellipse at 77% 50%,#162b48 0%,#0b1728 35%,#070f1b 71%); text-align:left; color:#eff7ff }
+.kinetic-figure { position:absolute; top:0; bottom:0; right:8%; width:44%; display:grid; place-items:center; z-index:-1 }
+.kinetic-figure-dial { position:absolute; width:min(92%,94cqh); aspect-ratio:1; border:1px solid #76bdff36; border-radius:50%; background:repeating-conic-gradient(from 0deg,#6aafed22 0deg 1deg,transparent 1deg 12deg); mask-image:radial-gradient(circle,#0000 64%,#000 65%,#000 70%,#0000 71%); pointer-events:none }
+.kinetic-print { position:relative; display:block; width:min(100%,100cqh); aspect-ratio:1; object-fit:contain; z-index:1; filter:drop-shadow(0 6px 16px #0509116e) }
+.kinetic-poster:before { content:""; position:absolute; inset:0; z-index:-2; background-image:linear-gradient(#6db9ff08 1px,transparent 1px),linear-gradient(90deg,#6db9ff08 1px,transparent 1px); background-size:25px 25px; mask-image:linear-gradient(90deg,transparent,#000 67%); pointer-events:none }
 .kinetic-poster:after { content:""; position:absolute; inset:0; border:1px solid #56aafd40; pointer-events:none; z-index:2 }
 .kinetic-poster-copy { position:absolute; left:5.5%; bottom:11%; display:flex; flex-direction:column; align-items:flex-start; gap:clamp(5px,3cqh,11px); max-width:82%; text-shadow:0 2px 12px #071222d9 }
 .kinetic-poster-kicker { display:flex; align-items:center; gap:7px; font:500 clamp(8px,1.6cqi,11px)/1.2 var(--mono); letter-spacing:.11em; color:#93d8ff; white-space:nowrap }
@@ -88,7 +90,7 @@
   .kinetic-poster-copy { bottom:12%; gap:8px }
   .kinetic-poster-title { font-size:clamp(26px,12cqi,44px) }
   .kinetic-poster-caption { max-width:100% }
-  .kinetic-print { width:88%; object-position:70% 55% }
+  .kinetic-figure { width:48%; right:2%; top:7%; bottom:14% }
 }
 @font-face {
   font-family:"Last Train Pixel"; src:url("/work/last-train-press-start.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap;
