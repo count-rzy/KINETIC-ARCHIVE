@@ -1,41 +1,50 @@
-/* Craft: a compact engineering plate, not an additional navigation control. */
+/* Editorial index: no new card or competing illustration. */
 .craft-intro { min-width:0; }
-.craft-diagram { max-width:414px; width:100%; margin:clamp(28px,5vh,60px) 0 0; border:1px solid #adc6fa24; color:#8ba5c9; background:radial-gradient(ellipse at 30% 45%,#11305e35,transparent 68%); }
-.craft-diagram svg { display:block; width:100%; height:auto; overflow:visible; }
-.craft-diagram figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:12px; border-top:1px solid #adc6fa24; padding:10px 16px; font-size:clamp(9px,.76vw,12px); letter-spacing:.055em; }
-.craft-diagram figcaption b { color:#76bdff; }
-.craft-diagram-caption { color:#c1d3ed; text-align:right; }
-.craft-branch { stroke:#4c6f9a; stroke-opacity:.34; stroke-width:1; transition:stroke .25s,stroke-opacity .25s; }
-.craft-node { fill:#0b1527; stroke:#45638c; stroke-width:1; transition:fill .3s,stroke .3s; }
-.craft-node-number { fill:#728fb9; font:500 7px var(--mono); }
-.craft-connections [data-selected=true] .craft-node { fill:#153b69; stroke:#81c8ff; }
-.craft-connections [data-selected=true] .craft-node-number { fill:#e4f3ff; }
-.craft-connections [data-selected=true] .craft-branch { stroke:#62b3ff; stroke-opacity:.8; }
-.craft-signal { stroke:#9dd9ff; stroke-width:1.8; stroke-dasharray:.04 1; stroke-dashoffset:0; opacity:0; }
+.craft-index { max-width:342px; width:100%; margin:clamp(25px,4vh,52px) 0 0; }
+.craft-index-number { display:flex; align-items:baseline; gap:12px; color:#80c3ff; line-height:.8; }
+.craft-index-number > span { display:block; font:600 clamp(98px,12vw,176px)/.85 var(--display); letter-spacing:-.025em; color:transparent; -webkit-text-stroke:1px #69b4ff90; }
+.craft-index-number small { font:500 13px/1.2 var(--mono); color:#7891b4; letter-spacing:.08em; }
+.craft-index-track { margin-top:20px; display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+.craft-index-track span { position:relative; height:2px; background:#adc6fa26; }
+.craft-index-track span::after { content:""; position:absolute; inset:0; transform-origin:left; transform:scaleX(0); background:#65baff; }
+.craft-index-track span[data-visited=true]::after { transform:scaleX(1); opacity:.3; }
+.craft-index-track span[data-current=true]::after { transform:scaleX(1); opacity:1; }
+.craft-index-caption { color:#9cb6d9; margin-top:11px; font-size:11px; }
+.practices summary { position:relative; isolation:isolate; -webkit-tap-highlight-color:transparent; }
+.practices summary::before { content:""; position:absolute; inset:5px -12px; z-index:-1; background:linear-gradient(90deg,#3284ff11,#3284ff03 76%,transparent); opacity:0; pointer-events:none; border-radius:2px; }
+.practices summary h3 { color:inherit; }
+.practices summary .mono { color:#65baff; }
 .practices details[open] summary { color:#f3f7ff; }
-.practices summary:focus-visible { outline-offset:2px; color:var(--cyan); }
+.practices summary:is(:hover,:focus-visible) { color:#83c8ff; }
+.practices summary:focus-visible { outline-offset:2px; }
+.practices summary:is(:hover,:focus-visible)::before { opacity:1; }
+.practices summary svg { padding:1px; box-sizing:content-box; }
+.practices summary:is(:hover,:focus-visible) svg { color:#c7e9ff; filter:drop-shadow(0 0 5px #3284ff80); }
 @media(prefers-reduced-motion:no-preference) {
   #craft[data-visible=true] .craft-intro { animation:craft-appear .65s var(--ease) both; }
-  #craft[data-visible=true] .practices details { animation:craft-appear .58s var(--ease) both; animation-delay:calc(var(--craft-index,0)*70ms); }
-  .craft-diagram[data-visible=true] .craft-diagram-rotor { transform-origin:0 0; animation:craft-orbit 16s linear infinite; }
-  .craft-diagram[data-visible=true] .craft-glyph path { stroke-dasharray:1; animation:craft-trace .72s var(--ease) both; }
-  .craft-diagram[data-visible=true] .craft-glyph path:nth-child(2) { animation-delay:.1s; }
-  .craft-diagram[data-visible=true] .craft-signal { animation:craft-transit 2.5s linear infinite; }
-  .craft-diagram[data-visible=true] .craft-diagram-caption { animation:craft-caption .32s var(--ease) both; }
+  #craft[data-visible=true] .practices details { animation:craft-appear .58s var(--ease) both; animation-delay:calc(var(--craft-index,0)*65ms); }
+  .craft-index[data-visible=true] .craft-index-number { animation:craft-index-in .5s var(--ease) both; }
+  .craft-index-track span::after { transition:transform .45s var(--ease),opacity .35s ease; }
+  .craft-index[data-visible=true] .craft-index-caption { animation:craft-caption .38s var(--ease) both; }
+  .practices summary { transition:color .32s cubic-bezier(.22,.72,.2,1); }
+  .practices summary::before { transition:opacity .32s cubic-bezier(.22,.72,.2,1); }
+  .practices summary h3,.practices summary .mono { transform-origin:left center; transition:transform .36s cubic-bezier(.22,.72,.2,1),color .32s ease; }
+  .practices summary svg { transition:transform .4s cubic-bezier(.22,.72,.2,1),color .32s ease,filter .32s ease; }
+  .practices summary:is(:hover,:focus-visible) h3 { transform:translateX(6px); }
+  .practices summary:is(:hover,:focus-visible) .mono { transform:translateX(2px); }
+  .practices summary:active h3 { transform:translateX(3px) scale(.986); transition-duration:.12s; }
+  .practices summary:active svg { transform:scale(.86); transition-duration:.12s; }
+  .practices details[open] summary:active svg { transform:rotate(45deg) scale(.86); }
 }
-@keyframes craft-orbit { to {transform:rotate(360deg)} }
-@keyframes craft-trace { from {stroke-dashoffset:1;opacity:.2} to {stroke-dashoffset:0;opacity:1} }
-@keyframes craft-transit { 0% {stroke-dashoffset:.06;opacity:0} 9% {opacity:1} 90% {opacity:1} 100% {stroke-dashoffset:-1;opacity:0} }
+@keyframes craft-index-in { from {opacity:.18;transform:translateY(12px)} to {opacity:1;transform:none} }
 @keyframes craft-caption { from {opacity:.25;transform:translateY(4px)} to {opacity:1;transform:none} }
 @keyframes craft-appear { from {opacity:.35;transform:translateY(13px)} to {opacity:1;transform:none} }
 @media(max-width:900px) {
-  .craft-diagram { margin-top:24px; max-width:360px; }
-  .craft-diagram figcaption { padding:8px 12px; }
-}
-@media(max-width:560px) {
-  .craft-diagram { width:min(100%,320px); }
-  .craft-diagram svg { max-height:174px; }
+  .craft-index { margin-top:24px; max-width:260px; }
+  .craft-index-number > span { font-size:clamp(76px,13vw,108px); }
+  .craft-index-track { margin-top:12px; }
+  .practices summary::before { inset:4px -5px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .craft-diagram *,.practices summary svg { transition:none!important; animation:none!important; }
+  .craft-index *, .practices summary, .practices summary::before, .practices summary h3,.practices summary .mono,.practices summary svg { transition:none!important; animation:none!important; }
 }
