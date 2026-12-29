@@ -176,14 +176,20 @@ export function Stage({ reduced, paused, sound }: StageProps) {
 }
 
 export function Hero({ reduced, paused, sound }: StageProps) {
+  const orbitRef = useRef<SVGSVGElement>(null);
+  const orbitVisible = useVisible(orbitRef);
+  const orbitActive = orbitVisible && !reduced && !paused;
   return <section id="home" tabIndex={-1} className="hero" aria-labelledby="identity">
     <div className="shell hero-layout">
       <div className="hero-copy">
         <div className="eyebrow mono">
-          <svg className="hero-orbit" viewBox="0 0 30 18" fill="none" aria-hidden="true" focusable="false">
+          <svg ref={orbitRef} className="hero-orbit" viewBox="0 0 30 18" fill="none" aria-hidden="true" focusable="false">
             <ellipse cx="14" cy="9" rx="12.5" ry="5.5" transform="rotate(-29 14 9)" stroke="currentColor" strokeWidth="1.5"/>
             <circle cx="14" cy="9" r="2.5" fill="currentColor"/>
-            <circle cx="24" cy="3" r="1.8" fill="#d7eaff"/>
+            {orbitActive ? <circle key="moving" className="hero-orbit-satellite" cx="0" cy="0" r="1.8" fill="#d7eaff">
+              <animateMotion dur="7s" repeatCount="indefinite"
+                path="M24.933 2.94 A12.5 5.5 -29 1 1 3.067 15.06 A12.5 5.5 -29 1 1 24.933 2.94"/>
+            </circle> : <circle key="still" className="hero-orbit-satellite" cx="24.933" cy="2.94" r="1.8" fill="#d7eaff"/>}
           </svg>
           {profile.alias} <span>/</span> {profile.handle}</div>
         <h1 id="identity" aria-label={profile.name}>Suren<br/>Ayvazyan<i aria-hidden/></h1>
