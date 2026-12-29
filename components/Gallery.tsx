@@ -31,6 +31,7 @@ function Credit({ item }: { item: Project }) {
     {item.credit}
     {item.id === "future-me" && <> · <Outside href={local("/work/future-me-LICENSE.txt")}>MIT license</Outside></>}
     {item.id === "atlas" && <> · <Outside href="https://www.naturalearthdata.com/about/terms-of-use/">Map data</Outside> · <Outside href={local("/work/atlas-LICENSE.txt")}>License</Outside></>}
+    {item.id === "last-train" && <> · <Outside href="https://github.com/count-rzy/diamondtime-train/blob/v1.5.0/front/public/art/rail-bridge.png">Original bridge art</Outside> · <Outside href={local("/work/last-train-LICENSE.txt")}>License</Outside> · <Outside href={local("/work/last-train-font-OFL.txt")}>Font license</Outside></>}
     {item.id === "devchat" && <> · <Outside href={local("/work/devchat-LICENSE.txt")}>License</Outside> · <Outside href="https://github.com/count-rzy/DevChat/blob/main/TRADEMARK.md">Brand policy</Outside></>}
     {item.id === "easy-learn" && <> · <Outside href={local("/work/easy-learn-LICENSE.txt")}>License</Outside></>}
     {item.id === "dead-signal" && <> · <Outside href={local("/work/dead-signal-LICENSE.txt")}>License</Outside>
@@ -59,6 +60,20 @@ function BrandPoster({ item }: { item: Project }) {
         brand.theme === "atlas" ? <span className="atlas-stats"><span><b>03</b> CONTINENTS</span><span><b>12</b> REGIONS</span><span><b>55</b> COUNTRIES</span></span> :
         <span className="brand-edition"><i/> INVITE ONLY / LIQUID GLASS</span>}
     </span>
+  </span>;
+}
+
+function TrainPoster() {
+  return <span className="train-poster">
+    <img className="train-panorama" loading="lazy" decoding="async" src={local("/work/last-train-bridge.webp")}
+      alt="Original Last Train pixel-art railway bridge at twilight"/>
+    <span className="train-ticket" aria-hidden="true">
+      <span className="train-ticket-top"><span>ONE-WAY / CARRIAGE 01</span><img src={local("/work/last-train-mark.png")} alt="" width="32" height="32"/></span>
+      <strong className="train-ticket-title">LAST<span>TRAIN</span></strong>
+      <span className="train-ticket-tagline">One quiet mile at a time.</span>
+      <span className="train-ticket-route"><span>DEPARTURE</span><span className="train-ticket-track"/><span>ARRIVAL</span></span>
+    </span>
+    <span aria-hidden="true" className="train-stub">LT / V1.5.0</span>
   </span>;
 }
 
@@ -320,7 +335,7 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
               <button className={item.id === "future-me" ? "cover future-cover" : "cover"}
                 aria-label={number(i + 1) + " – View " + item.name + " details"} aria-haspopup="dialog"
                 onClick={() => select(item)}>
-                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalPoster item={item}/> : "brand" in item ? <BrandPoster item={item}/> :
+                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalPoster item={item}/> : item.id === "last-train" ? <TrainPoster/> : "brand" in item ? <BrandPoster item={item}/> :
                   <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt}/>}
                 <span className="mono">{number(i + 1)}</span><i><Plus size={21}/></i>
               </button>

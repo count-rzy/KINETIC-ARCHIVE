@@ -29,6 +29,7 @@ async function checks() {
     for (const { href } of item.links) assert.match(href, /^(https:\/\/|\/archive\/$)/);
   }
   assert.ok(projectList.find(p => p.id === "easy-learn")?.team);
+  for(const asset of ["last-train-bridge.webp","last-train-mark.png","last-train-press-start.woff2","last-train-font-OFL.txt","last-train-LICENSE.txt"]) assert.ok(existsSync("public/work/" + asset));
   const signal = projectList.find(p => p.id === "dead-signal");
   assert.ok(signal?.chapterTwo);
   assert.ok(existsSync("public" + signal.chapterTwo.image));
