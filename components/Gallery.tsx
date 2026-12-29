@@ -63,6 +63,18 @@ function BrandPoster({ item }: { item: Project }) {
   </span>;
 }
 
+function KineticPoster({ item }: { item: Project }) {
+  return <span className="kinetic-poster">
+    <img className="kinetic-print" loading="lazy" decoding="async" src={local(item.image)} alt={item.alt}/>
+    <span className="kinetic-poster-copy" aria-hidden="true">
+      <span className="kinetic-poster-kicker">ACT II <b/> DIGITAL EXHIBITION</span>
+      <strong className="kinetic-poster-title">KINETIC<span><small>//</small> ARCHIVE</span></strong>
+      <span className="kinetic-poster-caption">Shape six prints. Leave with a seventh.</span>
+    </span>
+    <span className="kinetic-plate-index" aria-hidden="true">PLATE 01 <b/> PHASE SHIFT</span>
+  </span>;
+}
+
 function TrainPoster() {
   return <span className="train-poster">
     <img className="train-panorama" loading="lazy" decoding="async" src={local("/work/last-train-depot.webp")}
@@ -341,7 +353,7 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
               <button className={item.id === "future-me" ? "cover future-cover" : "cover"}
                 aria-label={number(i + 1) + " – View " + item.name + " details"} aria-haspopup="dialog"
                 onClick={() => select(item)}>
-                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalPoster item={item}/> : item.id === "last-train" ? <TrainPoster/> : "brand" in item ? <BrandPoster item={item}/> :
+                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalPoster item={item}/> : item.id === "last-train" ? <TrainPoster/> : item.id === "kinetic" ? <KineticPoster item={item}/> : "brand" in item ? <BrandPoster item={item}/> :
                   <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt}/>}
                 <span className="mono">{number(i + 1)}</span><i><Plus size={21}/></i>
               </button>

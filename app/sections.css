@@ -67,6 +67,29 @@
   .atlas-stats { gap:5px }
   .atlas-stats span { font-size:7px }
 }
+.kinetic-poster { position:absolute; inset:0; display:block; container-type:size; isolation:isolate; overflow:hidden; background:#070f1b; text-align:left; color:#eff7ff }
+.kinetic-print { position:absolute; top:0; right:0; width:77%; height:100%; object-fit:cover; object-position:56% 52%; z-index:-2 }
+.kinetic-poster:before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#070f1b 0%,#070f1bf2 25%,#071222be 39%,#07122235 57%,transparent 78%); pointer-events:none }
+.kinetic-poster:after { content:""; position:absolute; inset:0; border:1px solid #56aafd40; pointer-events:none; z-index:2 }
+.kinetic-poster-copy { position:absolute; left:5.5%; bottom:11%; display:flex; flex-direction:column; align-items:flex-start; gap:clamp(5px,3cqh,11px); max-width:82%; text-shadow:0 2px 12px #071222d9 }
+.kinetic-poster-kicker { display:flex; align-items:center; gap:7px; font:500 clamp(8px,1.6cqi,11px)/1.2 var(--mono); letter-spacing:.11em; color:#93d8ff; white-space:nowrap }
+.kinetic-poster-kicker b { display:inline-block; width:13px; height:1px; background:#64bfff }
+.kinetic-poster-title { font:650 clamp(28px,min(11.4cqi,24cqh),66px)/.89 var(--display); letter-spacing:-.065em; display:block; white-space:nowrap; color:#f4f8ff }
+.kinetic-poster-title > span { display:block; color:#a6dbff; font-weight:540; letter-spacing:-.065em }
+.kinetic-poster-title small { font-size:.56em; color:#60aaff; font-weight:500; vertical-align:.14em; letter-spacing:-.14em }
+.kinetic-poster-caption { color:#dae9f5; font:500 clamp(10px,2.3cqi,15px)/1.2 var(--display); letter-spacing:-.02em }
+.kinetic-plate-index { position:absolute; right:5%; top:10%; display:flex; align-items:center; gap:6px; font:500 clamp(7px,1.4cqi,10px)/1.3 var(--mono); letter-spacing:.08em; color:#d6edff; text-shadow:0 1px 5px #071222,0 1px 8px #071222 }
+.kinetic-plate-index b { width:4px; height:4px; background:#66c5ff }
+@media(prefers-reduced-motion:no-preference) {
+  .kinetic-print { transition:transform .85s var(--ease) }
+  .cover:is(:hover,:focus-visible) .kinetic-print { transform:scale(1.04) }
+}
+@media(max-width:480px) {
+  .kinetic-poster-copy { bottom:12%; gap:8px }
+  .kinetic-poster-title { font-size:clamp(26px,12cqi,44px) }
+  .kinetic-poster-caption { max-width:100% }
+  .kinetic-print { width:88%; object-position:70% 55% }
+}
 @font-face {
   font-family:"Last Train Pixel"; src:url("/work/last-train-press-start.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap;
 }
