@@ -65,16 +65,15 @@ function BrandPoster({ item }: { item: Project }) {
 
 function KineticPoster() {
   return <span className="kinetic-poster">
-    <span className="kinetic-figure">
-      <span className="kinetic-figure-dial" aria-hidden="true"/>
-      <img className="kinetic-print" loading="lazy" decoding="async" src={local("/figure-0.webp")} alt="Flux Knot, original chrome sculpture with blue reflections"/>
+    <span className="kinetic-triptych">
+      <span className="kinetic-plate"><img loading="lazy" decoding="async" src={local("/print-2.webp")} alt="Red Matter, a procedural red material study"/><span aria-hidden="true"><b>02</b> RED MATTER</span></span>
+      <span className="kinetic-plate"><img loading="lazy" decoding="async" src={local("/print-3.webp")} alt="Orbital Index, layered silver ellipses"/><span aria-hidden="true"><b>03</b> ORBITAL INDEX</span></span>
+      <span className="kinetic-plate"><img loading="lazy" decoding="async" src={local("/print-4.webp")} alt="Soft Static, a violet generative particle field"/><span aria-hidden="true"><b>04</b> SOFT STATIC</span></span>
     </span>
     <span className="kinetic-poster-copy" aria-hidden="true">
-      <span className="kinetic-poster-kicker">ACT II <b/> DIGITAL EXHIBITION</span>
-      <strong className="kinetic-poster-title">KINETIC<span><small>//</small> ARCHIVE</span></strong>
-      <span className="kinetic-poster-caption">Shape six prints. Leave with a seventh.</span>
+      <span className="kinetic-poster-kicker">ACT II <b/> DIGITAL EXHIBITION / SIX PRINTS</span>
+      <strong className="kinetic-poster-title">KINETIC <small>//</small> ARCHIVE</strong>
     </span>
-    <span className="kinetic-plate-index" aria-hidden="true">FORM 01 <b/> FLUX KNOT</span>
   </span>;
 }
 
