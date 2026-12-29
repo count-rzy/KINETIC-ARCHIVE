@@ -1,3 +1,4 @@
+import { useLocale } from "./Locale";
 import { ArrowUpRight, Github, FolderGit2, Plus, Send } from "lucide-react";
 import { local } from "@/lib/site";
 import { number, profile } from "@/data/profile";
@@ -34,15 +35,16 @@ const practices: { title: string; copy: string; project: ProjectId }[] = [
 ];
 
 export function Craft({ select }: { select: (item: Project) => void }) {
+  const {t} = useLocale();
   return <section id="craft" tabIndex={-1} aria-labelledby="craft-title">
     <div className="shell split">
-      <div><span className="section-tag mono">03 / Craft</span><h2 id="craft-title">How I build</h2></div>
+      <div><span className="section-tag mono">{t("03 / Craft")}</span><h2 id="craft-title">{t("How I build")}</h2></div>
       <div className="practices">
         {practices.map(({ title, copy, project }, i) => {
           const item = projects.find(p => p.id === project)!;
           return <details key={title} open={i === 0}>
-            <summary><span className="mono">{number(i + 1)}</span><h3>{title}</h3><Plus/></summary>
-            <div><p>{copy}</p>
+            <summary><span className="mono">{number(i + 1)}</span><h3>{t(title)}</h3><Plus/></summary>
+            <div><p>{t(copy)}</p>
               <button className="text-link" onClick={() => select(item)} aria-haspopup="dialog">{item.name} <ArrowUpRight size={18}/></button>
             </div>
           </details>;
@@ -53,32 +55,34 @@ export function Craft({ select }: { select: (item: Project) => void }) {
 }
 
 export function LabPreview({ reduced }: { reduced: boolean }) {
+  const {t} = useLocale();
   return <section id="lab" tabIndex={-1} aria-labelledby="lab-title">
     <div className="shell split">
       <div>
-        <span className="section-tag mono">04 / Lab</span>
-        <h2 id="lab-title">Motion lab</h2>
-        <p>Move through the magnetic field with a pointer or the arrow keys. Inside the archive, you can reshape type, play a synth and inspect six procedural prints.</p>
-        <a className="chip" href={local("/archive/")}>Open Kinetic Archive <ArrowUpRight size={18}/></a>
+        <span className="section-tag mono">{t("04 / Lab")}</span>
+        <h2 id="lab-title">{t("Motion lab")}</h2>
+        <p>{t("Move through the magnetic field with a pointer or the arrow keys. Inside the archive, you can reshape type, play a synth and inspect six procedural prints.")}</p>
+        <a className="chip" href={local("/archive/")}>{t("Open Kinetic Archive")} <ArrowUpRight size={18}/></a>
       </div>
       <div className="field-preview">
         <Field reduced={reduced}/>
-        <span className="mono">Magnetic field</span>
+        <span className="mono">{t("Magnetic field")}</span>
       </div>
     </div>
   </section>;
 }
 
 export function Contact() {
+  const {t} = useLocale();
   return <section id="contact" tabIndex={-1} aria-labelledby="contact-title">
     <div className="shell">
-      <span className="section-tag mono">05 / Contact</span>
-      <h2 id="contact-title">Let’s talk<i aria-hidden/></h2>
-      <p>Have a project in mind or a question about the code?</p>
+      <span className="section-tag mono">{t("05 / Contact")}</span>
+      <h2 id="contact-title">{t("Let’s talk")}<i aria-hidden/></h2>
+      <p>{t("Have a project in mind or a question about the code?")}</p>
       <div className="actions">
         <Outside className="primary" href={profile.telegram}><Send size={17}/> Telegram <ArrowUpRight size={17}/></Outside>
         <Outside className="chip" href={profile.github}><Github size={17}/> GitHub <ArrowUpRight size={17}/></Outside>
-        <Outside className="text-link" href={profile.github + "?tab=repositories"}><FolderGit2 size={18}/> Repositories <ArrowUpRight size={16}/></Outside>
+        <Outside className="text-link" href={profile.github + "?tab=repositories"}><FolderGit2 size={18}/> {t("Repositories")} <ArrowUpRight size={16}/></Outside>
       </div>
     </div>
   </section>;

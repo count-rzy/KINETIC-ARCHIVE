@@ -1,13 +1,15 @@
+import { useLocale } from "./Locale";
 import { useId } from "react";
 import { Outside } from "./UI";
 
 const turns = [0, 60, 120, 180, 240, 300];
 
 export function GptGraffiti() {
+  const {t} = useLocale();
   const strand = useId();
 
   return <Outside className="gpt-graffiti" href="https://count-rzy.github.io/GPT-EVOLUTION/"
-    aria-label="GPT // EVOLUTION (opens in a new tab)">
+    aria-label={t("GPT // EVOLUTION (opens in a new tab)")}>
     <svg className="gpt-knot" viewBox="0 0 52 44" fill="none" aria-hidden="true">
       <defs>
         <path id={strand} pathLength="1"

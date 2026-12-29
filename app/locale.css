@@ -1,0 +1,37 @@
+/* Locale controls belong to the portfolio header, not the separate exhibition. */
+.language-switch { position:relative; flex:none; }
+.language-trigger { display:flex; align-items:center; justify-content:center; gap:6px; padding:0 9px; height:44px; color:#b6c7e4; border:1px solid var(--rule); border-radius:11px; }
+.language-trigger:hover,.language-trigger[aria-expanded=true] { border-color:var(--cyan); color:white; background:#287cff12; }
+.language-trigger .mono { font-size:10px; letter-spacing:.05em; }
+.language-flag { display:block; width:21px; height:auto; border-radius:2px; box-shadow:0 0 0 1px #c1d4ff24; flex:none; }
+.language-options { position:absolute; right:0; top:calc(100% + 8px); z-index:25; padding:4px; min-width:158px; background:#0b1323; border:1px solid #adc6fa40; border-radius:12px; box-shadow:0 12px 28px #0009; }
+.language-options button { min-height:44px; display:grid; grid-template-columns:21px 1fr 15px; align-items:center; gap:10px; width:100%; padding:0 10px; text-align:left; white-space:nowrap; border-radius:8px; font-size:13px; color:#b6c7e4; }
+.language-options button[aria-pressed=true] { background:#287cff19; color:var(--cyan); }
+.language-options button:hover,.language-options button:focus-visible { color:white; background:#287cff24; }
+.language-options button svg:last-child:not(.language-flag) { color:var(--cyan); }
+.topbar:has(.language-switch) .header-actions { gap:clamp(10px,1.6vw,27px); }
+html[lang="ru"] .top-links { gap:clamp(17px,2vw,35px); }
+html[lang="ru"] #home h1 { letter-spacing:-.05em; line-height:1.05; font-size:min(8.8vw,max(14.5svh,92px),174px); }
+@media(max-width:760px),(max-width:900px) and (orientation:portrait) {
+  html[lang="ru"] #home h1 { font-size:min(17.4vw,11.5svh,125px); }
+  html[lang="ru"] #home .hero-copy { min-width:0; }
+}
+html[lang="ru"] .hero .disciplines { flex-wrap:wrap; }
+html[lang="ru"] .project-title { align-items:baseline; }
+html[lang="ru"] .brand-tagline { font-size:clamp(10px,2.3cqi,15px); }
+@media(max-width:900px) {
+  .topbar:has(.language-switch) .header-actions { gap:5px; }
+  .language-trigger { padding:0 8px; min-width:44px; }
+  .language-trigger .mono,.language-trigger > svg:not(.language-flag) { display:none; }
+  .language-options { right:0; }
+}
+@media(max-width:370px) {
+  .topbar:has(.language-switch) .reach { display:none; }
+  .topbar:has(.language-switch) .journey { margin-left:7px; }
+  html[lang="ru"] .hero .disciplines { font-size:clamp(12px,3.3vw,17px); }
+
+}
+
+@media(max-width:560px) {
+  html[lang="ru"] #contact h2 { font-size:clamp(43px,15vw,80px); }
+}

@@ -6,6 +6,8 @@ A personal portfolio of full-stack, creative and AI-assisted engineering. The ho
 
 In [Act II](docs/ARCHIVE-SECOND-ACT.md), drag each print to alter its geometry. The six settings shape **Afterimage**, a seventh work you can typeset, bend and save as a PNG in Motion lab.
 
+**Language:** The portfolio supports English (default) and Russian via the header selector; the preference is stored locally. The separate Kinetic Archive exhibition retains its original English interface.
+
 ## Run locally
 
 Use Node.js 22.14+ or 24 with npm. The Pages workflow uses Node 24. Local verification also ran on Windows with Node 26.13.1.

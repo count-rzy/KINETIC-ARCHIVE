@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "./Locale";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AlignCenter, AlignLeft, AlignRight, Download, Pause, Play, RotateCcw } from "lucide-react";
 import { Flip } from "gsap/Flip";
@@ -10,6 +11,7 @@ import type { Sound } from "./Sound";
 gsap.registerPlugin(Flip);
 
 export function Field({reduced}:{reduced:boolean}) {
+  const {t} = useLocale();
   const ref=useRef<HTMLCanvasElement>(null);
   const point=useRef({x:.5,y:.5,force:1});
   const visible=useVisible(ref);
@@ -40,7 +42,7 @@ export function Field({reduced}:{reduced:boolean}) {
     });
     return ()=>{stop();resize.disconnect();};
   },[visible,reduced]);
-  return <canvas ref={ref} className="pad" tabIndex={0} aria-label="Magnetic field. Use arrow keys to move." data-cursor="INSPECT"
+  return <canvas ref={ref} className="pad" tabIndex={0} aria-label={t("Magnetic field. Use arrow keys to move.")} data-cursor="INSPECT"
     onPointerMove={e=>{const b=e.currentTarget.getBoundingClientRect();point.current={x:(e.clientX-b.x)/b.width,y:(e.clientY-b.y)/b.height,force:1};}}
     onPointerLeave={()=>{point.current={x:.5,y:.5,force:1};}}
     onKeyDown={e=>{

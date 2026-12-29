@@ -2,6 +2,8 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { local } from "@/lib/site";
+import { useLocale } from "./Locale";
+import { localizeProject } from "@/data/ru-projects";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { useInView } from "framer-motion";
 import gsap from "gsap";
@@ -15,77 +17,82 @@ import { Outside } from "./UI";
 gsap.registerPlugin(ScrollTrigger);
 
 function Links({ item }: { item: Project }) {
+  const {t} = useLocale();
   return <div className="project-links">
-    <Outside href={item.source} aria-label={item.name + " source code"}>Code <ArrowUpRight/></Outside>
+    <Outside href={item.source} aria-label={item.name + t(" source code")}>{t("Code")} <ArrowUpRight/></Outside>
     {item.links.map(({ href, label }) => href.startsWith("/") ?
-      <a key={href} href={local(href)}>{label} <ArrowUpRight/></a> :
-      <Outside key={href} href={href}>{label} <ArrowUpRight/></Outside>)}
+      <a key={href} href={local(href)}>{t(label)} <ArrowUpRight/></a> :
+      <Outside key={href} href={href}>{t(label)} <ArrowUpRight/></Outside>)}
   </div>;
 }
 
 function Credit({ item }: { item: Project }) {
+  const {t} = useLocale();
   return <figcaption>
     {item.collaborators && <strong>
       <span>{item.collaborators[0]}</span> × <span>{item.collaborators[1]}</span>
     </strong>}
     {item.credit}
-    {item.id === "future-me" && <> · <Outside href={local("/work/future-me-LICENSE.txt")}>MIT license</Outside></>}
-    {item.id === "atlas" && <> · <Outside href="https://www.naturalearthdata.com/about/terms-of-use/">Map data</Outside> · <Outside href={local("/work/atlas-LICENSE.txt")}>License</Outside></>}
-    {item.id === "last-train" && <> · <Outside href="https://github.com/count-rzy/diamondtime-train/blob/v1.5.0/front/public/art/rail-bridge.png">Original bridge art</Outside> · <Outside href={local("/work/last-train-LICENSE.txt")}>License</Outside> · <Outside href={local("/work/last-train-font-OFL.txt")}>Font license</Outside></>}
-    {item.id === "devchat" && <> · <Outside href={local("/work/devchat-LICENSE.txt")}>License</Outside> · <Outside href="https://github.com/count-rzy/DevChat/blob/main/TRADEMARK.md">Brand policy</Outside></>}
-    {item.id === "easy-learn" && <> · <Outside href={local("/work/easy-learn-LICENSE.txt")}>License</Outside></>}
-    {item.id === "dead-signal" && <> · <Outside href={local("/work/dead-signal-LICENSE.txt")}>License</Outside>
-      {" · "}<Outside href={local("/work/dead-signal-NOTICE.txt")}>Notice</Outside>
-      {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/docs/chapter-ii/bodycam/receiver.jpg">Chapter II capture</Outside>
-      {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/below/CREDITS.md">Asset credits</Outside></>}
+    {item.id === "future-me" && <> · <Outside href={local("/work/future-me-LICENSE.txt")}>{t("MIT license")}</Outside></>}
+    {item.id === "atlas" && <> · <Outside href="https://www.naturalearthdata.com/about/terms-of-use/">{t("Map data")}</Outside> · <Outside href={local("/work/atlas-LICENSE.txt")}>{t("License")}</Outside></>}
+    {item.id === "last-train" && <> · <Outside href="https://github.com/count-rzy/diamondtime-train/blob/v1.5.0/front/public/art/rail-bridge.png">{t("Original bridge art")}</Outside> · <Outside href={local("/work/last-train-LICENSE.txt")}>{t("License")}</Outside> · <Outside href={local("/work/last-train-font-OFL.txt")}>{t("Font license")}</Outside></>}
+    {item.id === "devchat" && <> · <Outside href={local("/work/devchat-LICENSE.txt")}>{t("License")}</Outside> · <Outside href="https://github.com/count-rzy/DevChat/blob/main/TRADEMARK.md">{t("Brand policy")}</Outside></>}
+    {item.id === "easy-learn" && <> · <Outside href={local("/work/easy-learn-LICENSE.txt")}>{t("License")}</Outside></>}
+    {item.id === "dead-signal" && <> · <Outside href={local("/work/dead-signal-LICENSE.txt")}>{t("License")}</Outside>
+      {" · "}<Outside href={local("/work/dead-signal-NOTICE.txt")}>{t("Notice")}</Outside>
+      {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/docs/chapter-ii/bodycam/receiver.jpg">{t("Chapter II capture")}</Outside>
+      {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/below/CREDITS.md">{t("Asset credits")}</Outside></>}
   </figcaption>;
 }
 
 function BrandPoster({ item }: { item: Project }) {
+  const {t} = useLocale();
   const brand = item.brand!;
   return <span className={"brand-poster brand-" + brand.theme}>
     {brand.theme === "atlas" ? <span className="brand-product">
-      <img loading="lazy" decoding="async" src={local(brand.preview!)} alt="Map of the European regions, taken from Nice Atlas"/>
+      <img loading="lazy" decoding="async" src={local(brand.preview!)} alt={t("Map of the European regions, taken from Nice Atlas")}/>
     </span> : <span className="brand-product">
       <span className="brand-orbit" aria-hidden="true"/>
-      <img loading="lazy" decoding="async" src={local(brand.mark!)} alt={item.name + " original logo"}/>
+      <img loading="lazy" decoding="async" src={local(brand.mark!)} alt={item.name + t(" original logo")}/>
       <span className="brand-seal" aria-hidden="true">{brand.theme === "devchat" ? "DC / 01" : "EL / 04"}</span>
     </span>}
     <span className="brand-copy" aria-hidden="true">
-      <span className="brand-kicker">{brand.theme === "devchat" ? "PRIVATE MESSENGER" : brand.theme === "easy" ? "THE CODING ADVENTURE" : "DISCOVER THE WORLD"}</span>
+      <span className="brand-kicker">{t(brand.theme === "devchat" ? "PRIVATE MESSENGER" : brand.theme === "easy" ? "THE CODING ADVENTURE" : "DISCOVER THE WORLD")}</span>
       {brand.theme === "atlas" ? <span className="atlas-logotype">Атлас<span>.</span></span> :
         <strong className="brand-wordmark">{brand.theme === "devchat" ? <>Dev<span>Chat</span></> : <>easy<span>learn</span></>}</strong>}
-      <span className="brand-tagline">{brand.label}</span>
+      <span className="brand-tagline">{t(brand.label)}</span>
       {brand.theme === "easy" ? <span className="brand-languages"><b>HTML</b><b>CSS</b><b>JS</b><b>PY</b></span> :
-        brand.theme === "atlas" ? <span className="atlas-stats"><span><b>03</b> CONTINENTS</span><span><b>12</b> REGIONS</span><span><b>55</b> COUNTRIES</span></span> :
-        <span className="brand-edition"><i/> INVITE ONLY / LIQUID GLASS</span>}
+        brand.theme === "atlas" ? <span className="atlas-stats"><span><b>03</b> {t("CONTINENTS")}</span><span><b>12</b> {t("REGIONS")}</span><span><b>55</b> {t("COUNTRIES")}</span></span> :
+        <span className="brand-edition"><i/> {t("INVITE ONLY / LIQUID GLASS")}</span>}
     </span>
   </span>;
 }
 
 function KineticPoster() {
+  const {t} = useLocale();
   return <span className="kinetic-poster">
     <span className="kinetic-triptych">
-      <span className="kinetic-plate"><img loading="lazy" decoding="async" src={local("/print-2.webp")} alt="Red Matter, a procedural red material study"/><span aria-hidden="true"><b>02</b> RED MATTER</span></span>
-      <span className="kinetic-plate"><img loading="lazy" decoding="async" src={local("/print-3.webp")} alt="Orbital Index, layered silver ellipses"/><span aria-hidden="true"><b>03</b> ORBITAL INDEX</span></span>
-      <span className="kinetic-plate"><img loading="lazy" decoding="async" src={local("/print-4.webp")} alt="Soft Static, a violet generative particle field"/><span aria-hidden="true"><b>04</b> SOFT STATIC</span></span>
+      <span className="kinetic-plate"><img loading="lazy" decoding="async" src={local("/print-2.webp")} alt={t("Red Matter, a procedural red material study")}/><span aria-hidden="true"><b>02</b> RED MATTER</span></span>
+      <span className="kinetic-plate"><img loading="lazy" decoding="async" src={local("/print-3.webp")} alt={t("Orbital Index, layered silver ellipses")}/><span aria-hidden="true"><b>03</b> ORBITAL INDEX</span></span>
+      <span className="kinetic-plate"><img loading="lazy" decoding="async" src={local("/print-4.webp")} alt={t("Soft Static, a violet generative particle field")}/><span aria-hidden="true"><b>04</b> SOFT STATIC</span></span>
     </span>
     <span className="kinetic-poster-copy" aria-hidden="true">
-      <span className="kinetic-poster-kicker">ACT II <b/> DIGITAL EXHIBITION / SIX PRINTS</span>
+      <span className="kinetic-poster-kicker">{t("ACT II")} <b/> {t("DIGITAL EXHIBITION / SIX PRINTS")}</span>
       <strong className="kinetic-poster-title">KINETIC <small>//</small> ARCHIVE</strong>
     </span>
   </span>;
 }
 
 function TrainPoster() {
+  const {t} = useLocale();
   return <span className="train-poster">
     <img className="train-panorama" loading="lazy" decoding="async" src={local("/work/last-train-depot.webp")}
-      alt="Original Last Train pixel-art railway depot, illuminated at night"/>
+      alt={t("Original Last Train pixel-art railway depot, illuminated at night")}/>
     <span className="train-poster-copy" aria-hidden="true">
-      <span className="train-poster-kicker">✦ THE WORLD MOVES WHEN YOU DO</span>
+      <span className="train-poster-kicker">{t("✦ THE WORLD MOVES WHEN YOU DO")}</span>
       <strong className="train-poster-title">LAST TRAIN</strong>
-      <span className="train-poster-tagline">Make the journey count.</span>
-      <span className="train-poster-route"><span>DEPARTURE</span><span className="train-poster-track"/><span>ARRIVAL</span></span>
+      <span className="train-poster-tagline">{t("Make the journey count.")}</span>
+      <span className="train-poster-route"><span>{t("DEPARTURE")}</span><span className="train-poster-track"/><span>{t("ARRIVAL")}</span></span>
     </span>
     <span className="train-emblem" aria-hidden="true">
       <svg viewBox="0 0 48 28" fill="currentColor" shapeRendering="crispEdges">
@@ -98,6 +105,7 @@ function TrainPoster() {
 }
 
 function SignalPoster({ item }: { item: Project }) {
+  const {t} = useLocale();
   // A single full-bleed gameplay frame, presented as a theatrical title card.
   return <span className="signal-poster">
     <img loading="lazy" decoding="async" src={local(item.chapterTwo!.image)} alt={item.chapterTwo!.alt} width="1280" height="720"/>
@@ -106,7 +114,7 @@ function SignalPoster({ item }: { item: Project }) {
       87.6 MHz
     </span>
     <span className="signal-poster-copy" aria-hidden="true">
-      <span className="signal-edition">TWO CHAPTERS / ONE FREQUENCY</span>
+      <span className="signal-edition">{t("TWO CHAPTERS / ONE FREQUENCY")}</span>
       <strong className="signal-title">DEAD<span>SIGNAL</span></strong>
       <span className="signal-index"><span>I <b>RELAY 07</b></span><span>II <b>BELOW THE SIGNAL</b></span></span>
     </span>
@@ -114,14 +122,15 @@ function SignalPoster({ item }: { item: Project }) {
 }
 
 function SignalChapters({ item }: { item: Project }) {
+  const {t} = useLocale();
   return <div className="signal-chapters">
     <div className="signal-chapter">
       <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt} width="1280" height="720"/>
-      <span>CHAPTER I <strong>RELAY 07 / PSX</strong></span>
+      <span>{t("CHAPTER I")} <strong>RELAY 07 / PSX</strong></span>
     </div>
     <div className="signal-chapter">
       <img loading="lazy" decoding="async" src={local(item.chapterTwo!.image)} alt={item.chapterTwo!.alt} width="1280" height="720"/>
-      <span>CHAPTER II <strong>BELOW THE SIGNAL / BODYCAM</strong></span>
+      <span>{t("CHAPTER II")} <strong>BELOW THE SIGNAL / BODYCAM</strong></span>
     </div>
   </div>;
 }
@@ -137,19 +146,20 @@ function FutureArt({ item }: { item: Project }) {
 }
 
 function FutureConnection({ item }: { item: Project }) {
+  const {t, language} = useLocale();
   // A lightweight interpretation of the WaTY × RZY identity bridge
   // from the published /more chapter. The rotor reuses the same cover texture.
-  return <section className="future-identity" aria-label="WaTY and RZY collaboration">
+  return <section className="future-identity" aria-label={t("WaTY and RZY collaboration")}>
     <div className="future-identity-heading">
-      <span className="mono">03 / Connection</span>
+      <span className="mono">{t("03 / Connection")}</span>
       <span className="mono">WaTY × RZY</span>
     </div>
     <Outside className="future-identity-link" href="https://waty-r.github.io/future-me/more/"
-      aria-label="Explore the interactive WaTY and RZY connection on Future / Me">
+      aria-label={t("Explore the interactive WaTY and RZY connection on Future / Me")}>
       <span className="future-identity-plate future-identity-waty">
         <span className="future-identity-code mono">FM–01 <i aria-hidden="true"/></span>
         <strong>WaTY</strong>
-        <span className="future-identity-person">Davit Ayvazyan</span>
+        <span className="future-identity-person">{language === "ru" ? "Давит Айвазян" : "Davit Ayvazyan"}</span>
       </span>
       <span className="future-identity-coupler" aria-hidden="true">
         <span className="future-identity-rotor" style={{ backgroundImage: "url(" + local(item.image) + ")" }}/>
@@ -157,19 +167,21 @@ function FutureConnection({ item }: { item: Project }) {
       <span className="future-identity-plate future-identity-rzy">
         <span className="future-identity-code mono">FM–02 <i aria-hidden="true"/></span>
         <strong>RZY</strong>
-        <span className="future-identity-person">Suren Ayvazyan</span>
+        <span className="future-identity-person">{language === "ru" ? "Сурен Айвазян" : "Suren Ayvazyan"}</span>
       </span>
     </Outside>
     <p className="future-identity-caption">
-      Two identities joined by one mechanism. Explore the original interactive scene
+      {t("Two identities joined by one mechanism. Explore the original interactive scene")}
       <ArrowUpRight aria-hidden="true" size={15}/>
     </p>
   </section>;
 }
 
-export function ProjectDetails({ item, close }: { item: Project; close: () => void }) {
+export function ProjectDetails({ item: source, close }: { item: Project; close: () => void }) {
+  const {t, language} = useLocale();
+  const item = localizeProject(projects.find(p=>p.id===source.id) ?? source, language);
   const future = item.id === "future-me";
-  return <Dialog close={close} label={"Project / " + number(projects.findIndex(p => p.id === item.id) + 1)}>
+  return <Dialog close={close} label={t("Project / ") + number(projects.findIndex(p => p.id === item.id) + 1)}>
     <div className={future ? "detail future-detail" : "detail"}>
       <figure>
         {future ? <FutureArt item={item}/> : item.chapterTwo ? <SignalChapters item={item}/> : <img src={local(item.image)} alt={item.alt}/>}
@@ -180,7 +192,7 @@ export function ProjectDetails({ item, close }: { item: Project; close: () => vo
         <h2 id="dialog-title">{item.name}</h2>
         <p>{item.summary}</p>
         {future ? <>
-          <h3><span className="mono">01</span> The mark</h3>
+          <h3><span className="mono">01</span> {t("The mark")}</h3>
           <p>{item.insight}</p>
           <h3><span className="mono">02</span> Future Engine</h3>
         </> : <h3>{item.insight}</h3>}
@@ -201,6 +213,7 @@ type Props = {
 };
 
 export function Gallery({ native, reduced, select, navigate }: Props) {
+  const {t, language} = useLocale();
   const track = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const trigger = useRef<ScrollTrigger | null>(null);
@@ -336,26 +349,26 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
     <div className="gallery-frame" ref={frame}>
       <div className="shell">
         <div className="section-heading">
-          <div><span className="section-tag mono">02 / Work</span><h2 id="work-title">Selected projects</h2></div>
+          <div><span className="section-tag mono">{t("02 / Work")}</span><h2 id="work-title">{t("Selected projects")}</h2></div>
           <div className="paging">
-            <button className="round" disabled={current === 0} aria-label="Previous project" onClick={() => jump(current - 1)}><ArrowLeft/></button>
-            <button className="round" disabled={current >= limit} aria-label="Next project" onClick={() => jump(current + 1)}><ArrowRight/></button>
+            <button className="round" disabled={current === 0} aria-label={t("Previous project")} onClick={() => jump(current - 1)}><ArrowLeft/></button>
+            <button className="round" disabled={current >= limit} aria-label={t("Next project")} onClick={() => jump(current + 1)}><ArrowRight/></button>
           </div>
         </div>
         <div className="gallery-window" onScroll={e => {
           if (!trigger.current) setCurrent(Math.round(e.currentTarget.scrollLeft / step.current));
         }}>
           <div className="track" ref={track}>
-            {projects.map((item, i) => <article className="project" key={item.id}
+            {projects.map((source, i) => { const item = localizeProject(source, language); return <article className="project" key={item.id}
               onFocus={e => {
                 if (!e.target.matches(":focus-visible")) return;
                 const visible = projects.length - limit;
                 if (i < current || i >= current + visible) jump(i < current ? i : i - visible + 1, true);
               }}>
               <button className={item.id === "future-me" ? "cover future-cover" : "cover"}
-                aria-label={number(i + 1) + " – View " + item.name + " details"} aria-haspopup="dialog"
+                aria-label={number(i + 1) + t(" – View ") + item.name + t(" details")} aria-haspopup="dialog"
                 onClick={() => select(item)}>
-                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalPoster item={item}/> : item.id === "last-train" ? <TrainPoster/> : item.id === "kinetic" ? <KineticPoster/> : "brand" in item ? <BrandPoster item={item}/> :
+                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalPoster item={item}/> : item.id === "last-train" ? <TrainPoster/> : item.id === "kinetic" ? <KineticPoster/> : item.brand ? <BrandPoster item={item}/> :
                   <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt}/>}
                 <span className="mono">{number(i + 1)}</span><i><Plus size={21}/></i>
               </button>
@@ -363,10 +376,10 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
               <p>{item.summary}</p>
               <span className="stack">{item.stack.join(" · ")}</span>
               <div className="project-foot">
-                <button className="text-link" aria-haspopup="dialog" aria-label={"Inside project " + item.name} onClick={() => select(item)}>Inside project <Plus size={16}/></button>
+                <button className="text-link" aria-haspopup="dialog" aria-label={t("Inside project ") + item.name} onClick={() => select(item)}>{t("Inside project")} <Plus size={16}/></button>
                 <Links item={item}/>
               </div>
-            </article>)}
+            </article>})}
           </div>
         </div>
         <div className="gallery-footer">

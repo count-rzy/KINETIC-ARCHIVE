@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "./Locale";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -31,6 +32,7 @@ function routeX(travel: number) {
 }
 
 export function JourneyMap() {
+  const {t} = useLocale();
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -89,13 +91,13 @@ export function JourneyMap() {
   }} onKeyDown={e => {
     if (e.key === "Escape" && open) { setOpen(false); toggle.current?.focus(); }
   }}>
-    <nav aria-label="Main" className="top-links">
+    <nav aria-label={t("Main")} className="top-links">
       {sections.slice(1,-1).map(([id, label], i) => <a href={"#" + id} key={id}
-        aria-current={active === i + 1 ? "location" : undefined}>{label}</a>)}
+        aria-current={active === i + 1 ? "location" : undefined}>{t(label)}</a>)}
     </nav>
     <button className="route-toggle" ref={toggle} aria-controls="route-map" aria-expanded={open}
-      aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
-    <nav id="route-map" aria-label="Journey map" data-open={open}>
+      aria-label={t("Menu")} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
+    <nav id="route-map" aria-label={t("Journey map")} data-open={open}>
       <div className="rail">
         <svg className="route-stroke" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">
           <path d={routePath} vectorEffect="non-scaling-stroke"/>
@@ -110,7 +112,7 @@ export function JourneyMap() {
             <circle cx="12" cy="12" r="11"/>
             <path d={checkpointArt[id]} stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-          <span><b className="mono">{number(i)}</b> {label}</span>
+          <span><b className="mono">{number(i)}</b> {t(label)}</span>
         </a>)}
       </div>
     </nav>

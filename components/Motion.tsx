@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "./Locale";
 import { useCallback, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,7 +10,7 @@ import { subscribe } from "./timing";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function useScroll(reduced: boolean, native: boolean, blocked: boolean) {
+export function useScroll(reduced: boolean, native: boolean, blocked: boolean, language = "en") {
   const entered = useRef(false);
   const smooth = useRef<Lenis | null>(null);
   const navigate = useCallback((y: number, immediate = false) => {
@@ -84,7 +85,7 @@ export function useScroll(reduced: boolean, native: boolean, blocked: boolean) {
       lenis?.destroy();
       smooth.current = null;
     };
-  }, [reduced, native, navigate]);
+  }, [reduced, native, navigate, language]);
 
   useLayoutEffect(() => {
     if (!blocked) return;
@@ -102,16 +103,17 @@ export function useScroll(reduced: boolean, native: boolean, blocked: boolean) {
 }
 
 export function Manifesto() {
-  const statement = "I want to know what happens after a click. Where does the data go? What breaks if the connection drops? I build small experiments, test my assumptions and let the results change the design.";
+  const {t} = useLocale();
+  const statement = t("I want to know what happens after a click. Where does the data go? What breaks if the connection drops? I build small experiments, test my assumptions and let the results change the design.");
   return <section id="about" tabIndex={-1} aria-labelledby="about-heading">
     <div className="shell statement">
-      <h2 className="section-tag mono" id="about-heading">01 / About</h2>
+      <h2 className="section-tag mono" id="about-heading">{t("01 / About")}</h2>
       <p className="manifesto-copy">{statement.split(" ").map((word, i) => <span key={i}>{word} </span>)}</p>
-      <a className="text-link" href="#work">Selected projects <ArrowDownRight size={19}/></a>
+      <a className="text-link" href="#work">{t("Selected projects")} <ArrowDownRight size={19}/></a>
     </div>
     <div className="bands" aria-hidden>
       {["Creative engineering", "Interactive systems"].map((title, i) => <div key={title} className="band">
-        {[0,1,2].map(n => <div key={n}>{title}<i>✳</i>{i ? "WebGL" : "Full-stack"}<i>✳</i></div>)}
+        {[0,1,2].map(n => <div key={n}>{t(title)}<i>✳</i>{t(i ? "WebGL" : "Full-stack")}<i>✳</i></div>)}
       </div>)}
     </div>
   </section>;

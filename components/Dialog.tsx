@@ -1,9 +1,11 @@
 "use client";
+import { useLocale } from "./Locale";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 
 export function Dialog({ label, close, children }: { label: string; close: () => void; children: ReactNode }) {
+  const {t} = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const el = dialog.current!;
@@ -28,7 +30,7 @@ export function Dialog({ label, close, children }: { label: string; close: () =>
     }}>
     <motion.article initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: .24 }}>
       <div className="dialog-head"><span className="mono">{label}</span>
-        <button aria-label="Close details" className="round" onClick={close}><X/></button>
+        <button aria-label={t("Close details")} className="round" onClick={close}><X/></button>
       </div>
       {children}
     </motion.article>

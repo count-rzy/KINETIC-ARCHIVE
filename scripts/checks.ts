@@ -4,6 +4,8 @@ import { governor } from "../components/timing";
 import { sections } from "../data/profile";
 import { projects, type Project } from "../data/projects";
 import { studies } from "../data/studies";
+import { translate } from "../data/locale";
+import { localizeProject } from "../data/ru-projects";
 import { stopsAt, locate } from "../lib/route";
 import { existsSync } from "node:fs";
 import { checkCharge } from "./check-charge";
@@ -28,6 +30,21 @@ async function checks() {
     }
     for (const { href } of item.links) assert.match(href, /^(https:\/\/|\/archive\/$)/);
   }
+  for (const original of projectList) {
+    assert.equal(localizeProject(original, "en"), original);
+    const localized = localizeProject(original, "ru");
+    for (const field of ["summary", "status", "insight", "detail", "alt", "credit"] as const)
+      assert.match(localized[field], /[А-Яа-яЁё]/);
+    assert.equal(localized.id, original.id);
+    assert.equal(localized.source, original.source);
+    assert.equal(localized.image, original.image);
+    assert.deepEqual(localized.links, original.links);
+    assert.deepEqual(localized.stack, original.stack);
+  }
+  assert.equal(translate("ru", "Selected projects"), "Избранные проекты");
+  assert.equal(translate("en", "Selected projects"), "Selected projects");
+  assert.equal(translate("ru", "GitHub"), "GitHub");
+  console.log("PASS portfolio localization and unchanged project targets");
   assert.ok(projectList.find(p => p.id === "easy-learn")?.team);
   for(const asset of ["last-train-depot.webp","last-train-bridge.webp","last-train-mark.png","last-train-press-start.woff2","last-train-font-OFL.txt","last-train-LICENSE.txt"]) assert.ok(existsSync("public/work/" + asset));
   const signal = projectList.find(p => p.id === "dead-signal");

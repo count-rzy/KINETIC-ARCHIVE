@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "./Locale";
 import dynamic from "next/dynamic";
 import { local } from "@/lib/site";
 import { Component, memo, useEffect, useRef, useState, type ReactNode } from "react";
@@ -46,6 +47,7 @@ const Dial = memo(function Dial() {
 });
 
 function Location() {
+  const {t} = useLocale();
   const [time, setTime] = useState("");
   useEffect(() => {
     const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Yerevan", hour: "2-digit", minute: "2-digit" });
@@ -54,12 +56,13 @@ function Location() {
     const id = setInterval(tick, 15000);
     return () => clearInterval(id);
   }, []);
-  return <span className="location mono"><Globe2 size={16}/> {profile.city}, AM <time>{time}</time></span>;
+  return <span className="location mono"><Globe2 size={16}/> {t(profile.city)}, AM <time>{time}</time></span>;
 }
 
 type StageProps = { reduced: boolean; paused: boolean; sound: Sound };
 
 export function Stage({ reduced, paused, sound }: StageProps) {
+  const {t} = useLocale();
   const [shape, setShape] = useState(0);
   const [capable, setCapable] = useState<boolean>();
   const controls = useRef({ x: 0, y: 0, turn: 0, pitch: 0 }).current;
@@ -115,7 +118,7 @@ export function Stage({ reduced, paused, sound }: StageProps) {
     <div className="hero-stage" ref={stage}>
       <Dial/>
       <div className="object" ref={object} role={capable ? "slider" : "img"}
-        aria-label={(found ? "The Unbound" : objects[shape]) + (capable ? " rotation in degrees. Drag or use arrow keys." : " metallic sculpture")}
+        aria-label={(found ? "The Unbound" : objects[shape]) + t(capable ? " rotation in degrees. Drag or use arrow keys." : " metallic sculpture")}
         tabIndex={capable ? 0 : undefined} aria-valuenow={capable ? 0 : undefined}
         aria-valuemin={capable ? -180 : undefined} aria-valuemax={capable ? 180 : undefined}
         onKeyDown={e => {
@@ -161,21 +164,22 @@ export function Stage({ reduced, paused, sound }: StageProps) {
           <Sculpture shape={shape} controls={controls} reduced={reduced} active={active} status={status} charge={charge} syncSound={sound.sync}/>
         </SceneBoundary>}
       </div>
-      {capable && phase === "idle" && <span className="drag-label mono"><Move size={14}/> Drag to rotate</span>}
+      {capable && phase === "idle" && <span className="drag-label mono"><Move size={14}/> {t("Drag to rotate")}</span>}
       {capable && overlay}
     </div>
     <div className="figure-controls">
       <span className="figure-caption mono" aria-live="polite" aria-atomic="true">
-        {found ? <><b>Form 00</b> // The Unbound<span className="sr-only">. You found the fourth form.</span></>
-          : <><b>Fig. {number(shape + 1)}</b><i/>{objects[shape]}</>}
+        {found ? <><b>{t("Form 00")}</b> // The Unbound<span className="sr-only">{t(". You found the fourth form.")}</span></>
+          : <><b>{t("Fig.")} {number(shape + 1)}</b><i/>{objects[shape]}</>}
       </span>
-      <button className="round" onClick={() => change(-1)} aria-label="Previous sculpture"><ArrowLeft/></button>
-      <button className="round" onClick={() => change(1)} aria-label="Next sculpture"><ArrowRight/></button>
+      <button className="round" onClick={() => change(-1)} aria-label={t("Previous sculpture")}><ArrowLeft/></button>
+      <button className="round" onClick={() => change(1)} aria-label={t("Next sculpture")}><ArrowRight/></button>
     </div>
   </>;
 }
 
 export function Hero({ reduced, paused, sound }: StageProps) {
+  const {t, language} = useLocale();
   const orbitRef = useRef<SVGSVGElement>(null);
   const orbitVisible = useVisible(orbitRef);
   const orbitActive = orbitVisible && !reduced && !paused;
@@ -192,17 +196,17 @@ export function Hero({ reduced, paused, sound }: StageProps) {
             </circle> : <circle key="still" className="hero-orbit-satellite" cx="24.933" cy="2.94" r="1.8" fill="#d7eaff"/>}
           </svg>
           {profile.alias} <span>/</span> {profile.handle}</div>
-        <h1 id="identity" aria-label={profile.name}>Suren<br/>Ayvazyan<i aria-hidden/></h1>
-        <p className="role">{profile.role}</p>
-        <p className="disciplines">Creative Engineering <i aria-hidden/> AI Engineering</p>
+        <h1 id="identity" aria-label={language === "ru" ? "Сурен Айвазян" : profile.name}>{language === "ru" ? "Сурен" : "Suren"}<br/>{language === "ru" ? "Айвазян" : "Ayvazyan"}<i aria-hidden/></h1>
+        <p className="role">{t(profile.role)}</p>
+        <p className="disciplines">{t("Creative Engineering")} <i aria-hidden/> {t("AI Engineering")}</p>
         <div className="actions">
-          <a className="primary" href="#work">Explore my work <ArrowDownRight size={20}/></a>
+          <a className="primary" href="#work">{t("Explore my work")} <ArrowDownRight size={20}/></a>
           <Outside className="github chip" href={profile.github}><Github size={18}/> GitHub <ArrowUpRight size={16}/></Outside>
         </div>
       </div>
       <Stage reduced={reduced} paused={paused} sound={sound}/>
       <div className="hero-foot">
-        <a className="scroll-link mono" href="#about"><ArrowDown size={17}/> Scroll to explore</a>
+        <a className="scroll-link mono" href="#about"><ArrowDown size={17}/> {t("Scroll to explore")}</a>
         <Location/>
       </div>
     </div>
