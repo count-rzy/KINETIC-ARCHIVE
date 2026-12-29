@@ -68,12 +68,15 @@ function TrainPoster() {
     <img className="train-panorama" loading="lazy" decoding="async" src={local("/work/last-train-bridge.webp")}
       alt="Original Last Train pixel-art railway bridge at twilight"/>
     <span className="train-ticket" aria-hidden="true">
-      <span className="train-ticket-top"><span>ONE-WAY / CARRIAGE 01</span><img src={local("/work/last-train-mark.png")} alt="" width="32" height="32"/></span>
+      <span className="train-ticket-top">ONE-WAY / CARRIAGE 01</span>
       <strong className="train-ticket-title">LAST<span>TRAIN</span></strong>
       <span className="train-ticket-tagline">One quiet mile at a time.</span>
       <span className="train-ticket-route"><span>DEPARTURE</span><span className="train-ticket-track"/><span>ARRIVAL</span></span>
     </span>
-    <span aria-hidden="true" className="train-stub">LT / V1.5.0</span>
+    <span className="train-stub" aria-hidden="true">
+      <img src={local("/work/last-train-mark.png")} alt="" width="32" height="32"/>
+      <span>LT / V1.5.0</span>
+    </span>
   </span>;
 }
 
