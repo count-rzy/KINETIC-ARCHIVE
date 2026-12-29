@@ -9,6 +9,7 @@ import "./sections.css";
 import "./responsive.css";
 import "./fracture.css";
 import "./locale.css";
+import "./craft.css";
 import { profile } from "@/data/profile";
 import { local, site } from "@/lib/site";
 

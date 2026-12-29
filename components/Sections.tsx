@@ -1,7 +1,10 @@
 import { useLocale } from "./Locale";
-import { ArrowUpRight, Github, FolderGit2, Plus, Send } from "lucide-react";
+import { ArrowUpRight, Github, FolderGit2, Send } from "lucide-react";
 import { local } from "@/lib/site";
-import { number, profile } from "@/data/profile";
+import { useRef, useState } from "react";
+import { useVisible } from "./timing";
+import { CraftDiagram, PracticeAccordion } from "./CraftMotion";
+import { profile } from "@/data/profile";
 import { projects, type Project, type ProjectId } from "@/data/projects";
 import { Field } from "./Lab";
 import { Outside } from "./UI";
@@ -34,20 +37,25 @@ const practices: { title: string; copy: string; project: ProjectId }[] = [
   },
 ];
 
-export function Craft({ select }: { select: (item: Project) => void }) {
+export function Craft({ select, reduced }: { select: (item: Project) => void; reduced: boolean }) {
   const {t} = useLocale();
-  return <section id="craft" tabIndex={-1} aria-labelledby="craft-title">
+  const section=useRef<HTMLElement>(null);
+  const visible=useVisible(section);
+  const [active,setActive]=useState(0);
+  return <section id="craft" ref={section} data-visible={visible} tabIndex={-1} aria-labelledby="craft-title">
     <div className="shell split">
-      <div><span className="section-tag mono">{t("03 / Craft")}</span><h2 id="craft-title">{t("How I build")}</h2></div>
+      <div className="craft-intro">
+        <span className="section-tag mono">{t("03 / Craft")}</span><h2 id="craft-title">{t("How I build")}</h2>
+        <CraftDiagram active={active} title={t(practices[active].title)} visible={visible}/>
+      </div>
       <div className="practices">
         {practices.map(({ title, copy, project }, i) => {
           const item = projects.find(p => p.id === project)!;
-          return <details key={title} open={i === 0}>
-            <summary><span className="mono">{number(i + 1)}</span><h3>{t(title)}</h3><Plus/></summary>
+          return <PracticeAccordion key={title} index={i} title={t(title)} reduced={reduced} activate={()=>setActive(i)}>
             <div><p>{t(copy)}</p>
               <button className="text-link" onClick={() => select(item)} aria-haspopup="dialog">{item.name} <ArrowUpRight size={18}/></button>
             </div>
-          </details>;
+          </PracticeAccordion>;
         })}
       </div>
     </div>

@@ -1,0 +1,41 @@
+/* Craft: a compact engineering plate, not an additional navigation control. */
+.craft-intro { min-width:0; }
+.craft-diagram { max-width:414px; width:100%; margin:clamp(28px,5vh,60px) 0 0; border:1px solid #adc6fa24; color:#8ba5c9; background:radial-gradient(ellipse at 30% 45%,#11305e35,transparent 68%); }
+.craft-diagram svg { display:block; width:100%; height:auto; overflow:visible; }
+.craft-diagram figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:12px; border-top:1px solid #adc6fa24; padding:10px 16px; font-size:clamp(9px,.76vw,12px); letter-spacing:.055em; }
+.craft-diagram figcaption b { color:#76bdff; }
+.craft-diagram-caption { color:#c1d3ed; text-align:right; }
+.craft-branch { stroke:#4c6f9a; stroke-opacity:.34; stroke-width:1; transition:stroke .25s,stroke-opacity .25s; }
+.craft-node { fill:#0b1527; stroke:#45638c; stroke-width:1; transition:fill .3s,stroke .3s; }
+.craft-node-number { fill:#728fb9; font:500 7px var(--mono); }
+.craft-connections [data-selected=true] .craft-node { fill:#153b69; stroke:#81c8ff; }
+.craft-connections [data-selected=true] .craft-node-number { fill:#e4f3ff; }
+.craft-connections [data-selected=true] .craft-branch { stroke:#62b3ff; stroke-opacity:.8; }
+.craft-signal { stroke:#9dd9ff; stroke-width:1.8; stroke-dasharray:.04 1; stroke-dashoffset:0; opacity:0; }
+.practices details[open] summary { color:#f3f7ff; }
+.practices summary:focus-visible { outline-offset:2px; color:var(--cyan); }
+@media(prefers-reduced-motion:no-preference) {
+  #craft[data-visible=true] .craft-intro { animation:craft-appear .65s var(--ease) both; }
+  #craft[data-visible=true] .practices details { animation:craft-appear .58s var(--ease) both; animation-delay:calc(var(--craft-index,0)*70ms); }
+  .craft-diagram[data-visible=true] .craft-diagram-rotor { transform-origin:0 0; animation:craft-orbit 16s linear infinite; }
+  .craft-diagram[data-visible=true] .craft-glyph path { stroke-dasharray:1; animation:craft-trace .72s var(--ease) both; }
+  .craft-diagram[data-visible=true] .craft-glyph path:nth-child(2) { animation-delay:.1s; }
+  .craft-diagram[data-visible=true] .craft-signal { animation:craft-transit 2.5s linear infinite; }
+  .craft-diagram[data-visible=true] .craft-diagram-caption { animation:craft-caption .32s var(--ease) both; }
+}
+@keyframes craft-orbit { to {transform:rotate(360deg)} }
+@keyframes craft-trace { from {stroke-dashoffset:1;opacity:.2} to {stroke-dashoffset:0;opacity:1} }
+@keyframes craft-transit { 0% {stroke-dashoffset:.06;opacity:0} 9% {opacity:1} 90% {opacity:1} 100% {stroke-dashoffset:-1;opacity:0} }
+@keyframes craft-caption { from {opacity:.25;transform:translateY(4px)} to {opacity:1;transform:none} }
+@keyframes craft-appear { from {opacity:.35;transform:translateY(13px)} to {opacity:1;transform:none} }
+@media(max-width:900px) {
+  .craft-diagram { margin-top:24px; max-width:360px; }
+  .craft-diagram figcaption { padding:8px 12px; }
+}
+@media(max-width:560px) {
+  .craft-diagram { width:min(100%,320px); }
+  .craft-diagram svg { max-height:174px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .craft-diagram *,.practices summary svg { transition:none!important; animation:none!important; }
+}

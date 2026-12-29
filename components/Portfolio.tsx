@@ -45,7 +45,7 @@ function PortfolioContent() {
       <Hero reduced={reduced} paused={!!project} sound={sound}/>
       <Manifesto/>
       <Gallery native={native} reduced={reduced} select={select} navigate={navigate}/>
-      <Craft select={select}/>
+      <Craft select={select} reduced={reduced}/>
       <LabPreview reduced={reduced}/>
       <Contact/>
     </main>
