@@ -65,17 +65,20 @@ function BrandPoster({ item }: { item: Project }) {
 
 function TrainPoster() {
   return <span className="train-poster">
-    <img className="train-panorama" loading="lazy" decoding="async" src={local("/work/last-train-bridge.webp")}
-      alt="Original Last Train pixel-art railway bridge at twilight"/>
-    <span className="train-ticket" aria-hidden="true">
-      <span className="train-ticket-top">ONE-WAY / CARRIAGE 01</span>
-      <strong className="train-ticket-title">LAST<span>TRAIN</span></strong>
-      <span className="train-ticket-tagline">One quiet mile at a time.</span>
-      <span className="train-ticket-route"><span>DEPARTURE</span><span className="train-ticket-track"/><span>ARRIVAL</span></span>
+    <img className="train-panorama" loading="lazy" decoding="async" src={local("/work/last-train-depot.webp")}
+      alt="Original Last Train pixel-art railway depot, illuminated at night"/>
+    <span className="train-poster-copy" aria-hidden="true">
+      <span className="train-poster-kicker">✦ THE WORLD MOVES WHEN YOU DO</span>
+      <strong className="train-poster-title">LAST TRAIN</strong>
+      <span className="train-poster-tagline">Make the journey count.</span>
+      <span className="train-poster-route"><span>DEPARTURE</span><span className="train-poster-track"/><span>ARRIVAL</span></span>
     </span>
-    <span className="train-stub" aria-hidden="true">
-      <img src={local("/work/last-train-mark.png")} alt="" width="32" height="32"/>
-      <span>LT / V1.5.0</span>
+    <span className="train-emblem" aria-hidden="true">
+      <svg viewBox="0 0 48 28" fill="currentColor" shapeRendering="crispEdges">
+        <path d="M2 4h18v3h-2v9h5V9h10V7h-2V4h9v3h-2v3h3v8h3v3H2v-4h2V7H2zm6 4v6h6V8z" fillRule="evenodd"/>
+        <path d="M6 21h8v4H6zm13 0h8v4h-8zm13 0h7v4h-7zM1 26h46v2H1zM30 0h6v2h-6zm-9 1h6v2h-6z"/>
+      </svg>
+      <span>V1.5.0</span>
     </span>
   </span>;
 }

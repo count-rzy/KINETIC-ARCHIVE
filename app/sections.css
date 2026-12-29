@@ -70,27 +70,29 @@
 @font-face {
   font-family:"Last Train Pixel"; src:url("/work/last-train-press-start.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap;
 }
-.train-poster { position:absolute; inset:0; display:block; container-type:size; isolation:isolate; overflow:hidden; background:#101827; text-align:left; color:#f3e9d5 }
-.train-panorama { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:65% 52%; z-index:-2 }
-.train-poster:before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#101827dd 0%,#10182799 34%,transparent 72%),linear-gradient(0deg,#0b172980,transparent 38%); pointer-events:none }
-.train-poster:after { content:""; position:absolute; inset:0; border:1px solid #d1a16380; pointer-events:none; box-shadow:inset 0 0 24px #0b121c38; z-index:3 }
-.train-ticket { position:absolute; top:20%; bottom:10%; left:6%; width:46%; display:flex; flex-direction:column; justify-content:center; gap:clamp(5px,2.8cqh,10px); padding:clamp(7px,2.8cqh,14px) clamp(9px,2.6cqi,16px); background:linear-gradient(90deg,#111d2de8,#17283abd); border-block:1px solid #e6b77b99; border-left:3px double #d8af76; border-right:1px dashed #ce9a5eaa; color:#f3e9d5 }
-.train-ticket-top { color:#e6b77b; font:600 clamp(7px,1.55cqi,10px)/1.3 var(--mono); letter-spacing:.09em; white-space:nowrap }
-.train-ticket-title { font:400 clamp(17px,min(6cqi,18cqh),38px)/1.17 "Last Train Pixel", monospace; letter-spacing:-.045em; color:#f6e2b7; display:block; white-space:nowrap; text-shadow:0 3px 5px #0b121c }
-.train-ticket-title > span { display:block; color:#e6b77b }
-.train-ticket-tagline { font:500 clamp(9px,2.45cqi,15px)/1.2 var(--display); color:#f1e6d6; letter-spacing:-.015em }
-.train-ticket-route { display:flex; align-items:center; gap:5px; color:#dfbd93; font:500 clamp(6px,1.3cqi,9px)/1.1 var(--mono); letter-spacing:.05em; white-space:nowrap; padding-top:clamp(4px,1.7cqh,8px); border-top:1px solid #dac29e59 }
-.train-ticket-track { position:relative; flex:1; min-width:8px; border-top:1px dashed #e6b77b }
-.train-ticket-track:after { content:""; position:absolute; top:-3px; right:0; border-left:4px solid #e6b77b; border-top:2px solid transparent; border-bottom:2px solid transparent }
-.train-stub { position:absolute; right:6%; top:9%; display:grid; justify-items:center; gap:4px; padding:5px 9px; color:#f6e2b7; font:500 clamp(7px,1.45cqi,10px)/1.2 var(--mono); letter-spacing:.12em; background:#111c2bdc; border:1px solid #d7a96f9c; box-shadow:0 5px 18px #10182785 }
-.train-stub img { width:clamp(32px,min(10cqi,24cqh),64px); height:auto; image-rendering:pixelated }
+.train-poster { position:absolute; inset:0; display:block; container-type:size; isolation:isolate; overflow:hidden; background:#15110e; text-align:left; color:#f3e9d5 }
+.train-panorama { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:66% 51%; z-index:-2 }
+.train-poster:before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#100f14ed 0%,#160f13bd 34%,#1410113b 67%,transparent),linear-gradient(0deg,#0e0c10de,transparent 53%); pointer-events:none }
+.train-poster:after { content:""; position:absolute; inset:0; border:1px solid #dab17d80; pointer-events:none; box-shadow:inset 0 0 28px #100b0f54; z-index:3 }
+.train-poster-copy { position:absolute; left:5.5%; right:20%; bottom:11%; display:flex; flex-direction:column; align-items:flex-start; gap:clamp(5px,3.5cqh,13px); text-shadow:0 2px 12px #100b0f; color:#f6e2b7 }
+.train-poster-kicker { font:600 clamp(7px,1.6cqi,11px)/1.3 var(--mono); letter-spacing:.10em; color:#e6b77b }
+.train-poster-title { font:400 clamp(17px,min(6.2cqi,17cqh),44px)/1.21 "Last Train Pixel", monospace; letter-spacing:-.065em; color:#ffe6b5; white-space:nowrap; text-shadow:0 3px 0 #71442a,0 6px 18px #0d0808 }
+.train-poster-tagline { font:500 clamp(11px,2.7cqi,19px)/1.15 var(--display); letter-spacing:-.018em; color:#f0e1cc }
+.train-poster-route { display:flex; align-items:center; gap:7px; width:min(60%,245px); padding-top:4px; color:#e1b984; font:500 clamp(7px,1.4cqi,10px)/1.2 var(--mono); letter-spacing:.08em; white-space:nowrap }
+.train-poster-track { position:relative; flex:1; min-width:9px; border-top:1px solid #d6b27e9c }
+.train-poster-track:before,.train-poster-track:after { content:""; position:absolute; top:-3px; width:5px; height:5px; background:#e2bd83; transform:rotate(45deg) }
+.train-poster-track:before { left:0 }.train-poster-track:after { right:0 }
+.train-emblem { position:absolute; right:5%; top:10%; display:flex; flex-direction:column; align-items:center; gap:5px; color:#f5cf93; text-shadow:0 2px 8px #090706; font:600 clamp(7px,1.5cqi,10px)/1 var(--mono); letter-spacing:.2em }
+.train-emblem svg { width:clamp(32px,min(11cqi,24cqh),64px); height:auto; filter:drop-shadow(0 2px 5px #100908) }
 @media(prefers-reduced-motion:no-preference) {
   .train-panorama { transition:transform .9s var(--ease) }
   .cover:is(:hover,:focus-visible) .train-panorama { transform:scale(1.04) }
 }
 @media(max-width:480px) {
-  .train-ticket { left:5%; width:52%; padding-inline:10px; top:22%; bottom:10% }
-  .train-ticket-title { font-size:clamp(16px,min(6.05cqi,13cqh),23px) }
+  .train-poster-copy { left:5.5%; right:9%; bottom:14%; gap:8px }
+  .train-poster-title { font-size:clamp(16px,6.4cqi,25px) }
+  .train-poster-kicker { font-size:8px }
+  .train-poster-route { width:64% }
 }
 .signal-poster { position:absolute; inset:0; display:block; overflow:hidden; container-type:size; background:#0b1215; text-align:left; isolation:isolate }
 .signal-poster > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:61% center; z-index:-2 }
