@@ -33,8 +33,23 @@ function Credit({ item }: { item: Project }) {
     {item.id === "atlas" && <> · <Outside href="https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg">Original</Outside>
       {" · "}<Outside href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</Outside></>}
     {item.id === "dead-signal" && <> · <Outside href={local("/work/dead-signal-LICENSE.txt")}>License</Outside>
-      {" · "}<Outside href={local("/work/dead-signal-NOTICE.txt")}>Notice</Outside></>}
+      {" · "}<Outside href={local("/work/dead-signal-NOTICE.txt")}>Notice</Outside>
+      {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/docs/chapter-ii/bodycam/gate.jpg">Chapter II capture</Outside>
+      {" · "}<Outside href="https://github.com/count-rzy/blackout/blob/v1.1.0/below/CREDITS.md">Asset credits</Outside></>}
   </figcaption>;
+}
+
+function SignalArt({ item }: { item: Project }) {
+  return <span className="signal-art">
+    <span className="signal-panel signal-first">
+      <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt} width="1280" height="720"/>
+      <span className="signal-label">I / PSX</span>
+    </span>
+    <span className="signal-panel signal-second">
+      <img loading="lazy" decoding="async" src={local(item.chapterTwo!.image)} alt={item.chapterTwo!.alt} width="1280" height="720"/>
+      <span className="signal-label">II / BODYCAM</span>
+    </span>
+  </span>;
 }
 
 function FutureArt({ item }: { item: Project }) {
@@ -83,7 +98,7 @@ export function ProjectDetails({ item, close }: { item: Project; close: () => vo
   return <Dialog close={close} label={"Project / " + number(projects.findIndex(p => p.id === item.id) + 1)}>
     <div className={future ? "detail future-detail" : "detail"}>
       <figure>
-        {future ? <FutureArt item={item}/> : <img src={local(item.image)} alt={item.alt}/>}
+        {future ? <FutureArt item={item}/> : item.chapterTwo ? <SignalArt item={item}/> : <img src={local(item.image)} alt={item.alt}/>}
         <Credit item={item}/>
       </figure>
       <div>
@@ -266,7 +281,7 @@ export function Gallery({ native, reduced, select, navigate }: Props) {
               <button className={item.id === "future-me" ? "cover future-cover" : "cover"}
                 aria-label={number(i + 1) + " – View " + item.name + " details"} aria-haspopup="dialog"
                 onClick={() => select(item)}>
-                {item.id === "future-me" ? <FutureArt item={item}/> :
+                {item.id === "future-me" ? <FutureArt item={item}/> : item.id === "dead-signal" ? <SignalArt item={item}/> :
                   <img loading="lazy" decoding="async" src={local(item.image)} alt={item.alt}/>}
                 <span className="mono">{number(i + 1)}</span><i><Plus size={21}/></i>
               </button>

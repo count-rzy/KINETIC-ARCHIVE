@@ -84,7 +84,7 @@ try {
   await keyboard.waitForFunction(()=>Math.abs(document.querySelector("#work").getBoundingClientRect().top)<4);
   await keyboard.waitForTimeout(400);
   const names=await keyboard.locator(".project-title h3").allTextContents();
-  assert.equal(names.at(-1),"Ventum");
+  assert.deepEqual(names,["DevChat","Easy Learn","DEAD SIGNAL","Last Train","Kinetic Archive","Ventum","Interactive Atlas","FUTURE / ME"]);
   assert.ok(names.includes("FUTURE / ME"));
   for(const [i,name] of names.entries()){
     const target=keyboard.locator(".cover").nth(i);

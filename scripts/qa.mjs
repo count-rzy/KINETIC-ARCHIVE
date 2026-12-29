@@ -101,7 +101,7 @@ async function inspect(device){
     await shot("work");
     const cards=page.locator(".project");
     const names=await cards.locator(".project-title h3").allTextContents();
-    assert.deepEqual(names,["DevChat","Last Train","DEAD SIGNAL","Interactive Atlas","Easy Learn","Kinetic Archive","FUTURE / ME","Ventum"]);
+    assert.deepEqual(names,["DevChat","Easy Learn","DEAD SIGNAL","Last Train","Kinetic Archive","Ventum","Interactive Atlas","FUTURE / ME"]);
     assert.equal(await cards.count(),names.length);
     const links=root=>root.locator(".project-links a").evaluateAll(nodes=>nodes.map(a=>[a.textContent.trim(),a.getAttribute("href")]));
     const decode=async root=>{
@@ -167,12 +167,17 @@ async function inspect(device){
       if(name==="Ventum")assert.deepEqual(destinations,[["Code","https://github.com/Aramo03/ventum-project"],["Live site","https://ventum.am/"]]);
       assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await decode(panel);
-      if(!i || future || last){
+      if(name==="DEAD SIGNAL"){
+        assert.equal(await cover.locator(".signal-panel img").count(),2);
+        assert.equal(await panel.locator(".signal-panel img").count(),2);
+        assert.match(await panel.textContent(),/Below the Signal/);
+      }
+      if(!i || future || last || name==="Ventum" || name==="DEAD SIGNAL"){
         if(future){
           const copy=await panel.textContent();
           assert.ok(copy.includes("Davit Ayvazyan") && copy.includes("Suren Ayvazyan"));
         }
-        await wait(350);await shot(future?"future-me-detail":last?"ventum-detail":"detail");
+        await wait(350);await shot(future?"future-me-detail":name==="Ventum"?"ventum-detail":name==="DEAD SIGNAL"?"dead-signal-detail":"detail");
         const close=button("Close details");
         assert.ok(await close.evaluate(el=>document.activeElement===el));
         await page.keyboard.press("Shift+Tab");

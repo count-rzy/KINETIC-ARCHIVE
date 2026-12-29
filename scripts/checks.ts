@@ -14,7 +14,7 @@ async function checks() {
   checkSound();
   assert.equal(new Set(sections.map(([id]) => id)).size, 6);
   assert.deepEqual(projects.map(p => p.id), [
-    "devchat", "last-train", "dead-signal", "atlas", "easy-learn", "kinetic", "future-me", "ventum",
+    "devchat", "easy-learn", "dead-signal", "last-train", "kinetic", "ventum", "atlas", "future-me",
   ]);
   const projectList: readonly Project[] = projects;
   for (const item of projectList) {
@@ -24,6 +24,11 @@ async function checks() {
     for (const { href } of item.links) assert.match(href, /^(https:\/\/|\/archive\/$)/);
   }
   assert.ok(projectList.find(p => p.id === "easy-learn")?.team);
+  const signal = projectList.find(p => p.id === "dead-signal");
+  assert.ok(signal?.chapterTwo);
+  assert.ok(existsSync("public" + signal.chapterTwo.image));
+  assert.match(signal.summary, /PSX.*bodycam.*Below the Signal/);
+  assert.match(signal.detail, /Chapter I.*Chapter II/);
   const future = projectList.find(p => p.id === "future-me");
   assert.ok(future?.team);
   assert.deepEqual(future.collaborators, ["Davit Ayvazyan (WaTY-R)", "Suren Ayvazyan (RZY)"]);
