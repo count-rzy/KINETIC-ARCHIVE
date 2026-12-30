@@ -8,68 +8,110 @@ type Magnet = { x: number; y: number; strength: number };
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const rest = (): Magnet => ({ x: .5, y: .5, strength: 0 });
 
-/** One continuous woven surface, independent of the accordion and its state. */
+/** A miniature machined iris. All motion belongs to the object, never to the list. */
 export function paintCraftIllustration(ctx: CanvasRenderingContext2D, width: number, height: number, phase: number, magnet: Magnet) {
-  const scale = Math.min(width / 3.85, height / 1.88);
-  const cx = width * .5, cy = height * .5;
-  const pointerX = magnet.x * width, pointerY = magnet.y * height;
-  const radius = Math.max(32, Math.min(width, height) * .39);
-  const gradient = ctx.createLinearGradient(cx-scale*1.8, cy+scale*.25, cx+scale*1.8, cy-scale*.18);
-  gradient.addColorStop(0,"rgba(22,69,157,.08)");
-  gradient.addColorStop(.13,"#2d65c5");
-  gradient.addColorStop(.36,"#70bae9");
-  gradient.addColorStop(.53,"#d2eafb");
-  gradient.addColorStop(.70,"#438cf2");
-  gradient.addColorStop(.89,"#59c4ff");
-  gradient.addColorStop(1,"rgba(31,79,170,.08)");
-  ctx.clearRect(0,0,width,height);
-  ctx.lineCap="round";
-  ctx.lineJoin="round";
-
-  const point = (t: number, u: number) => {
-    // A tapered ribbon, with an evolving twist along its centreline.
-    const tail = .24 + .76 * Math.pow(Math.max(0,1-t*t),.48);
-    const twist = 3.65*t + .34*Math.sin(t*Math.PI) + .14*Math.sin(phase+t*1.4);
-    const x = 1.52*t + .06*u*Math.sin(twist);
-    const y = .34*Math.sin(t*Math.PI*1.23 + .25) + u*.48*tail*Math.cos(twist);
-    const z = .29*Math.cos(t*2.85-.35) + u*.47*tail*Math.sin(twist);
-    const perspective = 1/(1+z*.12);
-    let px = cx + scale*x*perspective;
-    let py = cy + scale*(y*.94-z*.34)*perspective;
-    const dx=pointerX-px, dy=pointerY-py;
-    const pull=magnet.strength*.57*Math.exp(-(dx*dx+dy*dy)/(radius*radius));
-    px+=dx*pull; py+=dy*pull;
-    return [px,py] as const;
+  const r = Math.min(width * .31, height * .45);
+  const cx = width * .50, cy = height * .51;
+  const spin = phase * .28;
+  const tilt = .64 + (magnet.y - .5) * .5 * magnet.strength;
+  const yaw = -.30 + (magnet.x - .5) * .44 * magnet.strength;
+  const angle = -.22 + Math.sin(phase * .65) * .045;
+  const breathe = .5 + .5 * Math.sin(phase * 2.2);
+  const opening = .27 + .08 * breathe + .25 * magnet.strength;
+  const TAU = Math.PI * 2;
+  const cos = Math.cos, sin = Math.sin;
+  const project = (x: number, y: number, z = 0) => {
+    const a=x*cos(angle)-y*sin(angle), b=x*sin(angle)+y*cos(angle);
+    const u=a*cos(yaw)+z*sin(yaw), q=-a*sin(yaw)+z*cos(yaw);
+    const v=b*cos(tilt)-q*sin(tilt), d=b*sin(tilt)+q*cos(tilt);
+    const k=1/(1-d*.19);
+    return [cx+u*r*k,cy+v*r*k] as const;
   };
+  const P = (rho:number, a:number, z=0) => project(rho*cos(a),rho*sin(a),z);
+  const line=(p:readonly [number,number],move=false)=>move?ctx.moveTo(...p):ctx.lineTo(...p);
+  const arc=(rho:number,z:number,from=0,to=TAU,move=true)=>{
+    const n=Math.max(3,Math.ceil(Math.abs(to-from)*20));
+    for(let i=0;i<=n;i++)line(P(rho,from+(to-from)*i/n,z),move&&i===0);
+  };
+  const ring=(outer:number,inner:number,z:number,fill:string|CanvasGradient,edge?:string)=>{
+    ctx.beginPath();arc(outer,z);ctx.closePath();arc(inner,z,TAU,0);ctx.closePath();
+    ctx.fillStyle=fill;ctx.fill("evenodd");
+    if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.65;ctx.stroke();}
+  };
+  const segment=(outer:number,inner:number,z:number,a:number,b:number,fill:string|CanvasGradient,edge?:string)=>{
+    ctx.beginPath();arc(outer,z,a,b);arc(inner,z,b,a,false);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.6;ctx.stroke();}
+  };
+  const radial=ctx.createRadialGradient(cx,cy,r*.1,cx,cy,r*1.4);
+  radial.addColorStop(0,"#234c7920");radial.addColorStop(.63,"#0c234139");radial.addColorStop(1,"#07132200");
+  ctx.clearRect(0,0,width,height);
+  ctx.fillStyle=radial;ctx.fillRect(0,0,width,height);
+  ctx.lineJoin="round";ctx.lineCap="round";
 
-  // A few transverse filaments provide depth without introducing a diagram.
-  ctx.strokeStyle="#579cde";
-  ctx.lineWidth=.5;
-  ctx.globalAlpha=.13;
-  for(let k=0;k<16;k++){
-    const t=-.94+1.88*k/15;
-    ctx.beginPath();
-    for(let j=0;j<=24;j++){
-      const [x,y]=point(t,-1+2*j/24);
-      if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-  }
+  const metal=ctx.createLinearGradient(cx-r*.95,cy-r*.72,cx+r*.92,cy+r*.83);
+  metal.addColorStop(0,"#58778d");metal.addColorStop(.18,"#24384a");metal.addColorStop(.40,"#7292aa");metal.addColorStop(.52,"#334b61");metal.addColorStop(.8,"#102232");metal.addColorStop(1,"#526d84");
+  const edge=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
+  edge.addColorStop(0,"#c7e2ec");edge.addColorStop(.25,"#5c869f");edge.addColorStop(.48,"#172b40");edge.addColorStop(.75,"#557991");edge.addColorStop(1,"#263b4d");
 
-  ctx.strokeStyle=gradient;
-  for(let lane=0;lane<46;lane++){
-    const u=-1+2*lane/45;
-    const edge=lane===0||lane===45;
-    ctx.lineWidth=edge?1.05:.62;
-    ctx.globalAlpha=edge?.86:.45+.29*Math.cos(u*Math.PI*.5);
-    ctx.beginPath();
-    for(let k=0;k<=84;k++){
-      const [x,y]=point(-1+2*k/84,u);
-      if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-    }
-    ctx.stroke();
+  // Backplate and stepped, milled sidewall, painted from back to front.
+  ring(1.04,.63,-.25,"#102032","#385b77");
+  for(let i=0;i<8;i++)ring(1.045-i*.006,.64,-.23+i*.025,i%2?"#273f55":"#152b3d");
+  ring(1.03,.79,-.03,metal,"#698599");
+  for(let i=0;i<12;i++){
+    const a=TAU*i/12+.07;
+    segment(1.075,.98,-.02,a,a+.19,"#2c4558","#6e8da0");
   }
-  ctx.globalAlpha=1;
+  ring(1.015,.92,.03,edge,"#9db7c4");
+  ring(.925,.80,.04,"#142b3c","#41657c");
+  // Bearing channel, subtle electric-blue segments and machined tick marks.
+  ring(.797,.745,.07,"#0c1722","#55788f");
+  for(let i=0;i<36;i++){
+    const a=i*TAU/36+spin;
+    segment(.789,.754,.075,a,a+.040,i%6===0?"#8ddeff":"#406681");
+  }
+  for(let i=0;i<3;i++){
+    const a=spin+TAU*i/3+.30;
+    segment(.904,.86,.059,a,a+.52,"#285978");
+    segment(.897,.88,.06,a+.04,a+.48,"#77bff3");
+  }
+  // Internal chamber: moving iris shutters. Overlap intentionally forms a helical aperture.
+  ring(.742,.055,.05,"#081723");
+  const well=ctx.createRadialGradient(cx,cy,r*.04,cx,cy,r*.62);
+  well.addColorStop(0,"#07121c");well.addColorStop(.60,"#0b2033");well.addColorStop(1,"#234f72");
+  ring(.727,0,.065,well);
+  const count=8;
+  for(let i=0;i<count;i++){
+    const a=TAU*i/count+spin*.85;
+    const finish=a+TAU/count+.49;
+    const z=.09;
+    const b=P(.724,a,z), d=P(opening,finish+.35,z);
+    const cp1=P(.61,finish+.20,z),cp2=P(opening+.08,finish+.50,z);
+    const cp3=P(opening+.13,a+.50,z),cp4=P(.54,a+.04,z);
+    ctx.beginPath();line(b,true);arc(.723,z,a,finish,false);
+    ctx.bezierCurveTo(...cp1,...cp2,...d);arc(opening,z,finish+.35,a+.72,false);
+    ctx.bezierCurveTo(...cp3,...cp4,...b);ctx.closePath();
+    const g=ctx.createLinearGradient(...b,...d);
+    g.addColorStop(0,"#203449");g.addColorStop(.26,"#7297af");g.addColorStop(.39,"#9cafbc");g.addColorStop(.60,"#314b63");g.addColorStop(1,"#102838");
+    ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="#80a6bd";ctx.lineWidth=.66;ctx.stroke();
+    ctx.beginPath();line(P(.65,a+.1,z+.002),true);ctx.quadraticCurveTo(...P(.48,a+.22,z+.002),...P(opening+.08,a+.68,z+.002));
+    ctx.strokeStyle="#c7e7fa30";ctx.lineWidth=.8;ctx.stroke();
+  }
+  // Inner aperture: open dark core with a restrained blue rim.
+  ctx.beginPath();arc(opening-.008,.105);ctx.closePath();
+  ctx.fillStyle="#06101c";ctx.fill();ctx.strokeStyle="#6cbdf0";ctx.lineWidth=.8;ctx.stroke();
+  ctx.beginPath();arc(opening-.013,.11,.6,2.0);ctx.strokeStyle="#80d4ff90";ctx.lineWidth=1.3;ctx.stroke();
+
+  // Fixed front chassis and small fasteners, independent of motion in the shutters.
+  ring(.806,.735,.133,metal,"#7a9cb1");
+  ring(1.012,.945,.10,edge,"#6c889f");
+  for(let i=0;i<6;i++){
+    const a=TAU*i/6+.15;
+    const [x,y]=P(.972,a,.116);
+    ctx.beginPath();ctx.arc(x,y,Math.max(1.3,r*.017),0,TAU);ctx.fillStyle="#102638";ctx.fill();
+    ctx.strokeStyle="#aac0cb88";ctx.lineWidth=.6;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-r*.009,y+r*.004);ctx.lineTo(x+r*.009,y-r*.004);ctx.strokeStyle="#7291aa";ctx.stroke();
+  }
+  ctx.beginPath();arc(1.01,.105,Math.PI*1.02,Math.PI*1.81);ctx.strokeStyle="#b8d6e6a0";ctx.lineWidth=1;ctx.stroke();
 }
 
 export function CraftIllustration({ reduced }: { reduced: boolean }) {
@@ -83,7 +125,7 @@ export function CraftIllustration({ reduced }: { reduced: boolean }) {
     const canvas=ref.current!, ctx=canvas.getContext("2d");
     if(!ctx)return;
     let width=0,height=0,ratio=1,frame=0,last=0,elapsed=0;
-    const draw=()=>paintCraftIllustration(ctx,width,height,reduced?0:elapsed*.00028,reduced?rest():current.current);
+    const draw=()=>paintCraftIllustration(ctx,width,height,reduced?0:elapsed*.00065,reduced?rest():current.current);
     const resize=()=>{
       width=canvas.clientWidth;height=canvas.clientHeight;
       if(!width||!height)return;
@@ -122,8 +164,8 @@ export function CraftIllustration({ reduced }: { reduced: boolean }) {
   const release=()=>{target.current.strength=0;};
   return <canvas ref={ref} className="craft-art" tabIndex={reduced?-1:0}
     aria-label={language==="ru"?
-      (reduced?"Абстрактная иллюстрация из световых нитей":"Магнитная световая иллюстрация. Перемещайте курсор, касайтесь или используйте стрелки.") :
-      (reduced?"Abstract light-filament illustration":"Magnetic light illustration. Move the pointer, touch, or use the arrow keys.")}
+      (reduced?"Механическая диафрагма":"Живая механическая диафрагма. Перемещайте курсор, касайтесь или используйте стрелки.") :
+      (reduced?"Mechanical iris":"Living mechanical iris. Move the pointer, touch, or use the arrow keys.")}
     onPointerMove={move} onPointerDown={move} onPointerLeave={release} onPointerCancel={release}
     onPointerUp={e=>{if(e.pointerType==="touch")release();}} onBlur={release}
     onKeyDown={e=>{

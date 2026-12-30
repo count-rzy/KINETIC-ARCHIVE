@@ -1,6 +1,6 @@
 /* An independent, lightweight procedural illustration. */
 .craft-intro { min-width:0; }
-.craft-art { display:block; width:100%; max-width:426px; aspect-ratio:2.03; height:auto; margin:clamp(22px,4vh,44px) 0 0; touch-action:pan-y; cursor:crosshair; background:radial-gradient(ellipse at 50% 53%,#10397822 0%,transparent 70%); border-radius:8px; }
+.craft-art { display:block; width:100%; max-width:426px; aspect-ratio:1.66; height:auto; margin:clamp(22px,4vh,44px) 0 0; touch-action:pan-y; cursor:grab; background:none; border-radius:8px; }
 .craft-art:focus-visible { outline-offset:3px; }
 .practices summary { position:relative; isolation:isolate; -webkit-tap-highlight-color:transparent; }
 .practices summary::before { content:""; position:absolute; inset:5px -12px; z-index:-1; background:linear-gradient(90deg,#3284ff11,#3284ff03 76%,transparent); opacity:0; pointer-events:none; border-radius:2px; }
