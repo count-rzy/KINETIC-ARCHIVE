@@ -4,18 +4,8 @@ import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { number } from "@/data/profile";
 
-export function CraftIndex({ active, title, visible }: {active:number; title:string; visible:boolean}) {
-  return <div className="craft-index" data-active={active} data-visible={visible} aria-hidden="true">
-    <div className="craft-index-number" key={active}><span>{number(active+1)}</span><small>/ 05</small></div>
-    <div className="craft-index-track">
-      {Array.from({length:5},(_,i)=><span key={i} data-current={i===active} data-visited={i<active}/>)}
-    </div>
-    <div className="craft-index-caption mono" key={title}>{title}</div>
-  </div>;
-}
-
-export function PracticeAccordion({ index, title, children, reduced, activate }:{
-  index:number; title:string; children:ReactNode; reduced:boolean; activate:()=>void;
+export function PracticeAccordion({ index, title, children, reduced }:{
+  index:number; title:string; children:ReactNode; reduced:boolean;
 }) {
   const details = useRef<HTMLDetailsElement>(null);
   const animation = useRef<Animation | null>(null);
@@ -32,7 +22,6 @@ export function PracticeAccordion({ index, title, children, reduced, activate }:
   },[reduced]);
   const toggle = (event: MouseEvent<HTMLElement>) => {
     const el=details.current;
-    activate();
     if (!el || reduced || typeof el.animate!=="function" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       animation.current?.cancel();
       contentMotion.current?.cancel();
@@ -66,8 +55,8 @@ export function PracticeAccordion({ index, title, children, reduced, activate }:
     };
   };
   return <details ref={details} open={index===0} style={{"--craft-index":index} as React.CSSProperties}
-    onToggle={()=>{if(details.current?.open && !animation.current) {requested.current=true;activate();}}}>
-    <summary onClick={toggle} onPointerEnter={activate} onFocus={activate}>
+    onToggle={()=>{if(details.current && !animation.current) requested.current=details.current.open;}}>
+    <summary onClick={toggle}>
       <span className="mono">{number(index+1)}</span><h3>{title}</h3><Plus/>
     </summary>
     {children}

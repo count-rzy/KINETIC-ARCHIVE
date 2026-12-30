@@ -1,9 +1,10 @@
 import { useLocale } from "./Locale";
 import { ArrowUpRight, Github, FolderGit2, Send } from "lucide-react";
 import { local } from "@/lib/site";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useVisible } from "./timing";
-import { CraftIndex, PracticeAccordion } from "./CraftMotion";
+import { PracticeAccordion } from "./CraftMotion";
+import { CraftIllustration } from "./CraftIllustration";
 import { profile } from "@/data/profile";
 import { projects, type Project, type ProjectId } from "@/data/projects";
 import { Field } from "./Lab";
@@ -41,17 +42,16 @@ export function Craft({ select, reduced }: { select: (item: Project) => void; re
   const {t} = useLocale();
   const section=useRef<HTMLElement>(null);
   const visible=useVisible(section);
-  const [active,setActive]=useState(0);
   return <section id="craft" ref={section} data-visible={visible} tabIndex={-1} aria-labelledby="craft-title">
     <div className="shell split">
       <div className="craft-intro">
         <span className="section-tag mono">{t("03 / Craft")}</span><h2 id="craft-title">{t("How I build")}</h2>
-        <CraftIndex active={active} title={t(practices[active].title)} visible={visible}/>
+        <CraftIllustration reduced={reduced}/>
       </div>
       <div className="practices">
         {practices.map(({ title, copy, project }, i) => {
           const item = projects.find(p => p.id === project)!;
-          return <PracticeAccordion key={title} index={i} title={t(title)} reduced={reduced} activate={()=>setActive(i)}>
+          return <PracticeAccordion key={title} index={i} title={t(title)} reduced={reduced}>
             <div><p>{t(copy)}</p>
               <button className="text-link" onClick={() => select(item)} aria-haspopup="dialog">{item.name} <ArrowUpRight size={18}/></button>
             </div>

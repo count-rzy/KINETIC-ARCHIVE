@@ -1,15 +1,7 @@
-/* Editorial index: no new card or competing illustration. */
+/* An independent, lightweight procedural illustration. */
 .craft-intro { min-width:0; }
-.craft-index { max-width:342px; width:100%; margin:clamp(25px,4vh,52px) 0 0; }
-.craft-index-number { display:flex; align-items:baseline; gap:12px; color:#80c3ff; line-height:.8; }
-.craft-index-number > span { display:block; font:600 clamp(98px,12vw,176px)/.85 var(--display); letter-spacing:-.025em; color:transparent; -webkit-text-stroke:1px #69b4ff90; }
-.craft-index-number small { font:500 13px/1.2 var(--mono); color:#7891b4; letter-spacing:.08em; }
-.craft-index-track { margin-top:20px; display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
-.craft-index-track span { position:relative; height:2px; background:#adc6fa26; }
-.craft-index-track span::after { content:""; position:absolute; inset:0; transform-origin:left; transform:scaleX(0); background:#65baff; }
-.craft-index-track span[data-visited=true]::after { transform:scaleX(1); opacity:.3; }
-.craft-index-track span[data-current=true]::after { transform:scaleX(1); opacity:1; }
-.craft-index-caption { color:#9cb6d9; margin-top:11px; font-size:11px; }
+.craft-art { display:block; width:100%; max-width:426px; aspect-ratio:2.03; height:auto; margin:clamp(22px,4vh,44px) 0 0; touch-action:pan-y; cursor:crosshair; background:radial-gradient(ellipse at 50% 53%,#10397822 0%,transparent 70%); border-radius:8px; }
+.craft-art:focus-visible { outline-offset:3px; }
 .practices summary { position:relative; isolation:isolate; -webkit-tap-highlight-color:transparent; }
 .practices summary::before { content:""; position:absolute; inset:5px -12px; z-index:-1; background:linear-gradient(90deg,#3284ff11,#3284ff03 76%,transparent); opacity:0; pointer-events:none; border-radius:2px; }
 .practices summary h3 { color:inherit; }
@@ -23,9 +15,6 @@
 @media(prefers-reduced-motion:no-preference) {
   #craft[data-visible=true] .craft-intro { animation:craft-appear .65s var(--ease) both; }
   #craft[data-visible=true] .practices details { animation:craft-appear .58s var(--ease) both; animation-delay:calc(var(--craft-index,0)*65ms); }
-  .craft-index[data-visible=true] .craft-index-number { animation:craft-index-in .5s var(--ease) both; }
-  .craft-index-track span::after { transition:transform .45s var(--ease),opacity .35s ease; }
-  .craft-index[data-visible=true] .craft-index-caption { animation:craft-caption .38s var(--ease) both; }
   .practices summary { transition:color .32s cubic-bezier(.22,.72,.2,1); }
   .practices summary::before { transition:opacity .32s cubic-bezier(.22,.72,.2,1); }
   .practices summary h3,.practices summary .mono { transform-origin:left center; transition:transform .36s cubic-bezier(.22,.72,.2,1),color .32s ease; }
@@ -36,15 +25,12 @@
   .practices summary:active svg { transform:scale(.86); transition-duration:.12s; }
   .practices details[open] summary:active svg { transform:rotate(45deg) scale(.86); }
 }
-@keyframes craft-index-in { from {opacity:.18;transform:translateY(12px)} to {opacity:1;transform:none} }
-@keyframes craft-caption { from {opacity:.25;transform:translateY(4px)} to {opacity:1;transform:none} }
 @keyframes craft-appear { from {opacity:.35;transform:translateY(13px)} to {opacity:1;transform:none} }
 @media(max-width:900px) {
-  .craft-index { margin-top:24px; max-width:260px; }
-  .craft-index-number > span { font-size:clamp(76px,13vw,108px); }
-  .craft-index-track { margin-top:12px; }
+  .craft-art { margin-top:18px; max-width:380px; }
   .practices summary::before { inset:4px -5px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .craft-index *, .practices summary, .practices summary::before, .practices summary h3,.practices summary .mono,.practices summary svg { transition:none!important; animation:none!important; }
+  .practices summary, .practices summary::before, .practices summary h3,.practices summary .mono,.practices summary svg { transition:none!important; animation:none!important; }
+  .craft-art { cursor:default; }
 }
