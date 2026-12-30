@@ -4,177 +4,155 @@ import { useEffect, useRef } from "react";
 import { useLocale } from "./Locale";
 import { useVisible } from "./timing";
 
-type Magnet = { x: number; y: number; strength: number };
-const clamp = (n: number) => Math.max(0, Math.min(1, n));
-const rest = (): Magnet => ({ x: .5, y: .5, strength: 0 });
+const clamp = (n:number) => Math.max(0,Math.min(1,n));
+const smooth = (n:number) => { const t=clamp(n); return t*t*(3-2*t); };
+type Point = readonly [number,number];
 
-/** A miniature machined iris. All motion belongs to the object, never to the list. */
-export function paintCraftIllustration(ctx: CanvasRenderingContext2D, width: number, height: number, phase: number, magnet: Magnet) {
-  const r = Math.min(width * .31, height * .45);
-  const cx = width * .50, cy = height * .51;
-  const spin = phase * .28;
-  const tilt = .64 + (magnet.y - .5) * .5 * magnet.strength;
-  const yaw = -.30 + (magnet.x - .5) * .44 * magnet.strength;
-  const angle = -.22 + Math.sin(phase * .65) * .045;
-  const breathe = .5 + .5 * Math.sin(phase * 2.2);
-  const opening = .27 + .08 * breathe + .25 * magnet.strength;
-  const TAU = Math.PI * 2;
-  const cos = Math.cos, sin = Math.sin;
-  const project = (x: number, y: number, z = 0) => {
-    const a=x*cos(angle)-y*sin(angle), b=x*sin(angle)+y*cos(angle);
-    const u=a*cos(yaw)+z*sin(yaw), q=-a*sin(yaw)+z*cos(yaw);
-    const v=b*cos(tilt)-q*sin(tilt), d=b*sin(tilt)+q*cos(tilt);
-    const k=1/(1-d*.19);
-    return [cx+u*r*k,cy+v*r*k] as const;
+/** An exploded CPU package, with a fixed camera and independently moving mechanical layers. */
+export function paintCraftIllustration(ctx:CanvasRenderingContext2D,width:number,height:number,spread:number) {
+  const s=Math.min(width*.29,height*.30);
+  const cx=width*.50, cy=height*.59, e=clamp(spread);
+  const turn=-.52, c=Math.cos(turn), sn=Math.sin(turn);
+  const P=(x:number,y:number,z:number):Point=>{
+    const u=x*c-y*sn, v=x*sn+y*c;
+    return [cx+u*s,cy+v*s*.52-z*s*.85];
   };
-  const P = (rho:number, a:number, z=0) => project(rho*cos(a),rho*sin(a),z);
-  const line=(p:readonly [number,number],move=false)=>move?ctx.moveTo(...p):ctx.lineTo(...p);
-  const arc=(rho:number,z:number,from=0,to=TAU,move=true)=>{
-    const n=Math.max(3,Math.ceil(Math.abs(to-from)*20));
-    for(let i=0;i<=n;i++)line(P(rho,from+(to-from)*i/n,z),move&&i===0);
+  const polygon=(points:Point[],fill:string|CanvasGradient,edge?:string,lw=.7)=>{
+    ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();
+    ctx.fillStyle=fill;ctx.fill();
+    if(edge){ctx.strokeStyle=edge;ctx.lineWidth=lw;ctx.stroke();}
   };
-  const ring=(outer:number,inner:number,z:number,fill:string|CanvasGradient,edge?:string)=>{
-    ctx.beginPath();arc(outer,z);ctx.closePath();arc(inner,z,TAU,0);ctx.closePath();
-    ctx.fillStyle=fill;ctx.fill("evenodd");
-    if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.65;ctx.stroke();}
+  const quad=(x:number,y:number,w:number,h:number,z:number):Point[]=>[P(x,y,z),P(x+w,y,z),P(x+w,y+h,z),P(x,y+h,z)];
+  const top=(x:number,y:number,w:number,h:number,z:number,fill:string|CanvasGradient,edge?:string)=>polygon(quad(x,y,w,h,z),fill,edge);
+  const plate=(x:number,y:number,w:number,h:number,z:number,thickness:number,fill:string|CanvasGradient,front:string,side:string,edge?:string)=>{
+    const [a,b,d,f]=quad(x,y,w,h,z), [a0,b0,d0,f0]=quad(x,y,w,h,z-thickness);
+    polygon([f,d,d0,f0],front,edge,.5);
+    polygon([b,d,d0,b0],side,edge,.5);
+    polygon([a,b,b0,a0],side);
+    polygon([a,b,d,f],fill,edge);
   };
-  const segment=(outer:number,inner:number,z:number,a:number,b:number,fill:string|CanvasGradient,edge?:string)=>{
-    ctx.beginPath();arc(outer,z,a,b);arc(inner,z,b,a,false);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
-    if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.6;ctx.stroke();}
+  const stroke=(points:Point[],color:string,lw=.6)=>{
+    ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke();
   };
-  const radial=ctx.createRadialGradient(cx,cy,r*.1,cx,cy,r*1.4);
-  radial.addColorStop(0,"#234c7920");radial.addColorStop(.63,"#0c234139");radial.addColorStop(1,"#07132200");
-  ctx.clearRect(0,0,width,height);
-  ctx.fillStyle=radial;ctx.fillRect(0,0,width,height);
-  ctx.lineJoin="round";ctx.lineCap="round";
+  const grad=(a:Point,b:Point,stops:[number,string][])=>{
+    const g=ctx.createLinearGradient(...a,...b);stops.forEach(([stop,color])=>g.addColorStop(stop,color));return g;
+  };
+  ctx.clearRect(0,0,width,height);ctx.lineJoin="round";ctx.lineCap="round";
+  const halo=ctx.createRadialGradient(cx,cy,s*.2,cx,cy,s*1.85);
+  halo.addColorStop(0,"#12355145");halo.addColorStop(1,"#07132200");
+  ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
+  ctx.beginPath();ctx.ellipse(cx,cy+s*.74,s*1.35,s*.20,0,0,Math.PI*2);
+  ctx.fillStyle="#02091070";ctx.fill();
 
-  const metal=ctx.createLinearGradient(cx-r*.95,cy-r*.72,cx+r*.92,cy+r*.83);
-  metal.addColorStop(0,"#58778d");metal.addColorStop(.18,"#24384a");metal.addColorStop(.40,"#7292aa");metal.addColorStop(.52,"#334b61");metal.addColorStop(.8,"#102232");metal.addColorStop(1,"#526d84");
-  const edge=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
-  edge.addColorStop(0,"#c7e2ec");edge.addColorStop(.25,"#5c869f");edge.addColorStop(.48,"#172b40");edge.addColorStop(.75,"#557991");edge.addColorStop(1,"#263b4d");
-
-  // Backplate and stepped, milled sidewall, painted from back to front.
-  ring(1.04,.63,-.25,"#102032","#385b77");
-  for(let i=0;i<8;i++)ring(1.045-i*.006,.64,-.23+i*.025,i%2?"#273f55":"#152b3d");
-  ring(1.03,.79,-.03,metal,"#698599");
+  const zPins=-.34-e*.27, zBoard=-.13, zDie=.005+e*.48, zLid=.17+e*1.21;
+  // When opened, faint machining alignment guides connect the corners.
+  if(e>.04){
+    const alpha=e*.38;ctx.globalAlpha=alpha;ctx.setLineDash([2,5]);
+    for(const x of [-.92,.92])for(const y of [-.92,.92])stroke([P(x,y,zPins),P(x,y,zLid)],"#91bdd7");
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+  }
+  // Gold LGA pads, with their thin ceramic carrier below the substrate.
+  const gold=grad(P(-1,-1,zPins),P(1,1,zPins),[[0,"#92753f"],[.34,"#e2c485"],[.65,"#8f6d3f"],[1,"#c8a979"]]);
+  plate(-.98,-.98,1.96,1.96,zPins,.052,"#263b43","#12262f","#112028","#567183");
+  // Pad grid: central exclusion region, rounded metallic contacts.
+  for(let iy=0;iy<14;iy++)for(let ix=0;ix<14;ix++){
+    if(ix>=5&&ix<=8&&iy>=5&&iy<=8)continue;
+    const x=-.865+ix*.133,y=-.865+iy*.133;
+    top(x,y,.081,.079,zPins+.005,gold,"#ceb68750");
+  }
+  // PCB glass-fibre substrate and chamfered edges.
+  const board=grad(P(-1,-1,zBoard),P(1,1,zBoard),[[0,"#326675"],[.5,"#15434d"],[1,"#1e505e"]]);
+  plate(-1.08,-1.08,2.16,2.16,zBoard,.12,board,"#16333d","#102b35","#54808d");
+  stroke([P(-1.05,1.08,zBoard-.045),P(1.08,1.08,zBoard-.045),P(1.08,-1.05,zBoard-.045)],"#a8c6b57a",.8);
+  // Gold plated traces fan out around the die, with actual vias and SMD packages.
   for(let i=0;i<12;i++){
-    const a=TAU*i/12+.07;
-    segment(1.075,.98,-.02,a,a+.19,"#2c4558","#6e8da0");
+    const t=-.91+i*.165, inner=-.48+i*.087;
+    stroke([P(t,-.98,zBoard+.004),P(t,-.72,zBoard+.004),P(inner,-.50,zBoard+.004),P(inner,-.34,zBoard+.004)],"#b7b17b8c",.65);
+    stroke([P(t,.98,zBoard+.004),P(t,.72,zBoard+.004),P(inner,.50,zBoard+.004),P(inner,.34,zBoard+.004)],"#82bfc395",.7);
+    stroke([P(-.98,t,zBoard+.004),P(-.73,t,zBoard+.004),P(-.49,inner,zBoard+.004),P(-.34,inner,zBoard+.004)],"#b7b17b8c");
+    stroke([P(.98,t,zBoard+.004),P(.73,t,zBoard+.004),P(.49,inner,zBoard+.004),P(.34,inner,zBoard+.004)],"#82bfc395");
+    for(const [x,y] of [[t,-.95],[t,.95],[-.95,t],[.95,t]]){
+      const [px,py]=P(x,y,zBoard+.006);ctx.beginPath();ctx.ellipse(px,py,s*.013,s*.008,0,0,Math.PI*2);ctx.fillStyle="#edcd90";ctx.fill();
+    }
   }
-  ring(1.015,.92,.03,edge,"#9db7c4");
-  ring(.925,.80,.04,"#142b3c","#41657c");
-  // Bearing channel, subtle electric-blue segments and machined tick marks.
-  ring(.797,.745,.07,"#0c1722","#55788f");
-  for(let i=0;i<36;i++){
-    const a=i*TAU/36+spin;
-    segment(.789,.754,.075,a,a+.040,i%6===0?"#8ddeff":"#406681");
+  for(let i=0;i<5;i++)for(const x of [-.79,.72]){
+    const y=-.46+i*.21;
+    plate(x,y,.10,.112,zBoard+.045,.028,"#a58c67","#493e30","#604f40","#c5ba9b");
   }
-  for(let i=0;i<3;i++){
-    const a=spin+TAU*i/3+.30;
-    segment(.904,.86,.059,a,a+.52,"#285978");
-    segment(.897,.88,.06,a+.04,a+.48,"#77bff3");
+  top(-.43,-.39,.86,.78,zBoard+.011,"#252d36","#81a8bb");
+  // Thermal interface and the silicon chip, laid out like multiple cores.
+  plate(-.56,-.47,1.12,.94,zDie-.06,.045,"#223547","#121e2d","#233747","#698ca2");
+  const silicon=grad(P(-.48,-.40,zDie),P(.48,.40,zDie),[[0,"#86c7ea"],[.22,"#3b6aab"],[.48,"#665b98"],[.70,"#258ca3"],[1,"#1b434d"]]);
+  plate(-.49,-.40,.98,.80,zDie,.042,silicon,"#21354e","#0c2a42","#9dc4dd");
+  for(let j=0;j<3;j++)for(let i=0;i<4;i++){
+    const x=-.44+i*.20,y=-.35+j*.23;
+    top(x,y,.17,.195,zDie+.004,i%2===0?"#1b3d6890":"#122f4b80","#9de9f24a");
+    for(let k=0;k<4;k++)stroke([P(x+.024+k*.035,y+.02,zDie+.006),P(x+.024+k*.035,y+.17,zDie+.006)],"#a5d8e654",.38);
   }
-  // Internal chamber: moving iris shutters. Overlap intentionally forms a helical aperture.
-  ring(.742,.055,.05,"#081723");
-  const well=ctx.createRadialGradient(cx,cy,r*.04,cx,cy,r*.62);
-  well.addColorStop(0,"#07121c");well.addColorStop(.60,"#0b2033");well.addColorStop(1,"#234f72");
-  ring(.727,0,.065,well);
-  const count=8;
-  for(let i=0;i<count;i++){
-    const a=TAU*i/count+spin*.85;
-    const finish=a+TAU/count+.49;
-    const z=.09;
-    const b=P(.724,a,z), d=P(opening,finish+.35,z);
-    const cp1=P(.61,finish+.20,z),cp2=P(opening+.08,finish+.50,z);
-    const cp3=P(opening+.13,a+.50,z),cp4=P(.54,a+.04,z);
-    ctx.beginPath();line(b,true);arc(.723,z,a,finish,false);
-    ctx.bezierCurveTo(...cp1,...cp2,...d);arc(opening,z,finish+.35,a+.72,false);
-    ctx.bezierCurveTo(...cp3,...cp4,...b);ctx.closePath();
-    const g=ctx.createLinearGradient(...b,...d);
-    g.addColorStop(0,"#203449");g.addColorStop(.26,"#7297af");g.addColorStop(.39,"#9cafbc");g.addColorStop(.60,"#314b63");g.addColorStop(1,"#102838");
-    ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="#80a6bd";ctx.lineWidth=.66;ctx.stroke();
-    ctx.beginPath();line(P(.65,a+.1,z+.002),true);ctx.quadraticCurveTo(...P(.48,a+.22,z+.002),...P(opening+.08,a+.68,z+.002));
-    ctx.strokeStyle="#c7e7fa30";ctx.lineWidth=.8;ctx.stroke();
+  top(.37,-.35,.07,.655,zDie+.005,"#d3cff96a","#9dc4dd77");
+  // Machined integrated heat spreader with bevels and brushed steel.
+  const steel=grad(P(-1,-1,zLid),P(1,1,zLid),[[0,"#d4e2e7"],[.18,"#71828f"],[.42,"#aabcc6"],[.65,"#526675"],[1,"#849ba9"]]);
+  const lidOutline=(z:number,w:number)=>{
+    const q=.12;
+    return [P(-w+q,-w,z),P(w-q,-w,z),P(w,-w+q,z),P(w,w-q,z),P(w-q,w,z),P(-w+q,w,z),P(-w,w-q,z),P(-w,-w+q,z)];
+  };
+  const lo=lidOutline(zLid-.12,.936),hi=lidOutline(zLid-.035,.96),face=lidOutline(zLid,.88);
+  for(let i=0;i<8;i++){
+    const k=(i+1)%8;polygon([lo[i],lo[k],hi[k],hi[i]],i<4?"#354c5d":"#253947","#8197a5",.45);
+    polygon([hi[i],hi[k],face[k],face[i]],i<4?"#a4b4be":"#657b8a","#c7dae260",.5);
   }
-  // Inner aperture: open dark core with a restrained blue rim.
-  ctx.beginPath();arc(opening-.008,.105);ctx.closePath();
-  ctx.fillStyle="#06101c";ctx.fill();ctx.strokeStyle="#6cbdf0";ctx.lineWidth=.8;ctx.stroke();
-  ctx.beginPath();arc(opening-.013,.11,.6,2.0);ctx.strokeStyle="#80d4ff90";ctx.lineWidth=1.3;ctx.stroke();
-
-  // Fixed front chassis and small fasteners, independent of motion in the shutters.
-  ring(.806,.735,.133,metal,"#7a9cb1");
-  ring(1.012,.945,.10,edge,"#6c889f");
-  for(let i=0;i<6;i++){
-    const a=TAU*i/6+.15;
-    const [x,y]=P(.972,a,.116);
-    ctx.beginPath();ctx.arc(x,y,Math.max(1.3,r*.017),0,TAU);ctx.fillStyle="#102638";ctx.fill();
-    ctx.strokeStyle="#aac0cb88";ctx.lineWidth=.6;ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x-r*.009,y+r*.004);ctx.lineTo(x+r*.009,y-r*.004);ctx.strokeStyle="#7291aa";ctx.stroke();
+  polygon(face,steel,"#d3e1e4ae",.7);
+  // Hairline brushed surface; no numeric/index overlays.
+  for(let i=0;i<29;i++){
+    const t=-.78+i*.055;
+    stroke([P(-.79,t,zLid+.002),P(.79,t,zLid+.002)],i%2?"#f0ffff18":"#24374616",.55);
   }
-  ctx.beginPath();arc(1.01,.105,Math.PI*1.02,Math.PI*1.81);ctx.strokeStyle="#b8d6e6a0";ctx.lineWidth=1;ctx.stroke();
+  // Discrete laser-etched processor identity.
+  const origin=P(-.58,-.22,zLid+.005), ux=P(.42,-.22,zLid+.005), vy=P(-.58,.78,zLid+.005);
+  ctx.save();ctx.transform((ux[0]-origin[0])/100,(ux[1]-origin[1])/100,(vy[0]-origin[0])/100,(vy[1]-origin[1])/100,origin[0],origin[1]);
+  ctx.fillStyle="#203744";ctx.font="bold italic 43px sans-serif";ctx.fillText("RZY",0,33);ctx.font="12px monospace";ctx.letterSpacing="2px";ctx.fillText("KINETIC CORE",1,53);ctx.restore();
+  stroke([P(-.73,.70,zLid+.005),P(-.73,.48,zLid+.005)],"#c8d8e4",1.1);
+  stroke([P(-.73,.70,zLid+.005),P(-.52,.70,zLid+.005)],"#c8d8e4",1.1);
 }
 
-export function CraftIllustration({ reduced }: { reduced: boolean }) {
-  const {language} = useLocale();
+export function CraftIllustration({reduced}:{reduced:boolean}){
+  const {language}=useLocale();
   const ref=useRef<HTMLCanvasElement>(null);
   const visible=useVisible(ref);
-  const target=useRef<Magnet>(rest());
-  const current=useRef<Magnet>(rest());
-
   useEffect(()=>{
-    const canvas=ref.current!, ctx=canvas.getContext("2d");
-    if(!ctx)return;
-    let width=0,height=0,ratio=1,frame=0,last=0,elapsed=0;
-    const draw=()=>paintCraftIllustration(ctx,width,height,reduced?0:elapsed*.00065,reduced?rest():current.current);
+    const canvas=ref.current!,ctx=canvas.getContext("2d");if(!ctx)return;
+    let width=0,height=0,frame=0,last=0,current=.0,target=.0;
+    const read=()=>{
+      const box=canvas.getBoundingClientRect(),v=window.innerHeight||1;
+      const center=(box.top+box.height*.50)/v;
+      // Enter assembled, open in the centre of the viewport, reassemble on exit.
+      // Uses only this canvas's viewport geometry, never accordion states.
+      target=smooth((1.04-center)/.52)*smooth((center+.04)/.49);
+    };
+    const draw=()=>paintCraftIllustration(ctx,width,height,reduced?.70:current);
     const resize=()=>{
-      width=canvas.clientWidth;height=canvas.clientHeight;
-      if(!width||!height)return;
-      ratio=Math.min(1.5,window.devicePixelRatio||1);
+      width=canvas.clientWidth;height=canvas.clientHeight;if(!width||!height)return;
+      const ratio=Math.min(1.5,window.devicePixelRatio||1);
       canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
       ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
-      draw();
-    };
-    const tick=(now:number)=>{
-      if(document.hidden||!visible||reduced)return;
-      if(!last||now-last>=30){
-        const delta=last?Math.min(65,now-last):30;last=now;elapsed+=delta;
-        const blend=1-Math.exp(-delta/95),p=current.current,q=target.current;
-        p.x+=(q.x-p.x)*blend;p.y+=(q.y-p.y)*blend;p.strength+=(q.strength-p.strength)*blend;
-        draw();
-      }
-      frame=requestAnimationFrame(tick);
+      read();current=target;draw();
     };
     const stop=()=>{cancelAnimationFrame(frame);frame=0;last=0;};
-    const resume=()=>{
-      stop();
-      if(visible&&!reduced&&!document.hidden)frame=requestAnimationFrame(tick);
+    const tick=(now:number)=>{
+      if(document.hidden||!visible||reduced){stop();return;}
+      read();
+      const dt=last?Math.min(70,now-last):16;last=now;
+      const before=current;current+=(target-current)*(1-Math.exp(-dt/105));
+      if(Math.abs(target-current)<.001)current=target;
+      if(Math.abs(current-before)>.00015)draw();
+      frame=requestAnimationFrame(tick);
     };
-    if(reduced)current.current=rest();
-    const observer=new ResizeObserver(resize);observer.observe(canvas);
-    resize();resume();
+    const resume=()=>{stop();if(visible&&!reduced&&!document.hidden)frame=requestAnimationFrame(tick);};
+    const observer=new ResizeObserver(resize);observer.observe(canvas);resize();resume();
     document.addEventListener("visibilitychange",resume);
-    return ()=>{stop();observer.disconnect();document.removeEventListener("visibilitychange",resume);};
+    return()=>{stop();observer.disconnect();document.removeEventListener("visibilitychange",resume);};
   },[visible,reduced]);
-
-  const move=(event: React.PointerEvent<HTMLCanvasElement>)=>{
-    if(reduced)return;
-    const rect=event.currentTarget.getBoundingClientRect();
-    target.current={x:clamp((event.clientX-rect.x)/rect.width),y:clamp((event.clientY-rect.y)/rect.height),strength:1};
-  };
-  const release=()=>{target.current.strength=0;};
-  return <canvas ref={ref} className="craft-art" tabIndex={reduced?-1:0}
-    aria-label={language==="ru"?
-      (reduced?"Механическая диафрагма":"Живая механическая диафрагма. Перемещайте курсор, касайтесь или используйте стрелки.") :
-      (reduced?"Mechanical iris":"Living mechanical iris. Move the pointer, touch, or use the arrow keys.")}
-    onPointerMove={move} onPointerDown={move} onPointerLeave={release} onPointerCancel={release}
-    onPointerUp={e=>{if(e.pointerType==="touch")release();}} onBlur={release}
-    onKeyDown={e=>{
-      if(reduced||e.metaKey||e.ctrlKey||e.altKey)return;
-      if(e.key==="Escape"){release();return;}
-      if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
-      e.preventDefault();
-      const p=target.current;
-      target.current={x:clamp(p.x+(e.key==="ArrowRight"?.09:e.key==="ArrowLeft"?-.09:0)),
-        y:clamp(p.y+(e.key==="ArrowDown"?.09:e.key==="ArrowUp"?-.09:0)),strength:1};
-    }}/>;
+  return <canvas ref={ref} className="craft-art" role="img" aria-label={language==="ru"?
+    "Процессор в разобранном виде: крышка, кристалл, подложка и контакты. При прокрутке компоненты разъезжаются и собираются обратно.":
+    "Exploded processor package: heat spreader, silicon die, substrate and contacts. Scrolling separates and reassembles its components."}/>;
 }
