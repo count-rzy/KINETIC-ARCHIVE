@@ -44,6 +44,7 @@ export function Craft({ select, reduced }: { select: (item: Project) => void; re
   const section=useRef<HTMLElement>(null);
   const visible=useVisible(section);
   return <section id="craft" ref={section} data-visible={visible} tabIndex={-1} aria-labelledby="craft-title">
+    <CraftCircuit reduced={reduced} variant="bus"/>
     <div className="shell split">
       <div className="craft-intro">
         <span className="section-tag mono">{t("03 / Craft")}</span><h2 id="craft-title">{t("How I build")}</h2>

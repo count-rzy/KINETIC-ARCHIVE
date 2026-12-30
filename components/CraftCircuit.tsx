@@ -60,13 +60,51 @@ function buildRoutes(w:number,h:number,cx:number,cy:number,chipWidth:number):Rou
   return result.filter(r=>r.length>3);
 }
 
-export function CraftCircuit({reduced}:{reduced:boolean}){
+/** Low copper bus continues from the package into the real whitespace beneath both columns. */
+function buildBus(w:number,h:number,cx:number,artBottom:number,artHeight:number,contentBottom:number):Route[]{
+  const routes:Route[]=[];
+  const top=Math.max(artBottom,contentBottom)+8, bottom=h-16;
+  const space=bottom-top;
+  if(space<28)return routes;
+  const lanes=Math.max(5,Math.min(9,Math.floor(space/13)));
+  const gap=space/(lanes+1);
+  const startY=artBottom-Math.max(16,artHeight*.15);
+  const xStep=Math.min(12,Math.max(8,w*.008));
+  for(let i=0;i<lanes;i++){
+    const x=cx+(i-(lanes-1)*.5)*xStep;
+    const y=top+(i+1)*gap;
+    const bend=Math.min(38,Math.max(12,(y-startY)*.32));
+    const sx=x+bend;
+    const endX=w*(.67+((i*5+3)%7)*.045);
+    const jog=Math.min(30,gap*1.14);
+    // A subset fans out again into a smaller sheaf at the far right.
+    const points:Point[]=[[x,startY],[x,y-bend],[sx,y]];
+    if(i%3===0 && y+jog<bottom){
+      const xb=Math.min(endX-60,w*(.54+i*.018));
+      points.push([xb,y],[xb+jog,y+jog],[endX,y+jog]);
+    }else points.push([endX,y]);
+    routes.push(route(points,routes.length+20));
+  }
+  // Opposite edge of the bus, routed backwards from neighbouring pads.
+  for(let i=0;i<5;i++){
+    const x=cx-(lanes*.5+i*.8)*xStep;
+    const y=top+space*(.14+i*.16);
+    const bend=Math.min(32,Math.max(8,(y-startY)*.30));
+    const endX=w*(.025+((i*3)%5)*.026);
+    routes.push(route([[x,startY],[x,y-bend],[x-bend,y],[endX,y]],routes.length+20));
+  }
+  return routes;
+}
+
+export function CraftCircuit({reduced,variant="stage"}:{reduced:boolean;variant?:"stage"|"bus"}){
   const ref=useRef<HTMLCanvasElement>(null);
   const visible=useVisible(ref);
   useEffect(()=>{
     const canvas=ref.current,ctx=canvas?.getContext("2d");
-    const art=canvas?.parentElement?.querySelector<HTMLCanvasElement>(".craft-art");
-    if(!canvas||!ctx||!art)return;
+    const section=canvas?.closest("#craft");
+    const art=section?.querySelector<HTMLCanvasElement>(".craft-art");
+    const list=section?.querySelector<HTMLElement>(".practices");
+    if(!canvas||!ctx||!art||!list)return;
     const still=document.createElement("canvas"),base=still.getContext("2d");if(!base)return;
     let w=0,h=0,ratio=1,routes:Route[]=[],frame=0,last=0,phase=0;
     const line=(c:CanvasRenderingContext2D,points:Point[])=>{
@@ -77,7 +115,7 @@ export function CraftCircuit({reduced}:{reduced:boolean}){
       base.lineCap="round";base.lineJoin="round";
       for(let i=0;i<routes.length;i++){
         const r=routes[i],end=r.points.at(-1)!;
-        base.strokeStyle=i%4===0?"#c79b4b68":"#bc914b48";
+        base.strokeStyle=variant==="bus"?(i%3===0?"#c79b4b78":"#bc914b50"):(i%4===0?"#c79b4b68":"#bc914b48");
         base.lineWidth=i%4===0?1.05:.85;line(base,r.points);
         base.beginPath();base.arc(...end,2.7,0,Math.PI*2);
         base.strokeStyle="#c5a05e8c";base.lineWidth=.8;base.stroke();
@@ -118,12 +156,14 @@ export function CraftCircuit({reduced}:{reduced:boolean}){
     };
     const resize=()=>{
       w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;
-      ratio=Math.min(1.5,window.devicePixelRatio||1);
+      ratio=Math.min(variant==="bus"?1:1.5,window.devicePixelRatio||1);
       canvas.width=still.width=Math.round(w*ratio);canvas.height=still.height=Math.round(h*ratio);
       ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
       base.setTransform(still.width/w,0,0,still.height/h,0,0);
       const rect=art.getBoundingClientRect(),bounds=canvas.getBoundingClientRect();
-      routes=buildRoutes(w,h,rect.left-bounds.left+rect.width*.50,rect.top-bounds.top+rect.height*.66,rect.width);
+      routes=variant==="bus"
+        ?buildBus(w,h,rect.left-bounds.left+rect.width*.54,rect.bottom-bounds.top,rect.height,list.getBoundingClientRect().bottom-bounds.top)
+        :buildRoutes(w,h,rect.left-bounds.left+rect.width*.50,rect.top-bounds.top+rect.height*.66,rect.width);
       paintBase();draw();
     };
     const stop=()=>{cancelAnimationFrame(frame);frame=0;last=0;};
@@ -135,9 +175,9 @@ export function CraftCircuit({reduced}:{reduced:boolean}){
       frame=requestAnimationFrame(tick);
     };
     const resume=()=>{stop();if(visible&&!reduced&&!document.hidden)frame=requestAnimationFrame(tick);};
-    const ro=new ResizeObserver(resize);ro.observe(canvas);ro.observe(art);resize();resume();
+    const ro=new ResizeObserver(resize);ro.observe(canvas);ro.observe(art);if(variant==="bus")ro.observe(list);resize();resume();
     document.addEventListener("visibilitychange",resume);
     return()=>{stop();ro.disconnect();document.removeEventListener("visibilitychange",resume);};
-  },[visible,reduced]);
-  return <canvas ref={ref} className="craft-circuit" aria-hidden="true"/>;
+  },[visible,reduced,variant]);
+  return <canvas ref={ref} className={variant==="bus"?"craft-bus":"craft-circuit"} aria-hidden="true"/>;
 }
