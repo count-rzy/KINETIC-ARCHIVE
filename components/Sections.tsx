@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { useVisible } from "./timing";
 import { PracticeAccordion } from "./CraftMotion";
 import { CraftIllustration } from "./CraftIllustration";
+import { CraftCircuit } from "./CraftCircuit";
 import { profile } from "@/data/profile";
 import { projects, type Project, type ProjectId } from "@/data/projects";
 import { Field } from "./Lab";
@@ -46,7 +47,10 @@ export function Craft({ select, reduced }: { select: (item: Project) => void; re
     <div className="shell split">
       <div className="craft-intro">
         <span className="section-tag mono">{t("03 / Craft")}</span><h2 id="craft-title">{t("How I build")}</h2>
-        <CraftIllustration reduced={reduced}/>
+        <div className="craft-visual">
+          <CraftCircuit reduced={reduced}/>
+          <CraftIllustration reduced={reduced}/>
+        </div>
       </div>
       <div className="practices">
         {practices.map(({ title, copy, project }, i) => {

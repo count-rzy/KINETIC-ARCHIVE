@@ -1,6 +1,9 @@
 /* An independent, lightweight procedural illustration. */
 .craft-intro { min-width:0; }
-.craft-art { display:block; width:100%; max-width:426px; aspect-ratio:1.42; height:auto; margin:clamp(22px,4vh,44px) 0 0; background:none; border-radius:8px; }
+.craft-visual { position:relative; isolation:isolate; margin-top:clamp(22px,4vh,44px); }
+.craft-art { display:block; position:relative; z-index:1; width:100%; max-width:620px; aspect-ratio:1.42; height:auto; margin-inline:auto; background:none; border-radius:8px; }
+.craft-circuit { position:absolute; z-index:0; pointer-events:none; display:block; left:calc(-1 * var(--gutter)); top:0; width:calc(100% + var(--gutter) + 2.5vw); height:100%; mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 91%,transparent 100%); opacity:.92; }
+
 .practices summary { position:relative; isolation:isolate; -webkit-tap-highlight-color:transparent; }
 .practices summary::before { content:""; position:absolute; inset:5px -12px; z-index:-1; background:linear-gradient(90deg,#3284ff11,#3284ff03 76%,transparent); opacity:0; pointer-events:none; border-radius:2px; }
 .practices summary h3 { color:inherit; }
@@ -26,7 +29,9 @@
 }
 @keyframes craft-appear { from {opacity:.35;transform:translateY(13px)} to {opacity:1;transform:none} }
 @media(max-width:900px) {
-  .craft-art { margin-top:18px; max-width:380px; }
+  .craft-visual { margin-top:18px; }
+  .craft-art { max-width:380px; margin-inline:auto; }
+  .craft-circuit { left:0; width:100%; opacity:.72; }
   .practices summary::before { inset:4px -5px; }
 }
 @media(prefers-reduced-motion:reduce) {
